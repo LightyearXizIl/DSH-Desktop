@@ -1,6 +1,6 @@
 {
   "name": "dsh-desktop",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "A cross-platform desktop shell for DeepSeek Harness.",
   "private": true,
   "type": "module",

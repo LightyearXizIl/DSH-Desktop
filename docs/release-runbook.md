@@ -21,7 +21,7 @@
 # 1. 目标平台检查：Electron Node 模式能加载 Harness 原生 loader
 node scripts/verify/verify-target.mjs win32 x64
 
-# 2. 确认本地 Electron 与锁定版本一致（当前为 43.0.0）
+# 2. 确认本地 Electron 与锁定版本一致（以 package-lock.json 为准）
 Get-Content node_modules/electron/dist/version
 
 # 3. 构建并复用本地 Electron，不重新下载
