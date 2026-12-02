@@ -14,7 +14,10 @@ describe('DSH Desktop client slot occupants', () => {
   it('serves only the fixed About assets through the host route', async () => {
     const host = await import('../packages/dsh-desktop-client-ui/index.js')
     const routes = new Map<string, { methods: string[]; fetch: () => Promise<Response> }>()
-    host.apply({
+    await host.apply({
+      inject(services, callback) { if (services.length === 1 && services[0] === 'connection') callback(this) },
+      agentPresets: { register: async () => () => {} },
+      effect: vi.fn(),
       connection: {
         fetch: {
           register: (route) => {
@@ -23,8 +26,8 @@ describe('DSH Desktop client slot occupants', () => {
         }
       }
     })
-    expect(host.name).toBe('dsh-desktop-client-ui')
-    expect(host.inject).toEqual(['connection'])
+    expect(host.name).toBe('desktop-client-ui')
+    expect(host.inject).toEqual(['agentPresets'])
     expect([...routes.keys()].sort()).toEqual([
       '/api/desktop-client-ui/assets/author-avatar.png',
       '/api/desktop-client-ui/assets/qrcode-alipay.png',
@@ -45,6 +48,7 @@ describe('DSH Desktop client slot occupants', () => {
       path.join(projectRoot, 'packages', 'dsh-desktop-client-ui', 'client.js'),
       'utf8'
     )
+    expect(source).not.toMatch(/Bisheng|enterprise\.work|dshEnterprise|desktop\.chatWork|remote\.skills|SharedCollection|WorkResource/)
     let definition: {
       factory: (require: (id: string) => unknown) => {
         apply: (ctx: unknown) => void
@@ -63,6 +67,7 @@ describe('DSH Desktop client slot occupants', () => {
       document,
       navigator: { language: 'en-US' },
       window: {
+        dshDesktop: { getRepairDraft: vi.fn(), openRepairAgent: vi.fn() },
         __ModuleLoader__: {
           load: (value: typeof definition) => {
             definition = value
@@ -130,10 +135,12 @@ describe('DSH Desktop client slot occupants', () => {
     expect(plugin.inject).toEqual(['slots', 'locale', 'remote.session', 'sessions', 'uiWorkspace'])
     expect(localeRegister).toHaveBeenCalledWith('settings.desktopAbout', expect.any(Object))
     expect(registrations.map(({ config }) => config.name)).toEqual([
+      'conversation.input.dock',
+      'sidebar.settings.action',
+      'settings.sidebar.footer',
       'sidebar.brand.mark',
       'sidebar.brand.name',
       'conversation.hero.brand.mark',
-      'sidebar.right.tab.document.unpreviewable',
       'sidebar.workspaces.session.menu.item',
       'sidebar.workspaces.session.menu.item',
       'sidebar.workspaces.session.menu.item',
@@ -164,18 +171,25 @@ describe('DSH Desktop client slot occupants', () => {
     const sidebarMark = registrations.find(
       ({ config }) => config.name === 'sidebar.brand.mark'
     )!.component({ size: 24 }) as { type: unknown; props: Record<string, unknown> }
-    expect(sidebarMark.type).toBe('svg')
-    expect(sidebarMark.props.height).toBe(17)
-    const [markPath] = sidebarMark.props.children as Array<{ type: unknown; props: Record<string, unknown> }>
+    const renderMark = sidebarMark.type as (props: Record<string, unknown>) => { type: unknown; props: Record<string, unknown> }
+    const sidebarSvg = renderMark(sidebarMark.props)
+    expect(sidebarSvg.type).toBe('svg')
+    expect(sidebarSvg.props.height).toBe(17)
+    const [markPath] = sidebarSvg.props.children as Array<{ type: unknown; props: Record<string, unknown> }>
     if (!markPath) throw new Error('Expected the sidebar brand SVG path')
     expect(markPath.type).toBe('path')
     expect(markPath.props.fill).toBe('currentColor')
 
     const heroMark = registrations.find(
       ({ config }) => config.name === 'conversation.hero.brand.mark'
-    )!.component({ size: 48 }) as { type: unknown; props: Record<string, unknown> }
-    expect(heroMark.type).toBe(FishLogo)
-    expect(heroMark.props.size).toBe(48)
+    )!.component({ size: 34, className: 'hero-mark' }) as { type: unknown; props: Record<string, unknown> }
+    expect(heroMark.type).toBe(sidebarMark.type)
+    for (const size of [24, 34, 48]) {
+      const heroSvg = renderMark({ ...heroMark.props, size })
+      expect(heroSvg.type).toBe('svg')
+      expect(heroSvg.props).toMatchObject({ width: size, height: size, className: 'hero-mark', viewBox: sidebarSvg.props.viewBox })
+      expect(heroSvg.props.children).toEqual(sidebarSvg.props.children)
+    }
   })
 
   it('renders the About details, support QR codes, and update action', async () => {

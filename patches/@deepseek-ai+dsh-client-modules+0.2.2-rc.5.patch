@@ -1,8 +1,14 @@
 diff --git a/node_modules/@deepseek-ai/dsh-client-modules/lib/client.js b/node_modules/@deepseek-ai/dsh-client-modules/lib/client.js
 --- a/node_modules/@deepseek-ai/dsh-client-modules/lib/client.js
 +++ b/node_modules/@deepseek-ai/dsh-client-modules/lib/client.js
-@@ -265,7 +265,31 @@
-             });
+@@ -260,12 +260,34 @@
+           await Promise.all(this.desired.plugins.map(async ({
+             id
+           }) => {
+-            await this.create(loader, id).catch(error => {
+-              loader.ctx.logger.error(error);
+-            });
++            await this.create(loader, id);
            }));
            await loader.await();
 +          const failures = [];
@@ -33,7 +39,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-modules/lib/client.js b/node_m
          });
        }
        sync(graph) {
-@@ -337,7 +361,7 @@
+@@ -337,7 +359,7 @@
          };
          const entryId = loader.ensureId(options);
          try {

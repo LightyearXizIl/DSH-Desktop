@@ -19,14 +19,14 @@
 
 ```powershell
 # 1. 目标平台检查：Electron Node 模式能加载 Harness 原生 loader
-node scripts/verify-target.mjs win32 x64
+node scripts/verify/verify-target.mjs win32 x64
 
 # 2. 确认本地 Electron 与锁定版本一致（当前为 43.0.0）
 Get-Content node_modules/electron/dist/version
 
 # 3. 构建并复用本地 Electron，不重新下载
 npm run build
-node scripts/electron-builder-windows.mjs --win --x64 --publish never `
+node scripts/release/electron-builder-windows.mjs --win --x64 --publish never `
   "--config.electronDist=$PWD/node_modules/electron/dist"
 ```
 

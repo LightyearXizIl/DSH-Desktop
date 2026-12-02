@@ -145,12 +145,12 @@ Electron Main ──启动──> Harness 子进程（Electron Node 模式）─
 
 | 问题 | 位置 | 影响 |
 | --- | --- | --- |
-| 崩溃报告上传到前身的服务地址 | `src/main/desktop-service/service.ts` 的 `SERVICE_URL`、`desktop-service/index.ts` 的确认弹窗文案、`scripts/configure-rollout.mjs` | 用户同意后，报告会发往本项目不运营的服务器 |
-| 工作台在线市场依赖前身的服务 | `packages/dsh-desktop-workbenches/catalog.mjs`（`DEFAULT_CATALOG_URL`）、`client.js`（`WORKBENCH_MARKET_REPO`、`DEVELOPMENT_*_URL`）、`submission-status.mjs`（`MARKET_REPOSITORY`）、`scripts/build-workbench-guide.mjs`、`docs/workbench-*.md` | 市场目录、投稿状态与规范链接指向外部服务 |
+| 崩溃报告上传到前身的服务地址 | `src/main/desktop-service/service.ts` 的 `SERVICE_URL`、`desktop-service/index.ts` 的确认弹窗文案、`scripts/release/configure-rollout.mjs` | 用户同意后，报告会发往本项目不运营的服务器 |
+| 工作台在线市场依赖前身的服务 | `packages/dsh-desktop-workbenches/catalog.mjs`（`DEFAULT_CATALOG_URL`）、`client.js`（`WORKBENCH_MARKET_REPO`、`DEVELOPMENT_*_URL`）、`submission-status.mjs`（`MARKET_REPOSITORY`）、`scripts/verify/build-workbench-guide.mjs`、`docs/workbench-*.md` | 市场目录、投稿状态与规范链接指向外部服务 |
 | 首次启动引导与修复提示中的链接 | `packages/dsh-desktop-onboarding/client.js`（`officialSiteUrl`、GitHub 链接）、`src/main/repair-agent.ts`（源码链接） | 界面上会显示前身的官网与仓库地址 |
 | 恢复页、安全模式页的社区入口 | `build/plugin-recovery.html`、`build/safe-mode.html`、`build/community-wechat-qr.png`、`scripts/recovery-ui-smoke.ts` | 页面上显示前身的微信群二维码与 Discord |
 | 包元信息 | 根 `package.json` 的 `author`、`homepage`、`repository`、`bugs`；`packages/dsh-image-generation/package.json`、`packages/ppt-runtime/{core,adapter}/package.json` 的 `repository` | 元信息指向前身仓库 |
-| 继承的 CI 与签名工具 | `.github/workflows/`、`.github/scripts/`、`scripts/sign-windows-unpacked.mjs`、`scripts/jsign-windows-hook.mjs`、`scripts/electron-builder-windows.mjs` 中的 Jsign 分支 | 依赖本项目没有的签名硬件、镜像仓库与通知 Webhook，不在当前发布流程中使用 |
+| 继承的 CI 与签名工具 | `.github/workflows/`、`.github/scripts/`、`scripts/release/sign-windows-unpacked.mjs`、`scripts/release/jsign-windows-hook.mjs`、`scripts/release/electron-builder-windows.mjs` 中的 Jsign 分支 | 依赖本项目没有的签名硬件、镜像仓库与通知 Webhook，不在当前发布流程中使用 |
 | 测试断言绑定前身的官网 | `test/release.test.ts` 中 “routes stable downloads through the website” 要求 README 链接前身官网 | README 已去掉该链接，此用例会失败，需要同步修改测试 |
 | 版权声明 | 根 `LICENSE`、`packages/dsh-desktop-theme/LICENSE`、`packages/dsh-image-generation/LICENSE` | MIT 许可要求保留原版权声明，不能直接删除；根 `LICENSE` 已追加本项目的版权行 |
 | 0.0.3 原生启动页导航验收报 `UnknownVizError` | 开发环境 | 尚未解决，0.0.4 未重新验证 |

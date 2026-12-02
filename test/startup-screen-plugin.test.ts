@@ -4,8 +4,8 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { expect, it } from 'vitest'
-import { HarnessRuntime } from '../src/main/runtime/harness-runtime'
-import { resolveTestNodeExecutable } from './node-executable'
+import { DesktopHostProcess } from '../src/main/shell/backend/host-process'
+import { ensureHostBundle, hostBundle } from './host/host-bundle-helper'
 
 const ASSET_FILES = [
   'line-1.mp3',
@@ -22,7 +22,6 @@ const require = createRequire(import.meta.url)
 it('loads the bundled startup screen in a real Harness and serves its UI, config and audio', async () => {
   const home = await realpath(await mkdtemp(join(tmpdir(), 'dsh-startup-screen-')))
   await mkdir(join(home, 'launch-root'), { recursive: true })
-  const launchRoot = await realpath(join(home, 'launch-root'))
   const profile = join(home, 'profiles', 'web')
   await mkdir(profile, { recursive: true })
   await writeFile(join(profile, 'package.json'), JSON.stringify({
@@ -40,34 +39,28 @@ it('loads the bundled startup screen in a real Harness and serves its UI, config
     ''
   ].join('\n'))
 
-  const runtime = new HarnessRuntime({
-    dshEntryPath: resolve('node_modules/@deepseek-ai/dsh/lib/bin.js'),
-    nodeEntryPath: resolve('build/harness-node-entry.mjs'),
-    nodeExecutablePath: resolveTestNodeExecutable(),
-    dshPatchPath: patch,
-    dshSafePatchPath: resolve('build/dsh-desktop-safe.patch.yml'),
+  await ensureHostBundle()
+  await writeFile(join(profile, 'cordis.yml'), '[]\n')
+  await writeFile(join(profile, 'cordis.patch.yml'), '[]\n')
+  const runtime = new DesktopHostProcess({
+    node: require('electron') as string,
+    entry: hostBundle,
+    runtimeDir: resolve('.'),
+    projectDir: profile,
     dshHome: home,
-    logPath: join(home, 'runtime.log'),
-    startupTimeoutMs: 60_000,
-    preferredPort: 0,
-    launchProcess: (executable, args, options) => spawn(executable, args, options),
-    onChanged() {}
+    profile: 'web',
+    environment: { DSH_DESKTOP_PATCH_FILE: patch }
   })
-
   try {
-    await runtime.start(launchRoot)
-    const snapshot = runtime.snapshot()
-    expect(snapshot.phase, snapshot.logs.join('\n')).toBe('ready')
-    expect(snapshot.pluginFailures).toEqual([])
-    if (!snapshot.url || !snapshot.authToken) throw new Error('Harness did not announce its endpoint')
-
-    const login = await fetch(`${snapshot.url}/?token=${encodeURIComponent(snapshot.authToken)}`, {
+    const ready = await runtime.start()
+    const url = new URL(ready.url).origin
+    const login = await fetch(ready.url, {
       redirect: 'manual'
     })
     const cookie = login.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ')
     expect(cookie).not.toBe('')
 
-    const htmlResponse = await fetch(snapshot.url, { headers: { Cookie: cookie } })
+    const htmlResponse = await fetch(url, { headers: { Cookie: cookie } })
     expect(htmlResponse.status).toBe(200)
     const html = await htmlResponse.text()
     expect(html).toContain('<div id="dsh-startup-root" class="dsu-root dsu-boot"></div>')
@@ -84,7 +77,7 @@ it('loads the bundled startup screen in a real Harness and serves its UI, config
       ])
     })
 
-    const configResponse = await fetch(new URL('/dsh-startup/config', snapshot.url), {
+    const configResponse = await fetch(new URL('/dsh-startup/config', url), {
       headers: { Cookie: cookie }
     })
     expect(configResponse.status).toBe(200)
@@ -101,20 +94,20 @@ it('loads the bundled startup screen in a real Harness and serves its UI, config
       accessLevel: '01'
     })
 
-    const cssResponse = await fetch(new URL('/dsh-startup/splash.css', snapshot.url), {
+    const cssResponse = await fetch(new URL('/dsh-startup/splash.css', url), {
       headers: { Cookie: cookie }
     })
     expect(cssResponse.status).toBe(200)
     expect(await cssResponse.text()).toContain('#dsh-startup-root')
 
-    const scriptResponse = await fetch(new URL('/dsh-startup/splash.js', snapshot.url), {
+    const scriptResponse = await fetch(new URL('/dsh-startup/splash.js', url), {
       headers: { Cookie: cookie }
     })
     expect(scriptResponse.status).toBe(200)
     expect(await scriptResponse.text()).toContain('window.__DSH_STARTUP_API__')
 
     for (const file of ASSET_FILES) {
-      const response = await fetch(new URL(`/dsh-startup/asset/${file}`, snapshot.url), {
+      const response = await fetch(new URL(`/dsh-startup/asset/${file}`, url), {
         headers: { Cookie: cookie }
       })
       expect(response.status, file).toBe(200)
@@ -122,8 +115,6 @@ it('loads the bundled startup screen in a real Harness and serves its UI, config
       expect((await response.arrayBuffer()).byteLength, file).toBeGreaterThan(0)
     }
 
-    expect(await readFile(join(home, 'desktop-host-sources.patch.yml'), 'utf8'))
-      .toContain('dsh-startup-screen')
 
     const pagePath = join(home, 'startup-page.html')
     const screenshotPath = join(home, 'startup-screen.png')

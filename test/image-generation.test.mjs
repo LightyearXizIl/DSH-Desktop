@@ -23,6 +23,14 @@ import { previewImage, imageResult } from '../packages/dsh-image-generation/lib/
 import { imageCapabilities } from '../packages/dsh-image-generation/lib/options.js'
 import { writerEnvironment } from '../packages/dsh-image-generation/lib/commit.js'
 
+async function executeTool(ctx, input) {
+  const { callId, name, arguments: args, ...context } = input
+  const batch = await ctx.tools.execute({
+    ...context, calls: [{ type: 'tool-call', id: callId, name, arguments: JSON.stringify(args) }]
+  })
+  return batch.results[0].result
+}
+
 const cleanups = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); vi.restoreAllMocks() })
 async function temp() { const p = await realpath(await mkdtemp(path.join(tmpdir(), 'dsh-image-test-'))); cleanups.push(() => rm(p, { recursive: true, force: true })); return p }

@@ -19,7 +19,7 @@
 
 ## 规范文档
 
-下列 6 份文档是随产品分发的工作台规范，`scripts/build-workbench-guide.mjs` 会把中文版复制到 `packages/dsh-desktop-workbenches/` 作为 Desktop 内的离线副本，`test/workbench-guide-sync.test.mjs` 检查两份内容一致。它们的路径和内容与代码绑定，**整理文档时保持原位、原样**：
+下列 6 份文档是随产品分发的工作台规范，`scripts/verify/build-workbench-guide.mjs` 会把中文版复制到 `packages/dsh-desktop-workbenches/` 作为 Desktop 内的离线副本，`test/workbench-guide-sync.test.mjs` 检查两份内容一致。它们的路径和内容与代码绑定，**整理文档时保持原位、原样**：
 
 | 文档 | 用途 |
 | --- | --- |
@@ -27,7 +27,7 @@
 | [workbench-market-acceptance.zh.md](../workbench-market-acceptance.zh.md) / [en](../workbench-market-acceptance.en.md) | 工作台市场验收规范 |
 | [workbench-quickstart.zh.md](../workbench-quickstart.zh.md) / [en](../workbench-quickstart.en.md) | 六步速览 |
 
-修改规范源文件后运行 `node scripts/build-workbench-guide.mjs` 更新离线副本，`--check` 可检查是否一致。
+修改规范源文件后运行 `node scripts/verify/build-workbench-guide.mjs` 更新离线副本，`--check` 可检查是否一致。
 
 ## 回归入口
 

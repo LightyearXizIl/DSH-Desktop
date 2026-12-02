@@ -21,7 +21,68 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js b/node_modules/
  }
  //#endregion
  //#region lib/types/profile-compatibility.js
-@@ -1698,6 +1707,17 @@
+@@ -1497,8 +1506,9 @@
+ 	];
+ }
+ /** Resolve the installation packages that the runtime resolver supplies to every profile. */
+-function collectInstallationScopePackages(installAnchor, skippedBundles) {
++function collectInstallationScopePackages(installAnchor, skippedBundles, installationPlugins) {
+ 	const canonicalAnchor = join(realModuleDirectory(dirname(installAnchor)), basename(installAnchor));
++	const canonicalPluginAnchor = installationPlugins === void 0 ? void 0 : join(realModuleDirectory(dirname(installationPlugins.anchor)), basename(installationPlugins.anchor));
+ 	const appManifest = readPackageManifest(canonicalAnchor);
+ 	const links = /* @__PURE__ */ new Map();
+ 	const declarers = /* @__PURE__ */ new Map();
+@@ -1513,12 +1523,19 @@
+ 		anchor: canonicalAnchor,
+ 		manifest: appManifest
+ 	}];
++	if (canonicalPluginAnchor !== void 0) queue.push({
++		anchor: canonicalPluginAnchor,
++		manifest: { dependencies: Object.fromEntries(installationPlugins.names.map((name) => [name, "*"])) }
++	});
+ 	for (let next = queue.shift(); next !== void 0; next = queue.shift())
+  /* v8 ignore next -- a real app manifest always declares dependencies */
+ 	for (const dep of profileDependencyNames(next.manifest)) {
+ 		if (links.has(dep)) continue;
+ 		const dir = packageDirFromAnchor(next.anchor, dep);
+-		if (dir === void 0) continue;
++		if (dir === void 0) {
++			if (next.anchor === canonicalPluginAnchor) throw new Error(`Declared installation plugin ${dep} is missing from ${installationPlugins.anchor}`);
++			continue;
++		}
+ 		const manifestPath = join(realModuleDirectory(dir), "package.json");
+ 		let manifest;
+ 		try {
+@@ -1551,7 +1568,7 @@
+ 	const { installAnchor, profile, home = resolveDshHome() } = options;
+ 	const profilesDir = join(home, PROFILES_DIR);
+ 	const manifest = readOptionalProfileManifest(profile);
+-	const { packageNames, packageDirs, declarers, versions } = collectInstallationScopePackages(installAnchor, new Set(profile?.skippedBundles.map((skipped) => skipped.packageName)));
++	const { packageNames, packageDirs, declarers, versions } = collectInstallationScopePackages(installAnchor, new Set(profile?.skippedBundles.map((skipped) => skipped.packageName)), options.installationPlugins);
+ 	const profileDeclarers = /* @__PURE__ */ new Map();
+ 	const profileVersions = /* @__PURE__ */ new Map();
+ 	const localPackageNames = profile === void 0 ? [] : installedProfilePackageNames(profile, manifest);
+@@ -1559,6 +1576,7 @@
+ 	const linkedRoots = profile === void 0 ? [] : linkedProfileRoots(profile, profilesDir);
+ 	return await Promise.resolve(new ProfileRuntimeResolution({
+ 		installAnchor,
++		installationPlugins: options.installationPlugins,
+ 		profileDir: profile?.dir,
+ 		home
+ 	}, {
+@@ -1612,9 +1630,10 @@
+ 	* @returns a new resolution for the latest generation.
+ 	*/
+ 	computeLatestResolution() {
+-		const { installAnchor, home, profileDir } = this.#source;
++		const { installAnchor, home, profileDir, installationPlugins } = this.#source;
+ 		return createRuntimeResolution({
+ 			installAnchor,
++			installationPlugins,
+ 			home,
+ 			...profileDir === void 0 ? {} : { profile: loadProfileDirectory("dsh", profileDir, installAnchor) }
+ 		});
+@@ -1698,6 +1717,17 @@
  	if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error(`${binName}: profile manifest ${path} must hold a JSON object`);
  	return parsed;
  }
@@ -39,7 +100,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js b/node_modules/
  /**
  * Write a profile's manifest back (2-space JSON, trailing newline).
  * @param dir - the profile directory.
-@@ -1797,32 +1817,51 @@
+@@ -1797,32 +1827,55 @@
  * @param options - `userLayer: false` skips reading `cordis.patch.yml`.
  * @returns the successfully loaded bundle layers and optional user patch layer.
  */
@@ -92,6 +153,10 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js b/node_modules/
 -			reason: String(error)
 -		});
 +	} catch (cause) {
++		if (cause instanceof UnsupportedBundlePlatformError) {
++			skippedBundles.push({ packageName, reason: String(cause) });
++			continue;
++		}
 +		const error = new Error(`${binName}: failed to prepare profile bundle ${packageName}`, { cause });
 +		error.dshPluginFailure = { stage: "prepare", packageName, owner, chain: [], message: cause instanceof Error ? cause.message : String(cause) };
 +		throw error;
@@ -99,7 +164,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js b/node_modules/
  	}
  	const patchPath = join(dir, PROFILE_PATCH_FILENAME);
  	const patches = options.userLayer !== false && existsSync(patchPath) ? loadOverlayPatches(binName, patchPath) : [];
-@@ -3116,7 +3155,8 @@
+@@ -3116,7 +3169,8 @@
  			const manifest = manifestOf(ctx, row.name, base);
  			if (manifest === void 0) return void 0;
  			const issue = evaluatePluginCompatibility(manifest, exemptions);
@@ -109,7 +174,154 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js b/node_modules/
  		} catch (error) {
  			return `its declared dsh requirements cannot be validated: ${error instanceof Error ? error.message : String(error)}`;
  		}
-@@ -5076,7 +5116,10 @@
+@@ -4530,6 +4584,97 @@
+ 	]);
+ }
+ const bootstrapIncludes = /* @__PURE__ */ new WeakMap();
++const profileRuntimeStates = new WeakMap();
++function runtimeProfileState(ctx) {
++  const root = ctx.root;
++  let state = profileRuntimeStates.get(root);
++  if (state) return state;
++  state = { root, base: [], layers: new Map(), tail: Promise.resolve(), applying: false, disposed: false };
++  const combined = () => structuredClone([...state.base, ...[...state.layers.values()].flatMap(layer => layer.patches)]);
++  const enqueue = operation => {
++    const pending = state.tail.then(async () => {
++      if (state.disposed) throw new Error("Root composition is disposed");
++      state.applying = true;
++      try { return await operation(); } finally { state.applying = false; }
++    });
++    // A failed transaction rejects its caller but does not poison later restoration.
++    state.tail = pending.catch(() => {});
++    return pending;
++  };
++  const restore = async () => {
++    if (!bootstrapIncludes.has(root)) return;
++    return recompose(root, combined(), "dsh", {}, false);
++  };
++  const owned = owner => {
++    if (owner.root !== root) throw new Error("Runtime layer owner belongs to another root");
++    const remove = (id, deferred = false) => {
++      const forget = () => {
++        const layer = state.layers.get(id);
++        if (layer && layer.owner !== owner) throw new Error("Runtime layer belongs to another owner");
++        state.layers.delete(id);
++      };
++      if (deferred) {
++        forget();
++        enqueue(restore).catch(error => { if (!state.disposed) root.logger.error("Runtime layer restoration failed", error); });
++        return Promise.resolve();
++      }
++      return enqueue(() => { forget(); return restore(); });
++    };
++    return Object.freeze({
++      async set(id, patches, requiredIds = []) {
++        if (typeof id !== "string" || !id || !Array.isArray(patches)) throw new TypeError("Runtime layer requires an id and patch list");
++        const copy = structuredClone(patches);
++        return enqueue(async () => {
++          if (owner !== root && owner.fiber.uid === null) throw new Error("Runtime layer owner is disposed");
++          const previous = state.layers.get(id);
++          if (previous && previous.owner !== owner) throw new Error("Runtime layer belongs to another owner");
++          state.layers.set(id, { owner, patches: copy });
++          try {
++            if (bootstrapIncludes.has(root)) return await recompose(root, combined(), "dsh", { requiredIds }, false);
++          } catch (cause) {
++            if (previous) state.layers.set(id, previous); else state.layers.delete(id);
++            try { await restore(); } catch (cleanup) { throw new AggregateError([cause, cleanup], "Runtime layer activation and restoration failed", { cause }); }
++            throw cause;
++          }
++        });
++      },
++      remove
++    });
++  };
++  const rootScope = owned(root);
++  const scopes = new WeakMap();
++  const service = Object.freeze({ ...rootScope,
++    for(owner) {
++      if (scopes.has(owner)) return scopes.get(owner);
++      const scope = owned(owner);
++      scopes.set(owner, scope);
++      owner.effect(() => () => {
++        const ids = [...state.layers].filter(([, layer]) => layer.owner === owner).map(([id]) => id);
++        if (!ids.length || state.disposed) return;
++        // Owner disposal can be awaited by the current root update. Never await its successor from inside it.
++        const removals = ids.map(id => scope.remove(id, state.applying));
++        if (!state.applying) return Promise.all(removals);
++      }, "app-boot: owned runtime layers");
++      return scope;
++    }
++  });
++  state.enqueue = enqueue;
++  state.combined = combined;
++  profileRuntimeStates.set(root, state);
++  root.provide("profileRuntimeLayers", service);
++  root.effect(() => () => { state.disposed = true; state.layers.clear(); }, "app-boot: root composition lifetime");
++  return state;
++}
++function replaceProfileBase(ctx, patches, binName, options, withResolution) {
++  const state = runtimeProfileState(ctx);
++  const base = structuredClone(patches);
++  return state.enqueue(async () => {
++    const previous = state.base;
++    state.base = base;
++    try { return await recompose(state.root, state.combined(), binName, options, withResolution); }
++    catch (cause) { state.base = previous; throw cause; }
++  });
++}
+ const userPatchesSchema = entryListSchema;
+ /**
+ * Recompose the profile from its complete patch list, together with its runtime resolution. The rows the generation no
+@@ -4550,7 +4695,7 @@
+ * healthy fiber whose disposal rejected.
+ */
+ function recomposeProfile(ctx, patches, binName, options = {}) {
+-	return recompose(ctx, patches, binName, options, true);
++	return replaceProfileBase(ctx, patches, binName, options, true);
+ }
+ /**
+ * Apply a complete patch list to the root Include and judge activation, leaving the runtime resolution and entries
+@@ -4562,7 +4707,7 @@
+ * @returns Diagnostics for unchanged pre-existing inactive entries; new or changed failures reject.
+ */
+ async function reconcileProfilePatches(ctx, patches, binName, requiredIds = []) {
+-	return (await recompose(ctx, patches, binName, { requiredIds }, false)).warnings;
++	return (await replaceProfileBase(ctx, patches, binName, { requiredIds }, false)).warnings;
+ }
+ async function recompose(ctx, patches, binName, options, withResolution) {
+ 	const { requiredIds = [], running = [] } = options;
+@@ -4634,7 +4779,7 @@
+ 			if (running.includes(failure.entry)) return true;
+ 			return !previousFailures.some((previous) => sameFailure(previous, failure));
+ 		});
+-		if (introduced.length > 0) throw new Error(activationDiagnostic(binName, introduced, false).trimEnd());
++		if (introduced.length > 0) throw new StartupError(activationDiagnostic(binName, introduced, false).trimEnd(), introduced);
+ 		ctx.emit("app-boot/config-reload");
+ 		return { warnings: failures.map(reloadDiagnostic) };
+ 	} finally {
+@@ -4890,6 +5035,10 @@
+ * entry creation was in flight.
+ */
+ async function mountRootInclude(ctx, absoluteConfigPath, patches = [], bareModuleBaseUrl, binName = "dsh") {
++	const runtimeState = runtimeProfileState(ctx);
++	runtimeState.disposed = false;
++	runtimeState.base = structuredClone(patches);
++	patches = runtimeState.combined();
+ 	ctx.loader.builtins.include = bareModuleBaseUrl === void 0 ? Include : class HostResolvedRootInclude extends Include {
+ 		import(name, getOuterStack) {
+ 			const specifier = isAbsolute(name) ? pathToFileURL(name).href : name;
+@@ -4916,6 +5065,10 @@
+ 	if (loader === void 0) return void 0;
+ 	const entry = loader.resolve(includeId);
+ 	bootstrapIncludes.set(ctx, entry);
++	entry.fiber?.ctx.effect(() => () => {
++		runtimeState.disposed = true;
++		runtimeState.layers.clear();
++	}, "app-boot: root Include lifetime");
+ 	return entry;
+ }
+ const assembledActivationRejections = /* @__PURE__ */ new Map();
+@@ -5076,7 +5229,10 @@
  	* @param entries - inactive plugin metadata and original failure values.
  	*/
  	constructor(message, entries) {
@@ -121,7 +333,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js b/node_modules/
  		super(message, failures.length > 0 ? { cause: new AggregateError(failures, "Plugin activation failures") } : void 0);
  		this.entries = entries;
  		Object.defineProperties(this, {
-@@ -5126,7 +5169,7 @@
+@@ -5126,7 +5282,7 @@
  				entry,
  				outcome: error === void 0 ? {
  					kind: "failed",
@@ -130,7 +342,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js b/node_modules/
  				} : {
  					kind: "failed",
  					error,
-@@ -5235,13 +5278,22 @@
+@@ -5235,13 +5391,22 @@
  */
  async function auditStartupEntries(ctx, binName, warn = (line) => void process.stderr.write(line)) {
  	const failures = await inactiveEntries(ctx);
@@ -155,7 +367,15 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js b/node_modules/
  	})));
  	if (failures.length > 0) warn(activationDiagnostic(binName, failures));
  }
-@@ -5310,7 +5362,11 @@
+@@ -5297,6 +5462,7 @@
+ 		ctx.baseUrl = pathToFileURL(dirname(absoluteConfigPath)).href + "/";
+ 		ctx.provide("dshHomePath", dshHomePath);
+ 		await ctx.plugin(Loader);
++		runtimeProfileState(ctx);
+ 		await prepare?.(ctx);
+ 		stage = "plugin tree failed to load";
+ 		await mountRootInclude(ctx, absoluteConfigPath, patches, bareModuleBaseUrl, binName);
+@@ -5310,7 +5476,11 @@
  		} catch (error) {
  			ctx.logger.warn("Startup composition diagnostic unavailable", error);
  		}
@@ -168,7 +388,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js b/node_modules/
  		if (cause instanceof StartupError) {
  			cause.startup = {
  				configurationPath: absoluteConfigPath,
-@@ -5332,4 +5388,4 @@
+@@ -5332,4 +5502,4 @@
  	}
  }
  //#endregion
@@ -186,15 +406,41 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/types/index.d.ts b/node_
  export { PROFILE_COMPATIBILITY_FILENAME, readProfileCompatibility, readProfileVersionExemptions, setProfileVersionExemption, validatePluginVersionExemption, type ProfileCompatibility, } from './profile-compatibility.ts';
  export { prepareProfileEntries, prepareProfilePatches } from './compatibility-preflight.ts';
  export { readPluginMeta, resolvePluginResource } from './package-meta.ts';
-@@ -37,7 +37,7 @@
+@@ -26,6 +26,8 @@
+     interface Context {
+         /** Harness-home path resolver available to Loader `!!js` config expressions. */
+         dshHomePath?: typeof dshHomePath;
++        /** Root-owned transient overlays, available before boot prepare; never persisted into the Profile. */
++        profileRuntimeLayers: ProfileRuntimeLayers;
+     }
+     interface Events {
+         /**
+@@ -37,7 +39,7 @@
      }
  }
  export { assertBundlePlatform, UnsupportedBundlePlatformError } from './bundle-platform.ts';
 -export { composeEntries, createRuntimeResolution, ProfileRuntimeResolution, bundlePatchFiles, bundlePatchPaths, initProfile, removeLinkProjections, loadProfile, loadProfileDirectory, PROFILE_PATCH_FILENAME, PROFILES_DIR, readProfileManifest, reportSkippedBundles, resolveBundleDir, resolveProfileDir, writeProfileManifest, type Profile, type ProfileLayer, type SkippedBundle, type ProfileManifest, type LinkedRoot, type RuntimeResolutionOptions, type RuntimeResolutionEntry, type RuntimeResolution, } from './profile.ts';
-+export { composeEntries, createRuntimeResolution, ProfileRuntimeResolution, bundlePatchFiles, bundlePatchPaths, initProfile, removeLinkProjections, loadProfile, loadProfileDirectory, PROFILE_PATCH_FILENAME, PROFILES_DIR, readDisabledProfileBundles, readProfileManifest, reportSkippedBundles, resolveBundleDir, resolveProfileDir, writeProfileManifest, type Profile, type ProfileLayer, type SkippedBundle, type ProfileManifest, type LinkedRoot, type RuntimeResolutionOptions, type RuntimeResolutionEntry, type RuntimeResolution, } from './profile.ts';
++export { readDisabledProfileBundles, composeEntries, createRuntimeResolution, ProfileRuntimeResolution, bundlePatchFiles, bundlePatchPaths, initProfile, removeLinkProjections, loadProfile, loadProfileDirectory, PROFILE_PATCH_FILENAME, PROFILES_DIR, readProfileManifest, reportSkippedBundles, resolveBundleDir, resolveProfileDir, writeProfileManifest, type Profile, type ProfileLayer, type SkippedBundle, type ProfileManifest, type LinkedRoot, type RuntimeResolutionOptions, type RuntimeResolutionEntry, type RuntimeResolution, } from './profile.ts';
  export { PluginPackages, type PluginPackage, type PluginPackagesConfig, } from './profile-resolution/service.ts';
  export { ResolutionRestartRequired } from './profile-resolution/resolver.ts';
  /**
+@@ -70,6 +72,16 @@
+  * @throws when either file declares a bootstrap-only variable, except names {@link isHomeLayerRouteName} accepts in the Harness-home file.
+  */
+ export declare function loadLayeredEnv(binName: string, cwd?: string, warn?: (line: string) => void): LaunchEnvironmentSnapshot;
++/** A lifetime-bound capability for one owner's transient root overlays. */
++export interface ProfileRuntimeLayerScope {
++    set(id: string, patches: PatchOptions[], requiredIds?: readonly string[]): Promise<ProfileRecomposition | void>;
++    /** Defer restoration only from a disposer currently awaited by a root transaction. */
++    remove(id: string, deferred?: boolean): Promise<ProfileRecomposition | void>;
++}
++export interface ProfileRuntimeLayers extends ProfileRuntimeLayerScope {
++    /** Rejects foreign roots and prevents one owner from replacing/removing another owner's layer. */
++    for(owner: Context): ProfileRuntimeLayerScope;
++}
+ /** What a caller of {@link recomposeProfile} already did and requires. */
+ export interface ProfileRecompositionOptions {
+     /** Explicit enablement targets whose existing failures also reject the recomposition. */
 diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/types/plugin-compatibility.d.ts b/node_modules/@deepseek-ai/dsh-app-boot/lib/types/plugin-compatibility.d.ts
 --- a/node_modules/@deepseek-ai/dsh-app-boot/lib/types/plugin-compatibility.d.ts
 +++ b/node_modules/@deepseek-ai/dsh-app-boot/lib/types/plugin-compatibility.d.ts
@@ -207,11 +453,28 @@ diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/types/plugin-compatibili
 +//# sourceMappingURL=plugin-compatibility.d.ts.map
 +/** Report an unverified version declaration without blocking installation or loading. */
 +export declare function reportPluginCompatibility(issue: PluginCompatibility): void;
-\ No newline at end of file
 diff --git a/node_modules/@deepseek-ai/dsh-app-boot/lib/types/profile.d.ts b/node_modules/@deepseek-ai/dsh-app-boot/lib/types/profile.d.ts
 --- a/node_modules/@deepseek-ai/dsh-app-boot/lib/types/profile.d.ts
 +++ b/node_modules/@deepseek-ai/dsh-app-boot/lib/types/profile.d.ts
-@@ -195,6 +195,8 @@
+@@ -147,6 +147,8 @@
+ export interface RuntimeResolutionOptions {
+     /** Absolute package.json path of the running dsh installation. */
+     installAnchor: string;
++    /** Explicit host plugins resolved from the owning application manifest. */
++    installationPlugins?: { anchor: string; names: readonly string[] };
+     /** Loaded profile whose selected bundles may carry profile-local plugins. */
+     profile?: Profile;
+     /** Harness home; defaults to {@link resolveDshHome}. */
+@@ -161,6 +163,8 @@
+ /** Inputs a {@link ProfileRuntimeResolution} reuses to compute its successor. */
+ interface ResolutionSource {
+     installAnchor: string;
++    /** Explicit host plugins resolved from the owning application manifest. */
++    installationPlugins?: { anchor: string; names: readonly string[] };
+     home: string;
+     profileDir: string | undefined;
+ }
+@@ -195,6 +199,8 @@
   * @returns the parsed manifest.
   */
  export declare function readProfileManifest(binName: string, dir: string): ProfileManifest;

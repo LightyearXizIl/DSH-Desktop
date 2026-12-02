@@ -1,0 +1,36 @@
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-sidebar-browser/lib/client.js b/node_modules/@deepseek-ai/dsh-client-ui-sidebar-browser/lib/client.js
+--- a/node_modules/@deepseek-ai/dsh-client-ui-sidebar-browser/lib/client.js
++++ b/node_modules/@deepseek-ai/dsh-client-ui-sidebar-browser/lib/client.js
+@@ -149,17 +149,12 @@
+           initial: initial.current,
+           initialUrl: initialUrl.current,
+           openTab: url => {
+-            tab.actions.openTab("browser", {
+-              params: {
+-                url
+-              },
+-              revealIfOpened: false
+-            });
++            props.openDocked(url);
+           }
+         });
+         setMountEpoch(value => value + 1);
+         return hide;
+-      }, [mount, tab.id, tab.signal, tab.actions, viewportId, props.actions]);
++      }, [mount, tab.id, tab.signal, tab.actions, viewportId, props.actions, props.openDocked]);
+       const unknown = frame.address === "unknown";
+       const externalUrl = unknown ? void 0 : target?.url;
+       const sandboxed = frame.sandboxEnabled;
+@@ -1580,6 +1575,12 @@
+               return existing;
+             }
+             const controller = createBrowserControllers(actions, factory(sessionId), tabId => openTabs.getSnapshot().some(tab => tab.sessionId === sessionId && tab.tabId === tabId));
++            controller.openDocked = url => ctx.sidebarRight.openTabIn(sessionId, "browser", {
++              params: {
++                url
++              },
++              revealIfOpened: false
++            });
+             controllers.set(sessionId, controller);
+             return controller;
+           }

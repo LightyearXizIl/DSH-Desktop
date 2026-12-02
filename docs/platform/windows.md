@@ -5,7 +5,7 @@
 ## 运行方式
 
 - Harness 由打包后的 Electron 可执行文件以 Node 模式启动（`ELECTRON_RUN_AS_NODE=1`），Profile 修复、市场基线、generation 安装以及 `.desktop-bin` 下的 `node` / `pnpm` shim 也使用同一个运行时。安装包里不带独立的 Node。
-- 运行时通过 Harness 的 `node-addon-require-builtin` 访问 Node 内部能力，它只接受编译时适配的 Electron 版本，所以 Electron 锁定在 `43.0.0`，`scripts/verify-target.mjs` 会在打包前用同一个 Electron 实际调用 loader。更换 Electron 必须重新验证 Windows 打包后的 Harness 启动。
+- 运行时通过 Harness 的 `node-addon-require-builtin` 访问 Node 内部能力，它只接受编译时适配的 Electron 版本，所以 Electron 锁定在 `43.0.0`，`scripts/verify/verify-target.mjs` 会在打包前用同一个 Electron 实际调用 loader。更换 Electron 必须重新验证 Windows 打包后的 Harness 启动。
 - `build/harness-node-entry.mjs` 在 Windows 启动路径中加载 `windows-hidden-console.mjs`，相关入口作为 `extraResources` 进入安装包，保证 Harness 及其子进程不弹出控制台窗口。
 
 ## 窗口与标题栏
@@ -19,7 +19,7 @@
 ## 打包要点
 
 - 必须在 Windows x64 上打包，验证脚本会拒绝宿主与目标不一致的组合。
-- 复用 `node_modules/electron/dist`，通过 `--config.electronDist` 传给 `scripts/electron-builder-windows.mjs`，不重新下载 Electron；本地版本与锁定版本不一致时停止。
+- 复用 `node_modules/electron/dist`，通过 `--config.electronDist` 传给 `scripts/release/electron-builder-windows.mjs`，不重新下载 Electron；本地版本与锁定版本不一致时停止。
 - JavaScript 依赖从 `app.asar` 加载；`asarUnpack` 只保留操作系统需要直接加载或执行的文件（原生模块、`spawn-helper`、ripgrep、LibreOffice 引擎、sherpa-onnx 平台包、PPT 运行时）。
 - Python 及 Office 资源放在 `resources/office-runtime`，位于 ASAR 之外，详见 [Office 运行时](../office-runtime.md)。
 

@@ -1,10 +1,18 @@
 /** Run on the packaged Electron runtime, resolving every service from app.asar. */
 const { createRequire } = require('node:module')
-const { join, resolve } = require('node:path')
+const { dirname, join, resolve } = require('node:path')
 const { pathToFileURL } = require('node:url')
 const assert = require('node:assert/strict')
 
-async function probe(appRoot, resources) {
+// bwrap gives workspace-write a private /tmp. A test resources symlink under
+// host /tmp is therefore invisible to the child; use the existing physical
+// runtime, without adding mounts or write grants. Real runtimes under /tmp
+// remain subject to that isolation (realpath does not bypass it).
+async function confinedRuntime(resources) {
+  return require('node:fs/promises').realpath(join(resources, 'office-runtime'))
+}
+
+async function probe(appRoot, resources, fixtures) {
   const host = createRequire(join(appRoot, 'package.json'))
   const load = name => import(pathToFileURL(host.resolve(name)).href)
   const { Context } = await load('@deepseek-ai/cordis')
@@ -34,6 +42,23 @@ async function probe(appRoot, resources) {
     for (const template of templates) {
       for (const file of Object.keys(library.entry(template.id).files)) await library.asset(template.id, file)
     }
+    const { createPersonalOfficeLibrary, personalOfficeRenderer } = await import(new URL('./lib/personal-templates.js', entry).href)
+    const personal = await createPersonalOfficeLibrary(
+      join(fixtures, 'personal-templates'), library,
+      personalOfficeRenderer(join(resources, 'office-runtime'), join(resources, 'office-cli.mjs'))
+    )
+    for (const [mode, fileName] of [['word', 'sample.docx'], ['excel', 'sample.xlsx']]) {
+      const original = await require('node:fs/promises').readFile(join(fixtures, fileName))
+      const item = await personal.import({ mode, fileName, data: original.toString('base64') })
+      assert.equal(item.mode, mode)
+      const preview = await personal.preview(item.id, 1)
+      assert(preview.image.startsWith('data:image/webp;base64,'))
+      const prepared = await personal.prepare(item.id, item)
+      const workingCopy = prepared.files.find(file => file.path === personal.entry(item.id).sampleFile)
+      assert(workingCopy)
+      assert.deepEqual(Buffer.from(workingCopy.data, 'base64'), original)
+    }
+    console.log('Packaged personal DOCX and XLSX import, preview and native working copy passed')
     const client = await require('node:fs/promises').readFile(host.resolve('dsh-desktop-office/client'), 'utf8')
     assert(client.includes('window.__ModuleLoader__.load'))
     assert(client.includes('conversation.hero.modeActions'))
@@ -62,12 +87,12 @@ async function probe(appRoot, resources) {
       const { createDocxWorkflow } = await import(new URL('./lib/docx-workflow.js', entry).href)
       const item = library.entry('government-notice')
       const modes = { state: async () => ({ documentMode: 'word', selectedDocumentTemplate: { id: item.id, revision: item.revision, mode: 'word' } }), record: async () => true }
-      const workflow = createDocxWorkflow({ sandbox: ctx.sandbox, subprocess: ctx.subprocess, workingDirectory: { ensure: async () => scratch }, sandboxPolicy: { resolve: () => ({ mode: 'workspace-write', workspaceRoot: scratch }) } }, library, modes, join(resources, 'office-runtime'))
+      const workflow = createDocxWorkflow({ sandbox: ctx.sandbox, subprocess: ctx.subprocess, workingDirectory: { ensure: async () => scratch }, sandboxPolicy: { resolve: () => ({ mode: 'workspace-write', workspaceRoot: scratch }) } }, library, modes, await confinedRuntime(resources))
       const exec = { agent: { id: 'packaged-notice', session: { header: { cwd: scratch } } }, signal: new AbortController().signal }
       await writeFile(join(scratch, 'source.docx'), await library.asset(item.id, item.sampleFile))
       const prepared = await workflow.run('prepare', { path: 'source.docx' }, exec)
-      assert(prepared.paragraphs.some(p => p.id === 'p1' && p.text === '中国中车股份有限公司文件'))
-      await workflow.run('write', { output_path: 'notice.docx', replacements: [{ id: 'p1', text: '示例单位文件' }] }, exec)
+      assert(prepared.paragraphs.some(p => p.id === 'p0' && p.text === '示例市公共服务中心文件'))
+      await workflow.run('write', { output_path: 'notice.docx', replacements: [{ id: 'p0', text: '示例单位文件' }] }, exec)
       const verified = await workflow.run('validate', { path: 'notice.docx' }, exec)
       assert(verified.checks.includes('paragraph-and-run-styles'))
       console.log('Packaged native Word template editor, embedded-font retention and layout validation passed')
@@ -80,7 +105,11 @@ async function probe(appRoot, resources) {
     for (const fiber of fibers.reverse()) await fiber.dispose()
   }
 }
-probe(process.argv[2], process.argv[3]).catch(error => {
-  console.error(error)
-  process.exitCode = 1
-})
+module.exports = { confinedRuntime }
+
+if (require.main === module) {
+  probe(process.argv[2], process.argv[3], process.argv[4]).catch(error => {
+    console.error(error)
+    process.exitCode = 1
+  })
+}

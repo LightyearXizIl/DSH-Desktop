@@ -1,15 +1,14 @@
+import { createRequire } from 'node:module'
 /** Locked, relocatable Python payload. No target interpreter is executed here.
  * Lock provenance and deployment contract: docs/office-runtime.md.
  */
 import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
 import { x as extractTar } from 'tar'
 
-const require = createRequire(import.meta.url)
 const project = resolve(import.meta.dirname, '../..')
 const lock = JSON.parse(await readFile(new URL('./lock.json', import.meta.url), 'utf8'))
 
@@ -17,6 +16,15 @@ export function officeTarget(platform = process.platform, arch = process.arch) {
   const target = `${platform === 'darwin' ? 'mac' : platform === 'win32' ? 'win' : platform}-${arch}`
   if (!Object.hasOwn(lock.targets, target)) throw new Error(`Office runtime: unsupported native target ${platform}/${arch}`)
   return target
+}
+
+/** Map only locked native targets into the installed runtime identity. */
+export function officeRuntimeIdentity(target) {
+  if (!Object.hasOwn(lock.targets, target)) throw new Error(`Office runtime: unknown target ${target}`)
+  return {
+    platform: target.startsWith('win-') ? 'win32' : target.startsWith('linux-') ? 'linux' : 'darwin',
+    arch: target.endsWith('arm64') ? 'arm64' : 'x64',
+  }
 }
 
 /** SHA-addressed cache; corrupt and partial downloads never become build input. */
@@ -131,15 +139,16 @@ export async function prepareOfficeRuntime({ target = officeTarget(), output = j
     await stripUnusedPythonPayload(dependencies, pythonLib, sitePackages)
     const manifest = {
       desktopVersion: version,
-      platform: windows ? 'win32' : 'darwin',
-      arch: target.endsWith('arm64') ? 'arm64' : 'x64',
+      ...officeRuntimeIdentity(target),
       payloadDigest: createHash('sha256').update(JSON.stringify({ format: 1, target, artifact, python: lock.pythonVersion, release: lock.pythonRelease, wheels: lock.wheels, packages: lock.pythonPackages })).digest('hex'),
       python: lock.pythonVersion,
       pythonPackages: lock.pythonPackages
     }
     await writeFile(join(runtime, 'runtime.json'), `${JSON.stringify(manifest, null, 2)}\n`)
-    const skillRoot = dirname(require.resolve('@deepseek-ai/dsh-skill-office/package.json'))
-    await cp(join(skillRoot, 'assets'), join(staging, 'office-skills'), { recursive: true, dereference: true })
+    // Official Office skills stay in @deepseek-ai/dsh-skill-office. Word template
+    // routing is injected by the composer, and PPT routing lives in PPT mode.
+    const skillManifest = createRequire(import.meta.url).resolve('@deepseek-ai/dsh-skill-office/package.json')
+    await cp(join(dirname(skillManifest), 'assets'), join(staging, 'office-skills'), { recursive: true, dereference: true })
     await cp(join(project, 'packages/dsh-desktop-office/business-skills'), join(staging, 'business-skills'), { recursive: true })
     // Keep upstream skills intact; add the Windows packaging constraint at the
     // generated deployment boundary, where all three workflows can see it.

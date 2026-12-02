@@ -11,7 +11,7 @@ DeepSeek Harness 官方仓库：<https://github.com/deepseek-ai/deepseek-harness
 3. 判断补丁去留的标准是“上游是否已原生提供该能力”，而不是“补丁还能不能套上去”。
 4. 同步根 manifest、锁文件、宿主插件的 peer 区间；预发布版本的 caret 只在同一 `major.minor.patch` 内匹配，跨版本时要追加区间。同时核对 dshmarket 的 `@deepseek-ai/dsh-settings` peer 区间是否覆盖新版本，不覆盖就提高 `src/main/state/market-version.ts` 的 `VERIFIED_MARKET_BASELINE`，以及安装器的 `RECOMMENDED_MARKET_VERSION`。升级到 0.2.1-rc.4 时漏了这一步，基线一直停在 1.65.1：升级上来的电脑被装回一个 Harness 拒装、又没有任何入口的市场。
 5. 完整 `npm ci`（不能加 `--ignore-scripts`：它会跳过补丁重放、品牌资源和 Electron 安装，测试仍可能全绿而应用起不来）、`npm run typecheck`、`npm run build`、完整 `npm test`、`git diff --check`。
-6. `node scripts/verify-target.mjs win32 x64` 与 `node scripts/probe-electron-node-runtime.mjs` 证明 Electron Node 模式能加载 Harness。
+6. `node scripts/verify/verify-target.mjs win32 x64` 与 `node scripts/verify/probe-electron-node-runtime.mjs` 证明 Electron Node 模式能加载 Harness。
 7. 真实 Electron 窗口验收受影响的流程。静态检查与 probe 都不等于安装包验收。
 
 ## 版本时间线
@@ -52,7 +52,7 @@ Windows x64 验收通过 `npm ci`（35 个补丁全部重放）、`npm run typec
   - `dsh-api-session-controller`：上游删除了 `inspectApiSession` 和 `assistantStreamChunks` 的导入，会话删除与附件授权仍需要冷读会话事件，补丁内补回最小实现（`observeSession` + `projectionMode: "none"`）。
   - `dsh-llm-pi-ai`：上游把请求头改为可由插件参与的 `requestHeaders(configured, options, baseURL, prepare)`，会话头在署名头之后写入；工具调用结束分支保留上游新增的参数错误处理。
   - `dsh-plugin-manager`：安装流程的 generation 后端接到上游新的 `parsed` / `signal` / `env` 变量之上。
-- 迁移中修复的真实问题：`scripts/install-brand-assets.mjs` 按设计“响亮失败”——上游 manifest 把单个 `favicon.svg` 换成了 `icon-192/512/maskable-512.png` 一组 PNG，脚本现在把这一组替换成 Desktop 图标，并补了 `test/install-brand-assets.test.ts`。
+- 迁移中修复的真实问题：`scripts/release/install-brand-assets.mjs` 按设计“响亮失败”——上游 manifest 把单个 `favicon.svg` 换成了 `icon-192/512/maskable-512.png` 一组 PNG，脚本现在把这一组替换成 Desktop 图标，并补了 `test/install-brand-assets.test.ts`。
 - 测试适配：`ToolRuntime` 不再自己执行工具，`ctx.tools.execute()` 改为接收整步调用并由执行器插件执行，测试夹具改为加载 `@deepseek-ai/dsh-tool-executor-native` 并通过 `test/tool-execution.mjs` 调用。
 - dshmarket 的 peer 区间仍停在 `^0.2.1-rc.1`，不含 0.2.2；Harness 0.2.2 把插件版本不匹配交给 Desktop 的告警策略处理，实测 `^1.71.1` 解析到的 1.73.20 能安装、加载并拉取目录，市场基线因此不变。
 - 已知：在 Desktop 里永久删除会话时，Harness 日志会出现一条 `agent/disposed listener threw: TypeError: Cannot read properties of undefined (reading 'catch')` 告警，删除本身成功、会话文件已移除。抛错的监听器在未打补丁的上游包里，根因未定位。
@@ -113,10 +113,10 @@ Windows x64 验收通过 `npm ci`（35 个补丁全部重放）、`npm run typec
 
 ### 0.1.2 系列（alpha.1 → rc.1）
 
-- 主机 API 引入浏览器 token 认证：每个 Host 进程生成随机启动令牌，只有 `GET /?token=...` 能换取绑定 Host 的签名 cookie（HttpOnly、SameSite=Strict，HMAC 密钥在 `$DSH_HOME/.credentials.yaml`）。`harness-runtime` 从 `dsh web:` 输出行捕获令牌，主窗口首次导航带令牌；手机桥接自行走一遍换取流程。`scripts/verify-harness-auth.mjs` 覆盖 401 → 303 → 200。
+- 主机 API 引入浏览器 token 认证：每个 Host 进程生成随机启动令牌，只有 `GET /?token=...` 能换取绑定 Host 的签名 cookie（HttpOnly、SameSite=Strict，HMAC 密钥在 `$DSH_HOME/.credentials.yaml`）。`harness-runtime` 从 `dsh web:` 输出行捕获令牌，主窗口首次导航带令牌；手机桥接自行走一遍换取流程。`scripts/verify/verify-harness-auth.mjs` 覆盖 401 → 303 → 200。
 - 手机桥接迁移到 `<namespace>/<method>` 端点与 `/api/remote.mux` 多路复用流（订阅 `$events` 与 `workspace/follow`，应答走 `$events/result`），历史改为 `session/page` 游标分页。
 - 品牌改由 `dsh-desktop-client-ui` 占用 `sidebar.brand.mark` 等 slot，预设导入导出迁入 `dsh-desktop-preset-transfer` 插件。
-- 教训：`scripts/install-brand-assets.mjs` 改为按标签和 JSON 键匹配上游前端资源，目标缺失时响亮失败；新增桌面插件必须同时写入 Profile patch、`@deepseek-ai/dsh` 依赖补丁和 `package.json`（`test/desktop-plugin-closure.test.ts` 锁定这一不变量），否则整棵插件树失败。
+- 教训：`scripts/release/install-brand-assets.mjs` 改为按标签和 JSON 键匹配上游前端资源，目标缺失时响亮失败；新增桌面插件必须同时写入 Profile patch、`@deepseek-ai/dsh` 依赖补丁和 `package.json`（`test/desktop-plugin-closure.test.ts` 锁定这一不变量），否则整棵插件树失败。
 
 ## 稳定性修复
 

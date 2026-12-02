@@ -1,7 +1,18 @@
 diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js
 --- a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js
 +++ b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js
-@@ -48,6 +48,28 @@
+@@ -38,16 +38,62 @@
+       return `${cwd.replace(/[/\\]+$/, "")}${separator}${path.replace(/^(?:\.?[/\\])+/, "")}`;
+     }
+     function fileAddressFor(sessionId, cwd, path) {
+-      const normalized = path.replace(/\\/g, "/");
+-      if (!isAbsoluteWorkspacePath(normalized)) return sessionFileAddress(sessionId, normalized);
+-      const root = cwd === void 0 ? "" : cwd.replace(/\\/g, "/").replace(/\/+$/, "");
+-      if (root !== "" && normalized === root) return sessionFileAddress(sessionId, "");
+-      if (root !== "" && normalized.startsWith(`${root}/`)) return sessionFileAddress(sessionId, normalized.slice(root.length + 1));
+-      return sessionFileAddress(sessionId, normalized);
++      return sessionFileAddress(sessionId, path);
+     }
      function fileMediaUrl(base, path) {
        if (!/^https?:/u.test(base) && !base.startsWith("dsh-app://app/") || !isAbsoluteWorkspacePath(path) || /^[/\\]{2}/u.test(path) || /[\u0000-\u001f\u007f]/u.test(path)) return void 0;
        return new URL(`api/file?path=${encodeURIComponent(path)}`, base).href;
@@ -12,6 +23,35 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
 +      const root = cwd === void 0 ? "" : cwd.replace(/\\/g, "/").replace(/\/+$/, "");
 +      if (root === "") return path;
 +      return `${root}/${normalized.replace(/^\/+/, "")}`;
++    }
++    function normalizeOpenFileTarget(rawPath, options) {
++      const trimmed = rawPath.trim();
++      const hash = /^(.*?)#L(\d+)(?:C\d+)?(?:-L?\d+(?:C\d+)?)?$/.exec(trimmed);
++      if (hash !== null && hash[1] !== "") {
++        const line = Number(hash[2]);
++        return {
++          path: hash[1],
++          options: line >= 1 && Number.isSafeInteger(line) && options?.line === void 0 && options?.revealInFileManager !== true ? {
++            ...options,
++            line
++          } : options
++        };
++      }
++      const colon = /^(.*?):(\d+)(?::\d+)?(?:-\d+(?::\d+)?)?$/.exec(trimmed);
++      if (colon !== null && colon[1] !== "" && !/^[a-z]:$/i.test(colon[1])) {
++        const line = Number(colon[2]);
++        return {
++          path: colon[1],
++          options: line >= 1 && Number.isSafeInteger(line) && options?.line === void 0 && options?.revealInFileManager !== true ? {
++            ...options,
++            line
++          } : options
++        };
++      }
++      return {
++        path: rawPath,
++        options
++      };
 +    }
 +    async function openResolvedHostFile(ctx, sessionId, cwd, hostPath, options) {
 +      const address = fileAddressFor(sessionId, cwd, hostPath);
@@ -30,7 +70,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
      }
      const EMPTY_LIST$1 = [];
      const EMPTY_TIMELINE = {
-@@ -3035,6 +3057,21 @@
+@@ -3035,6 +3081,21 @@
        const message = error instanceof Error ? error.message : String(error);
        return message === "" ? fallback : message;
      }
@@ -52,7 +92,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
      function observedInputs(order, nodes) {
        const observed = new Set();
        let lastInputTurn;
-@@ -3195,6 +3232,7 @@
+@@ -3195,6 +3256,7 @@
            if (id !== fileOpenRequest.current) return;
            setFileOpenError({
              path,
@@ -60,7 +100,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
              message: openFailureMessage(error, t("fileOpen.unknown"))
            });
            setFileOpenBusy(false);
-@@ -3355,7 +3393,7 @@
+@@ -3355,7 +3417,7 @@
            busy: fileOpenBusy,
            onClose: closeFileOpenError,
            onRetry: () => {
@@ -69,7 +109,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
            },
            t
          })]
-@@ -3998,7 +4036,9 @@
+@@ -3998,7 +4060,9 @@
        t,
        useChatNodeBottom,
        deferCollapse,
@@ -80,7 +120,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
      }) {
        const bottom = useChatNodeBottom(nodeKey);
        const node = useChatNode(nodeKey);
-@@ -4057,6 +4097,9 @@
+@@ -4057,6 +4121,9 @@
        if (routedNode === void 0 || owner === null) return null;
        const routedOwner = {
          ...owner,
@@ -90,7 +130,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
          node: routedNode
        };
        const flowKey = groupPart === void 0 || groupPart === "response" ? routedNode.key : JSON.stringify([routedNode.key, groupPart]);
-@@ -4493,6 +4536,7 @@
+@@ -4493,6 +4560,7 @@
        "compactionTitle": "Sixlwa_compactionTitle",
        "contextRow": "Sixlwa_contextRow",
        "fileCard": "Sixlwa_fileCard",
@@ -98,7 +138,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
        "fileContent": "Sixlwa_fileContent",
        "fileIcon": "Sixlwa_fileIcon",
        "fileMeta": "Sixlwa_fileMeta",
-@@ -5240,7 +5284,7 @@
+@@ -5240,7 +5308,7 @@
        }, []);
        return day;
      }
@@ -107,7 +147,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
      const tagId$11 = "@deepseek-ai/dsh-client-ui-chat/MessageIconActions.module.css";
      if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$11) + "]") === null) {
        const tag = document.createElement("style");
-@@ -5253,6 +5297,7 @@
+@@ -5253,6 +5321,7 @@
        "action": "xzv4MW_action",
        "actions": "xzv4MW_actions",
        "endInfo": "xzv4MW_endInfo",
@@ -115,7 +155,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
        "timeEnd": "xzv4MW_timeEnd",
        "timeStart": "xzv4MW_timeStart",
        "visuallyHidden": "xzv4MW_visuallyHidden"
-@@ -5346,6 +5391,7 @@
+@@ -5346,6 +5415,7 @@
        if (code === "INTERRUPTED") return t("message.failure.interrupted");
        if (code === "ACCOUNT_SIGN_IN_REQUIRED") return t("message.failure.accountSignInRequired");
        if (code === "QUOTA" || code === "ACCOUNT_QUOTA") return t("message.failure.quota");
@@ -123,7 +163,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
        return code === "AUTH" ? t("message.failure.auth") : message;
      }
      function ModelRetryItem({
-@@ -5484,7 +5530,8 @@
+@@ -5484,7 +5554,8 @@
        skillNames,
        previewAttachments,
        facts: inputFacts = EMPTY_TEXT_FACTS,
@@ -133,7 +173,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
      }) {
        const parts = (0, react.useMemo)(() => contentParts(content), [content]);
        const prepared = (0, react.useMemo)(() => ({
-@@ -5516,6 +5563,7 @@
+@@ -5516,6 +5587,7 @@
            fallback: null
          }), renderFactorySlot("conversation.chat.user.content", {
            content: prepared,
@@ -141,7 +181,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
            loadImage,
            facts,
            interactive
-@@ -5547,11 +5595,13 @@
+@@ -5547,11 +5619,14 @@
        submission,
        loadImage,
        renderFactorySlot,
@@ -150,13 +190,14 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
 +      footer = null
      }) {
        return (0, react_jsx_runtime.jsx)(UserStyleBubble, {
++        footer,
          node: UNDECORATED_ROW,
          renderSlotChain: NO_MESSAGE_SOURCE,
 +        footer,
          content: (0, react.useMemo)(() => submission.text === "" ? [] : [{
            type: "text",
            text: submission.text
-@@ -5594,13 +5644,15 @@
+@@ -5594,13 +5669,15 @@
        renderFactorySlot,
        loadImage,
        renderSlotChain,
@@ -173,11 +214,11 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
          interactive: true,
          renderFactorySlot,
          loadImage,
-@@ -5797,6 +5849,15 @@
+@@ -5797,6 +5874,15 @@
        loadImage
      }) {
        const nodeStore = useChat(snapshot => snapshot.nodes);
-+      const hasMore = useChat(snapshot => snapshot.hasMore);
++      const hasMore = useSession(snapshot => snapshot.hasMore);
 +      const order = useChat(snapshot => snapshot.order);
 +      const {
 +        leadingUserKey,
@@ -189,7 +230,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
        const running = useSession(snapshot => snapshot.running);
        const disconnected = useConnectionState(state => state === "disconnected" || state === "connecting");
        const latestTurnAnchor = useChat(snapshot => snapshot.navigation.items().at(-1)?.anchorKey);
-@@ -5834,6 +5895,8 @@
+@@ -5834,6 +5920,8 @@
                ...seatProps,
                key: chatRenderKey(entry),
                nodeKey: entry.key,
@@ -198,7 +239,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
                ...(entry.groupPart === void 0 ? {} : {
                  groupPart: entry.groupPart
                })
-@@ -5857,6 +5920,7 @@
+@@ -5857,6 +5945,7 @@
        for (const [index, item] of pendingInputs.entries()) {
          const row = isLocalSubmission(item) ? (0, react_jsx_runtime.jsx)(PendingSubmissionBubble, {
            submission: item,
@@ -206,7 +247,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
            loadImage,
            renderFactorySlot,
            t
-@@ -6060,7 +6124,8 @@
+@@ -6060,7 +6149,8 @@
        "message.failure.accountSignedOut": "任务已因退出 DeepSeek 登录而停止。",
        "message.failure.interrupted": "DSH 进程在本轮完成前退出（例如被强制结束、崩溃或关闭超时），重新启动后本轮已中止。未完成的工具调用结果未知。",
        "message.failure.accountSignInRequired": "请先登录 DeepSeek，并确认请求地址支持账号认证。",
@@ -216,7 +257,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
        "message.turnError": "本轮运行失败",
        "message.maxTokens": "已达到输出 token 上限",
        "message.maxTokens.hint": "回答被截断，已有输出保留在对话中。发送“继续”可让模型接着输出。",
-@@ -6269,7 +6334,8 @@
+@@ -6269,7 +6359,8 @@
        "message.failure.accountSignedOut": "Stopped because you signed out of DeepSeek.",
        "message.failure.interrupted": "The DSH process exited before this turn finished (for example, it was killed, crashed, or timed out while shutting down), so the turn was closed when DSH restarted. Unfinished tool calls have unknown outcomes.",
        "message.failure.accountSignInRequired": "Sign in to DeepSeek and ensure the request destination supports account authentication.",
@@ -226,7 +267,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
        "message.turnError": "This turn failed",
        "message.maxTokens": "Output token limit reached",
        "message.maxTokens.hint": "The reply was cut off; earlier output is preserved in the conversation. Send \"continue\" to let the model resume.",
-@@ -8450,6 +8516,14 @@
+@@ -8450,6 +8541,14 @@
        const assistantActions = messageId === void 0 ? null : renderSlot("conversation.chat.assistant-actions", {
          messageId
        });
@@ -241,7 +282,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
        return (0, react_jsx_runtime.jsxs)("div", {
          className: TurnTailNodeView_module_css_default.root,
          "data-turn-tail": data.turn,
-@@ -8463,7 +8537,9 @@
+@@ -8463,7 +8562,9 @@
            } : void 0,
            branchUnavailable: data.branchUnavailable || hasLaterChatNode,
            className: TurnTailNodeView_module_css_default.actions,
@@ -252,7 +293,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
            usageAction: detailed && data.tokenUsage !== void 0 ? (0, react_jsx_runtime.jsx)(TurnUsagePanel, {
              usage: data.tokenUsage,
              t
-@@ -8796,8 +8872,11 @@
+@@ -8796,8 +8897,11 @@
        ellipsis = false,
        renderSlot,
        renderFactorySlot,
@@ -265,7 +306,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
        const {
          text,
          attachments,
-@@ -8808,7 +8887,7 @@
+@@ -8808,7 +8912,7 @@
        const truncated = total => t("json.truncated", {
          total
        });
@@ -274,7 +315,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
        return (0, react_jsx_runtime.jsxs)("div", {
          className: MessageItem_module_css_default.userStack,
          children: [attachments.length > 0 && (0, react_jsx_runtime.jsx)("div", {
-@@ -8821,8 +8900,18 @@
+@@ -8821,8 +8925,18 @@
                align: "end",
                compact: compactImages
              })
@@ -295,7 +336,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
              title: attachment.file.name,
              children: [(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.FileTypeIcon, {
                path: attachment.file.name,
-@@ -8850,7 +8939,10 @@
+@@ -8850,7 +8964,10 @@
              label: t("message.extraBlock"),
              payload: block,
              truncatedLabel: truncated
@@ -307,7 +348,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
          }), referenceLabels.length > 0 && (0, react_jsx_runtime.jsx)("div", {
            className: MessageItem_module_css_default.referenceSummary,
            children: t("message.referenceSummary", {
-@@ -8863,6 +8955,23 @@
+@@ -8863,6 +8980,23 @@
        if (typeof usage !== "object" || usage === null) return null;
        const value = usage.outputTokens;
        return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
@@ -331,19 +372,21 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
      }
      function assistantStepReading(node) {
        const timing = node.timing;
-@@ -14309,7 +14418,7 @@
+@@ -14309,7 +14443,7 @@
          }) => useGroupAction
        }
      };
 -    const inject = ["slots", "sessions", "uiWorkspace", "uiSession", "uiConversation", "locale", "configForms", "connection", "remote", "remote.session", "sidebarRight", "fileDrag"];
-+    const inject = ["slots", "sessions", "uiWorkspace", "uiSession", "uiConversation", "locale", "configForms", "connection", "remote", "remote.session", "sidebarRight", "fileDrag", "sidebarRightTabs"];
++    const inject = ["slots", "sessions", "uiWorkspace", "uiSession", "uiConversation", "locale", "configForms", "connection", "remote", "remote.session", "sidebarRight", "sidebarRightTabs", "fileDrag"];
      function apply(ctx) {
        const quotaNotice = (0, _deepseek_ai_dsh_client_store.createSnapshotStore)(null);
        let quotaNoticeSeq = 0;
-@@ -14410,6 +14519,16 @@
+@@ -14410,7 +14544,18 @@
          }, LinkOpeningRow));
        });
        const transcriptView = new TranscriptViewPolicy(chatSettings, "dshDesktop" in globalThis ? "standard" : DEFAULT_TRANSCRIPT_VIEW_MODE);
++
+       const presentation = derivePresentationPolicy(transcriptView.mode, transcriptView.collapseTiming, transcriptView.foldedReplies);
 +      ctx.provide("openUploadedAttachment", {
 +        open: async (sessionId, attachmentId) => {
 +          const binding = ctx.sessions.binding(sessionId);
@@ -354,10 +397,10 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
 +          await openResolvedHostFile(ctx, sessionId, cwd, result.value.path);
 +        }
 +      });
-       const presentation = derivePresentationPolicy(transcriptView.mode, transcriptView.collapseTiming, transcriptView.foldedReplies);
        const performancePolicy = new PerformanceUsagePolicy(chatSettings);
        ctx.effect(() => () => {
-@@ -14422,6 +14541,9 @@
+         transcriptView.dispose();
+@@ -14422,6 +14567,9 @@
          name: "conversation.chat.user.content",
          scope: "session",
          locale: NS,
@@ -367,7 +410,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
          children: {
            "conversation.chat.user.images": {
              kind: "single",
-@@ -14483,6 +14605,10 @@
+@@ -14483,6 +14631,10 @@
          locale: NS,
          store: chatStore,
          children: {
@@ -378,19 +421,24 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
            "conversation.chat.node": {
              kind: "keyed",
              scope: "session",
-@@ -14539,13 +14665,27 @@
+@@ -14538,14 +14690,32 @@
+               },
                dispatchInteraction: gesture => ctx.uiConversation.interactions.dispatch(sessionId, gesture),
                openFile: async (path, options) => {
++                ({
++                  path,
++                  options
++                } = normalizeOpenFileTarget(path, options));
                  const cwd = ctx.sessions.list.getSnapshot().byId[sessionId]?.cwd;
 -                const url = fileAddressFor(sessionId, cwd, resolveWorkspacePath(session.projections.faceOf("workingDirectory").getSnapshot() ?? void 0, path));
 -                if (options?.line === void 0) ctx.sidebarRight.openResource(url);else ctx.sidebarRight.openResource(url, {
 -                  params: {
 -                    line: options.line
 -                  }
-+                const resolved = resolveWorkspacePath(session.projections.faceOf("workingDirectory").getSnapshot() ?? void 0, path);
++                const workingPath = resolveWorkspacePath(session.projections.faceOf("workingDirectory").getSnapshot() ?? void 0, path);
 +                if (options?.revealInFileManager === true) {
 +                  const opened = await ctx.remote.session.openWorkspacePath({
-+                    path: hostPathForOpen(cwd, resolved)
++                    path: hostPathForOpen(cwd, workingPath)
 +                  });
 +                  if (!opened.ok) throw opened.error;
 +                  return;
@@ -403,7 +451,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
 +                  await openResolvedHostFile(ctx, sessionId, cwd, byName.value.path);
 +                  return;
 +                }
-+                await openResolvedHostFile(ctx, sessionId, cwd, hostPathForOpen(cwd, resolved), options);
++                await openResolvedHostFile(ctx, sessionId, cwd, hostPathForOpen(cwd, workingPath), options);
 +              },
 +              openUploadedFile: async attachmentId => {
 +                const opener = ctx.get("openUploadedAttachment");
@@ -412,6 +460,40 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_m
                },
                resolveFilePath: sessionFilePath(ctx, sessionId),
                openExternalLink: url => {
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/chat/MessageItem.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/chat/MessageItem.d.ts
+--- a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/chat/MessageItem.d.ts
++++ b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/chat/MessageItem.d.ts
+@@ -21,8 +21,9 @@
+  * @param props - the pending submission, authorized image loader, and render seats.
+  * @returns the echoed user bubble.
+  */
+-export declare function PendingSubmissionBubble({ submission, loadImage, renderFactorySlot, t }: {
++export declare function PendingSubmissionBubble({ submission, loadImage, renderFactorySlot, t, footer }: {
+     submission: PendingSubmission;
++    footer?: ReactNode;
+     renderFactorySlot: PropsRenderFactories['renderFactorySlot'];
+     t: ChatViewSlotProps['t'];
+ } & Pick<ChatNodeOwnerProps, 'loadImage'>): ReactNode;
+@@ -33,7 +34,7 @@
+  * declared by the `user` registration alone, so a steering row renders the same
+  * bubble without asking for it.
+  */
+-export declare const UserMessageNodeView: import("react").MemoExoticComponent<({ node, renderFactorySlot, loadImage, renderSlotChain, t, }: ChatNodeViewProps<"user" | "steering"> & {
++export declare const UserMessageNodeView: import("react").MemoExoticComponent<({ node, renderFactorySlot, loadImage, renderSlotChain, t, messageFooter, }: ChatNodeViewProps<"user" | "steering"> & {
+     /** Bound by the `user` keyed registration, the only entry that declares the seat. */
+     renderSlotChain: PropsRenderSlots<"conversation.chat.user.before">["renderSlotChain"];
+ }) => import("react").JSX.Element>;
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/chat/UserContent.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/chat/UserContent.d.ts
+--- a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/chat/UserContent.d.ts
++++ b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/chat/UserContent.d.ts
+@@ -5,5 +5,5 @@
+  * @param props - prepared content, facts, authorized image loader, and framework Factory/locale seats.
+  * @returns the content stack using the existing user-message layout.
+  */
+-export declare function UserContent({ content, loadImage, facts, interactive, ellipsis, renderSlot, renderFactorySlot, t }: FactoryComponentPropsOf<'conversation.chat.user.content'>): import("react").JSX.Element;
++export declare function UserContent({ content, loadImage, facts, interactive, ellipsis, footer, onOpenUploadedFile, renderSlot, renderFactorySlot, t }: FactoryComponentPropsOf<'conversation.chat.user.content'>): import("react").JSX.Element;
+ //# sourceMappingURL=UserContent.d.ts.map
+\ No newline at end of file
 diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contract/slots.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contract/slots.d.ts
 --- a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contract/slots.d.ts
 +++ b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contract/slots.d.ts
@@ -451,12 +533,16 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contr
      readonly content: UserContentData;
      /** Transform inputs passed unchanged to UserText, separate from summary and rendering props. */
      readonly facts: Readonly<Partial<UserTextFacts>>;
-@@ -318,11 +326,16 @@
+@@ -318,11 +326,20 @@
      readonly deferCollapse: boolean;
  }
  /** Full props of the Chat-owned flow renderer. */
 -export type ChatFlowSlotProps = PropsRuntime<'conversation.chat.flow'> & PropsRenderSlots<'conversation.chat.node'> & PropsRenderFactories & PropsStore<ChatStore> & InjectFace<ChatFlowDataInjected> & PropsLocale<'chat'>;
 +export type ChatFlowSlotProps = PropsRuntime<'conversation.chat.flow'> & PropsRenderSlots<'conversation.chat.node' | 'conversation.chat.userMessageFooter'> & PropsRenderFactories & PropsStore<ChatStore> & InjectFace<ChatFlowDataInjected> & PropsLocale<'chat'>;
++/** Ordered footer rendered only on the first loaded user message. */
++export interface UserMessageFooterOwnerProps {
++    readonly leading: true;
++}
  /** Full Chat view props. */
  export type ChatViewSlotProps = PropsRuntime<'conversation.view'> & PropsRenderSlots<'conversation.chat.flow' | 'conversation.chat.text-interaction' | 'conversation.chat.markdown.fence'> & PropsStore<ChatStore> & InjectFace<ChatViewInjected> & PropsLocale<'chat'>;
  /** Full props shared by the user and output image entries. */
@@ -469,7 +555,15 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contr
  declare module '@deepseek-ai/dsh-client-ui-slots' {
      interface SessionStandardProps {
          /** Selector hook over the current Conversation binding's Chat target. */
-@@ -418,6 +431,16 @@
+@@ -337,6 +354,7 @@
+         'conversation.chat.user.content': {
+             scope: 'session';
+             props: UserContentInput;
++            inject: { onOpenUploadedFile: (attachmentId: string) => Promise<void> };
+             locale: 'chat';
+             children: {
+                 'conversation.chat.user.images': {
+@@ -418,6 +436,16 @@
              owner: MessageImagesOwnerProps;
          };
          /**
@@ -486,3 +580,17 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contr
           * Command row keyed by the command name. The component receives the folded
           * command lifecycle and linked compaction when present. Reusing a key
           * replaces that command renderer; an unoccupied key uses the generic card.
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/index.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/index.d.ts
+--- a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/index.d.ts
++++ b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/index.d.ts
+@@ -1,4 +1,10 @@
+ /** Browser Chat target plugin. */
++declare module "@deepseek-ai/cordis" {
++    interface Context {
++        /** Preview files only after resolving their Session-owned receipt. */
++        openUploadedAttachment: { open(sessionId: import("@deepseek-ai/dsh-session").SessionId, attachmentId: string): Promise<void> };
++    }
++}
+ export { apply, inject } from './apply.ts';
+ export type {} from './conversation-nodes/assistant.ts';
+ export type {} from './conversation-nodes/command.ts';

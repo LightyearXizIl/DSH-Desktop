@@ -42,6 +42,7 @@ function managerFor(home, dir) {
     // Harness 0.2.2 split the inventory read out of listBundles(); it is the code under test.
     readBundles: PluginManager.prototype.readBundles,
     protectsManager: () => false,
+    readBundles: PluginManager.prototype.readBundles,
     declaredRows: () => ({ rows: [], overrides: [] }),
     bundleRows: () => [{ id: 'demo-row', name: 'demo-plugin' }]
   }

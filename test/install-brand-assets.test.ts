@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error -- plain Node script without a declaration file.
-import { replaceIconLink, replaceManifestIcon } from '../scripts/install-brand-assets.mjs'
+import { replaceIconLink, replaceManifestIcon } from '../scripts/release/install-brand-assets.mjs'
 
 const replaceManifest = replaceManifestIcon as (contents: string, file: string) => string
 const replaceLink = replaceIconLink as (contents: string, file: string) => string

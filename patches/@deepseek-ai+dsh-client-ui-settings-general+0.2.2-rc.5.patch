@@ -6,21 +6,78 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-general/lib/client
        tag.dataset.plugin = "@deepseek-ai/dsh-client-ui-settings-general";
        tag.dataset.pluginCss = tagId$8;
 -      tag.textContent = css$8;
-+      tag.textContent = css$8 + "\n.VOzbGW_nav{min-height:0;overflow-y:auto;padding-bottom:22px}";
++      tag.textContent = css$8 + "\n.VOzbGW_nav{min-height:0;padding-bottom:22px}.VOzbGW_navList{min-height:0;flex-shrink:1}[data-dsh-settings-sidebar-footer]{margin-top:auto;flex:none}";
        document.head.appendChild(tag);
      }
      var SettingsRoot_module_css_default = {
-@@ -252,6 +252,9 @@
+@@ -254,6 +254,9 @@
+       if (id === "archived-sessions") return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconArchiveOutlineMedium, {
          size: 16
        });
-       if (id === "archived-sessions") return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconArchiveOutlineMedium, {
++      if (id === "about") return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconInfoOutlineMedium, {
 +        size: 16
 +      });
-+      if (id === "about") return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconInfoOutlineMedium, {
+       return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconSettingsOutlineMedium, {
          size: 16
        });
-       return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconSettingsOutlineMedium, {
-@@ -386,10 +389,7 @@
+@@ -268,6 +271,8 @@
+       const active = rows.find(r => r.id === activeId)?.id ?? rows[0]?.id;
+       const titleId = (0, react.useId)();
+       const panel = (0, react.useRef)(null);
++      const activeNavRef = (0, react.useRef)(null);
++      const closeButtonRef = (0, react.useRef)(null);
+       (0, _deepseek_ai_dsh_client_ui_primitives.useModalLayer)(panel, true, onClose);
+       return (0, react_dom.createPortal)((0, react_jsx_runtime.jsxs)("div", {
+         className: SettingsRoot_module_css_default.overlay,
+@@ -290,12 +295,13 @@
+             tabIndex: -1,
+             "data-modal-autofocus": active === void 0 ? "" : void 0,
+             children: renderSlot("settings.header", {})
+-          }), (0, react_jsx_runtime.jsx)("nav", {
++          }), (0, react_jsx_runtime.jsxs)("nav", {
+             className: SettingsRoot_module_css_default.nav,
+-            children: (0, react_jsx_runtime.jsx)("div", {
++            children: [(0, react_jsx_runtime.jsx)("div", {
+               className: SettingsRoot_module_css_default.navList,
+               children: rows.map(row => (0, react_jsx_runtime.jsxs)("button", {
+                 type: "button",
++                ref: row.id === active ? activeNavRef : void 0,
+                 className: clsx(SettingsRoot_module_css_default.navCell, row.id === active && SettingsRoot_module_css_default.active),
+                 "aria-current": row.id === active ? "true" : void 0,
+                 "data-modal-autofocus": row.id === active ? "" : void 0,
+@@ -323,7 +329,10 @@
+                   children: row.label
+                 })]
+               }, row.id))
+-            })
++            }), (0, react_jsx_runtime.jsx)("div", {
++              "data-dsh-settings-sidebar-footer": true,
++              children: renderSlot("settings.sidebar.footer", {})
++            })]
+           }), (0, react_jsx_runtime.jsxs)("div", {
+             className: SettingsRoot_module_css_default.header,
+             children: [(0, react_jsx_runtime.jsx)("div", {
+@@ -331,6 +340,7 @@
+               children: renderSlot("settings.action", {})
+             }), (0, react_jsx_runtime.jsxs)("button", {
+               type: "button",
++              ref: closeButtonRef,
+               className: SettingsRoot_module_css_default.close,
+               onClick: onClose,
+               children: [(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconCloseOutlineRegular, {
+@@ -343,7 +353,10 @@
+           }), (0, react_jsx_runtime.jsx)("div", {
+             className: SettingsRoot_module_css_default.options,
+             children: active !== void 0 && renderSlot("settings.section", {
+-              close: onClose
++              close: onClose,
++              focusShell: direction => {
++                if (direction === "previous") activeNavRef.current?.focus();else if (direction === "next") closeButtonRef.current?.focus();
++              }
+             }, {
+               only: active
+             })
+@@ -386,10 +399,7 @@
        const connectionState = useConnectionState(state => state);
        const previousConnectionState = (0, react.useRef)(connectionState);
        const onboardingSteps = useOnboardingSteps(s => s);
@@ -32,3 +89,24 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-general/lib/client
        const onboardingStep = requestedOnboarding !== void 0 ? onboardingSteps.find(step => step.id === requestedOnboarding) : onboardingActive ? onboardingSteps.find(step => !completedOnboarding.has(step.id)) : void 0;
        (0, react.useEffect)(() => {
          if (onboardingActive) return;
+@@ -456,6 +466,9 @@
+             settingsOpen: open,
+             openSettings: sectionId => {
+               if (sectionId === void 0) actions.open();else actions.openSection(sectionId);
++            },
++            openSettingsSection: id => {
++              if (rows.some(row => row.id === id)) openSection(id);
+             },
+             ...(shortcut?.keys.length ? {
+               settingsShortcut: {
+@@ -1889,6 +1902,10 @@
+               kind: "single",
+               scope: "root"
+             },
++            "settings.sidebar.footer": {
++              kind: "list",
++              scope: "root"
++            },
+             "settings.action": {
+               kind: "list",
+               scope: "root"

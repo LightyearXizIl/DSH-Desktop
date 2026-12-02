@@ -14,10 +14,11 @@
 # Match the normal Desktop settings/model setup during recovery.
 - id: ui-settings-account
   disabled: true
-
-# Account notifications inject the account settings client, which recovery disables.
 - id: ui-account-notifications
   disabled: true
+
+- id: agent-default-model
+  disabled: false
 
 # Recovery can boot without the optional Office resources.
 - id: skill-office

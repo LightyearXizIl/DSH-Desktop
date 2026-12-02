@@ -1,20 +1,24 @@
 import { readFile } from 'node:fs/promises'
+import { registerDesktopBootRoute } from './boot.js'
+import { repairPresetDefinition } from './repair-preset.js'
 
-export const name = 'dsh-desktop-client-ui'
-export const inject = ['connection']
+/** The registry and tools belong to the existing Harness runtime. */
+export const name = 'desktop-client-ui'
+export const inject = ['agentPresets']
+export async function apply(ctx) {
+  ctx.inject(['connection'], registerAboutAssets)
+  registerDesktopBootRoute(ctx)
+  const dispose = await ctx.agentPresets.register(repairPresetDefinition())
+  ctx.effect(() => dispose)
+}
 
-/**
- * Fixed packaged assets for the About page. The route serves only these
- * names, so the renderer never gets a filesystem path or a generic file
- * reader.
- */
 const ASSETS = new Map([
   ['author-avatar.png', 'image/png'],
   ['qrcode-wechat.png', 'image/png'],
   ['qrcode-alipay.png', 'image/png']
 ])
 
-export function apply(ctx) {
+function registerAboutAssets(ctx) {
   for (const [name, contentType] of ASSETS) {
     ctx.connection.fetch.register({
       path: `/api/desktop-client-ui/assets/${name}`,

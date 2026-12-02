@@ -187,9 +187,9 @@ macOS Desktop 的 Host 运行在 Electron utility process 中；写图子进程�
 ## 验证
 
 ```sh
-npx vitest run test/image-generation.test.mjs test/image-generation-grsai.test.mjs test/image-generation-providers.test.mjs test/image-generation-settings-ui.test.mjs test/desktop-plugin-closure.test.ts
-node scripts/verify-image-generation.mjs
-node scripts/verify-image-electron.mjs
+npx vitest run test/image-generation.test.mjs test/desktop-plugin-closure.test.ts
+node scripts/verify/verify-image-generation.mjs
+node scripts/verify/verify-image-electron.mjs
 npm run typecheck
 npm test
 ```

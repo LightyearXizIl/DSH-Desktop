@@ -6,10 +6,10 @@ import SessionStore, { SESSION_FORMAT_VERSION, SessionId, SessionSeq } from '@de
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import '@deepseek-ai/dsh-session-persistence'
 import { describe, expect, it } from 'vitest'
+import { patchPath } from './patch-path'
 
 const projectRoot = path.resolve(import.meta.dirname, '..')
 
-// version tracks the patch-filename suffix; every Harness upgrade renames all of them
 const patchedPackages = [
   {
     name: 'dsh-session-persistence',
@@ -51,14 +51,14 @@ const patchedPackages = [
     name: 'dsh-client-ui-workspace',
     version: '0.2.2-rc.5',
     file: 'lib/client.js',
-    markers: ['async deleteSession(sessionId)', 'this.clearMain()', 'const retention = this.sessions.retainInfo(sessionId)', 'timer = setTimeout(finish, 250)', 'await this.sessions.delete(sessionId)']
+    markers: ['async deleteSession(sessionId)', 'this.clearMain()', 'const retention=this.sessions.retainInfo(sessionId)', 'timer=setTimeout(finish,250)', 'await this.sessions.delete(sessionId)']
   }
 ] as const
 
 describe('permanent session deletion dependency patches', () => {
-  it.each(patchedPackages)('$name patch is reproducible and installed', async ({ name, file, markers, version }) => {
+  it.each(patchedPackages)('$name patch is reproducible and installed', async ({ name, file, markers }) => {
     const [patch, installed] = await Promise.all([
-      readFile(path.join(projectRoot, 'patches', `@deepseek-ai+${name}+${version}.patch`), 'utf8'),
+      readFile(patchPath(`@deepseek-ai/${name}`), 'utf8'),
       readFile(path.join(projectRoot, 'node_modules', '@deepseek-ai', name, file), 'utf8')
     ])
 
@@ -85,7 +85,7 @@ describe('permanent session deletion dependency patches', () => {
       path.join(projectRoot, 'node_modules', '@deepseek-ai', 'dsh-client-ui-workspace', 'lib', 'client.js'),
       'utf8'
     )
-    expect(ui).toContain('renderSlot("sidebar.workspaces.session.menu.item", {')
+    expect(ui).toContain('renderSlot("sidebar.workspaces.session.menu.item", target.value, { hookContext })')
     expect(ui).toContain('groupBy === "flat"')
   })
 

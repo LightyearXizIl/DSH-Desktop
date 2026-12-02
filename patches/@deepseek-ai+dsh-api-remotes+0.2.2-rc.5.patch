@@ -1,10 +1,19 @@
 diff --git a/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js b/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js
 --- a/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js
 +++ b/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js
-@@ -19585,6 +19585,14 @@
+@@ -14686,6 +14686,7 @@
+     let _deepseek_ai_dsh_plugin_manager_pluginManager_listBundles_result$schema$value;
+     const _deepseek_ai_dsh_plugin_manager_pluginManager_listBundles_result$schema = () => _deepseek_ai_dsh_plugin_manager_pluginManager_listBundles_result$schema$value ??= zod.z.array(zod.z.object({
+       "name": zod.z.string(),
++      "managedSource": zod.z.boolean().optional(),
+       "official": zod.z.boolean().describe("Project-maintained shipped optional bundle or on-demand catalog entry, independent of installation and selection."),
+       "availability": zod.z.union([zod.z.literal("profile"), zod.z.literal("installation"), zod.z.literal("missing")]).describe("Readable package location; on-demand catalog entries exclude undeclared transitive copies, and declared files may be missing."),
+       "installTarget": zod.z.object({
+@@ -19584,6 +19585,14 @@
+         }).readonly()
        })).readonly(),
        "hasMore": zod.z.boolean().readonly()
-     });
++    });
 +    let _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema$value;
 +    const _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema = () => _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema$value ??= zod.z.object({
 +      sessionId: zod.z.string().readonly()
@@ -12,11 +21,18 @@ diff --git a/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js b/node_modu
 +    let _deepseek_ai_dsh_api_session_controller_session_delete_result$schema$value;
 +    const _deepseek_ai_dsh_api_session_controller_session_delete_result$schema = () => _deepseek_ai_dsh_api_session_controller_session_delete_result$schema$value ??= zod.z.object({
 +      deleted: zod.z.literal(true).readonly()
-+    });
+     });
      let _deepseek_ai_dsh_api_session_controller_session_follow_parameter_0$schema$value;
      const _deepseek_ai_dsh_api_session_controller_session_follow_parameter_0$schema = () => _deepseek_ai_dsh_api_session_controller_session_follow_parameter_0$schema$value ??= zod.z.object({
-       "address": zod.z.union([zod.z.object({
-@@ -21506,6 +21514,35 @@
+@@ -20899,6 +20908,7 @@
+       "skills": zod.z.array(zod.z.object({
+         "path": zod.z.string().readonly().optional().describe("Absolute SKILL.md path when supplied by a filesystem provider."),
+         "name": zod.z.string().readonly().describe("Kebab-case identifier referenced as `/name`."),
++        "displayName": zod.z.string().readonly().optional().describe("Optional human-facing label; invocation always uses name."),
+         "description": zod.z.string().readonly().describe("Short routing description."),
+         "whenToUse": zod.z.string().readonly().optional().describe("Optional extra routing guidance."),
+         "modelInvocable": zod.z.boolean().readonly().describe("Whether the same skill is also advertised to the model.")
+@@ -21506,6 +21516,70 @@
              "column": 10
            }
          },
@@ -35,13 +51,48 @@ diff --git a/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js b/node_modu
 +            codec: {
 +              mode: "strict",
 +              typeSymbol: "@deepseek-ai/dsh-api-session-controller/types#SessionDeleteRequest",
-+              create: _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema
++              create: _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema,
++              jsonSchema: {
++                "type": "object",
++                "properties": {
++                  "sessionId": {
++                    "type": "string"
++                  }
++                },
++                "required": ["sessionId"],
++                "additionalProperties": true
++              }
++            },
++            strictCodec: {
++              mode: "strict",
++              typeSymbol: "@deepseek-ai/dsh-api-session-controller/types#SessionDeleteRequest",
++              create: _deepseek_ai_dsh_api_session_controller_session_delete_parameter_0$schema,
++              jsonSchema: {
++                "type": "object",
++                "properties": {
++                  "sessionId": {
++                    "type": "string"
++                  }
++                },
++                "required": ["sessionId"],
++                "additionalProperties": false
++              }
 +            }
 +          }],
 +          result: {
 +            mode: "strict",
 +            typeSymbol: "@deepseek-ai/dsh-api-session-controller/types#SessionDeleteValue",
-+            create: _deepseek_ai_dsh_api_session_controller_session_delete_result$schema
++            create: _deepseek_ai_dsh_api_session_controller_session_delete_result$schema,
++            jsonSchema: {
++              "type": "object",
++              "properties": {
++                "deleted": {
++                  "const": true
++                }
++              },
++              "required": ["deleted"],
++              "additionalProperties": true
++            }
 +          },
 +          sourceLocation: {
 +            "file": "packages/api/session-controller/src/index.ts",
@@ -52,3 +103,14 @@ diff --git a/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js b/node_modu
          "session/create": {
            service: "sessionController",
            description: "Create one ordinary Session for a new conversation, reusing the named blank Session while it is reusable.",
+@@ -24005,6 +24079,10 @@
+                       "name": {
+                         "type": "string",
+                         "description": "Kebab-case identifier referenced as `/name`."
++                      },
++                      "displayName": {
++                        "type": "string",
++                        "description": "Optional human-facing label; invocation always uses name."
+                       },
+                       "description": {
+                         "type": "string",

@@ -23,25 +23,27 @@
     "agent"
   ],
   "scripts": {
-    "postinstall": "node scripts/prepare-harness-clients.mjs && patch-package --error-on-fail && node scripts/install-brand-assets.mjs && install-electron --no",
+    "postinstall": "node scripts/prepare-harness-clients.mjs && patch-package --error-on-fail && node scripts/release/install-brand-assets.mjs && install-electron --no",
     "dev": "npm run office:prepare && npm run ppt:build && npm run theme:build && electron-vite dev",
     "build": "npm run office:prepare && npm run ppt:build && npm run theme:build && electron-vite build",
-    "icons:generate": "node scripts/generate-app-icons.mjs",
-    "loader:generate": "node scripts/generate-loader-gifs.mjs",
+    "icons:generate": "node scripts/release/generate-app-icons.mjs",
+    "loader:generate": "node scripts/release/generate-loader-gifs.mjs",
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p packages/dsh-desktop-theme/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "package:dir": "npm run build && electron-builder --dir",
     "package:dev:dir": "npm run build && electron-builder --dir --config electron-builder.dev.cjs",
-    "package:dev:mac:arm64": "node scripts/verify-target.mjs darwin arm64 && npm run build && electron-builder --mac --arm64 --publish never --config electron-builder.dev.cjs",
-    "package:dev:mac:x64": "node scripts/verify-target.mjs darwin x64 && npm run build && electron-builder --mac --x64 --publish never --config electron-builder.dev.cjs",
-    "package:dev:win": "node scripts/verify-target.mjs win32 x64 && npm run build && node scripts/electron-builder-windows.mjs --win --x64 --publish never --config electron-builder.dev.cjs",
+    "package:dev:mac:arm64": "node scripts/verify/verify-target.mjs darwin arm64 && npm run build && electron-builder --mac --arm64 --publish never --config electron-builder.dev.cjs",
+    "package:dev:mac:x64": "node scripts/verify/verify-target.mjs darwin x64 && npm run build && electron-builder --mac --x64 --publish never --config electron-builder.dev.cjs",
+    "package:dev:win": "node scripts/verify/verify-target.mjs win32 x64 && npm run build && node scripts/release/electron-builder-windows.mjs --win --x64 --publish never --config electron-builder.dev.cjs",
     "package:mac": "npm run build && electron-builder --mac --publish never",
-    "package:mac:arm64": "node scripts/verify-target.mjs darwin arm64 && npm run build && electron-builder --mac --arm64 --publish never",
-    "package:mac:x64": "node scripts/verify-target.mjs darwin x64 && npm run build && electron-builder --mac --x64 --publish never",
-    "package:win": "node scripts/verify-target.mjs win32 x64 && npm run build && node scripts/electron-builder-windows.mjs --win --x64 --publish never",
-    "ppt:build": "node scripts/prepare-ppt-runtime.mjs",
+    "package:mac:arm64": "node scripts/verify/verify-target.mjs darwin arm64 && npm run build && electron-builder --mac --arm64 --publish never",
+    "package:mac:x64": "node scripts/verify/verify-target.mjs darwin x64 && npm run build && electron-builder --mac --x64 --publish never",
+    "package:linux:x64": "node scripts/verify/verify-target.mjs linux x64 && npm run build && electron-builder --linux deb --x64 --publish never --config electron-builder.linux.cjs",
+    "package:dev:linux:x64": "node scripts/verify/verify-target.mjs linux x64 && npm run build && electron-builder --linux deb --x64 --publish never --config electron-builder.linux-dev.cjs",
+    "package:win": "node scripts/verify/verify-target.mjs win32 x64 && npm run build && node scripts/release/electron-builder-windows.mjs --win --x64 --publish never",
+    "ppt:build": "node scripts/ppt/prepare-ppt-runtime.mjs",
     "pretest": "npm run office:prepare && npm run ppt:build && npm run theme:build",
     "pretest:watch": "npm run office:prepare && npm run ppt:build && npm run theme:build",
     "office:prepare": "node scripts/office-runtime/prepare.mjs && node scripts/office-runtime/prepare-templates.mjs",
@@ -83,6 +85,7 @@
     "@deepseek-ai/dsh-client-hmr": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-locale": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-modules": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-client-shortcuts": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-store": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-ui-agent-preset": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-ui-approval": "0.2.2-rc.5",
@@ -262,6 +265,7 @@
     "@deepseek-ai/dsh-user-approval": "0.2.2-rc.5",
     "@deepseek-ai/dsh-user-questions": "0.2.2-rc.5",
     "@deepseek-ai/dsh-util-crypto": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-util-file-drag": "0.2.2-rc.5",
     "@deepseek-ai/dsh-util-time": "0.2.2-rc.5",
     "@deepseek-ai/dsh-util-values": "0.2.2-rc.5",
     "@deepseek-ai/dsh-util-workspace-path": "0.2.2-rc.5",
@@ -284,30 +288,29 @@
     "dsh-desktop-office": "file:packages/dsh-desktop-office",
     "dsh-desktop-onboarding": "file:packages/dsh-desktop-onboarding",
     "dsh-desktop-preset-transfer": "file:packages/dsh-desktop-preset-transfer",
-    "dsh-desktop-theme": "file:packages/dsh-desktop-theme",
     "dsh-desktop-workbenches": "file:packages/dsh-desktop-workbenches",
     "dsh-image-generation": "file:packages/dsh-image-generation",
     "dsh-ppt": "file:packages/ppt-runtime/core",
     "dsh-ppt-composer": "file:packages/ppt-runtime/adapter",
-    "dsh-startup-screen": "file:packages/dsh-startup-screen",
     "electron-updater": "^6.8.9",
     "pnpm": "10.34.5",
     "qrcode": "^1.5.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "saxes": "6.0.0",
-    "ws": "^8.21.3"
+    "ws": "^8.21.3",
+    "dsh-desktop-theme": "file:packages/dsh-desktop-theme",
+    "dsh-startup-screen": "file:packages/dsh-startup-screen"
   },
   "devDependencies": {
-    "@babel/generator": "7.29.8",
-    "@babel/parser": "7.29.8",
+    "@babel/parser": "7.29.11",
+    "@babel/traverse": "^7.29.10",
     "@electron/notarize": "2.5.0",
     "@types/js-yaml": "4.0.9",
     "@types/node": "24.10.1",
     "@types/qrcode": "^1.5.6",
-    "@types/react": "^18.3.12",
     "@types/ws": "^8.18.1",
-    "electron": "43.0.0",
+    "electron": "44.7.0",
     "electron-builder": "26.15.3",
     "electron-vite": "5.0.0",
     "esbuild": "0.25.12",
@@ -316,7 +319,9 @@
     "tar": "7.5.22",
     "typescript": "5.9.3",
     "vitest": "^4.1.10",
-    "yaml": "^2.8.3"
+    "yaml": "^2.8.3",
+    "@babel/generator": "7.29.8",
+    "@types/react": "^18.3.12"
   },
   "overrides": {
     "@deepseek-ai/libreoffice-kit": "0.2.3",
@@ -333,7 +338,8 @@
       "**/spawn-helper",
       "**/@vscode/ripgrep-*/bin/rg",
       "node_modules/@deepseek-ai/libreoffice-kit-*/**/*",
-      "node_modules/sherpa-onnx-*/**/*"
+      "node_modules/sherpa-onnx-*/**/*",
+      "node_modules/@deepseek-ai/dsh-experimental-cua-macos/native/**/*"
     ],
     "npmRebuild": false,
     "compression": "maximum",
@@ -342,7 +348,16 @@
       "zh-CN",
       "zh_CN",
       "zh-TW",
-      "zh_TW"
+      "zh_TW",
+      "ja",
+      "es",
+      "fr",
+      "de",
+      "ru",
+      "pt-BR",
+      "pt_BR",
+      "pt-PT",
+      "pt_PT"
     ],
     "directories": {
       "output": "dist",
@@ -404,28 +419,12 @@
         "to": "icon.png"
       },
       {
-        "from": "build/harness-node-entry.mjs",
-        "to": "harness-node-entry.mjs"
-      },
-      {
-        "from": "build/host-module-fallback.mjs",
-        "to": "host-module-fallback.mjs"
-      },
-      {
         "from": "build/packaged-pnpm-invocation.mjs",
         "to": "packaged-pnpm-invocation.mjs"
       },
       {
         "from": "build/office-engine-resolution.mjs",
         "to": "office-engine-resolution.mjs"
-      },
-      {
-        "from": "build/windows-hidden-console.mjs",
-        "to": "windows-hidden-console.mjs"
-      },
-      {
-        "from": "build/windows-child-process-hide.mjs",
-        "to": "windows-child-process-hide.mjs"
       },
       {
         "from": "build/windows-hide-console-import.mjs",
@@ -448,6 +447,10 @@
         "to": "splash.html"
       },
       {
+        "from": "build/startup-whale.gif",
+        "to": "startup-whale.gif"
+      },
+      {
         "from": "build/dsh-loader.gif",
         "to": "dsh-loader.gif"
       },
@@ -458,6 +461,10 @@
       {
         "from": "build/plugin-recovery.html",
         "to": "plugin-recovery.html"
+      },
+      {
+        "from": "build/application-rollback.html",
+        "to": "application-rollback.html"
       },
       {
         "from": "build/web-import.html",
@@ -478,6 +485,10 @@
       {
         "from": "build/office-cli.mjs",
         "to": "office-cli.mjs"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
       }
     ],
     "publish": [
@@ -494,6 +505,12 @@
       "category": "public.app-category.developer-tools",
       "icon": "build/icon.icns",
       "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "DSH Desktop uses your microphone to transcribe speech into message drafts.",
+        "NSScreenCaptureUsageDescription": "DSH Desktop uses screen recording only while Computer Use is turned on, so it can show and act on the window you choose."
+      },
       "gatekeeperAssess": false,
       "signIgnore": [
         "office-runtime/.*\\.(py|pyi|pyc|h|c|f90|f|txt|md|csv|pxd|pxi|json|webp|gif|png|xml|tcl|enc|tm)$",
@@ -524,6 +541,21 @@
         }
       ]
     },
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "dsh-desktop",
+      "maintainer": "DataElement",
+      "icon": "build/app-icon.png",
+      "category": "Utility",
+      "artifactName": "dsh-desktop-linux-${arch}-${version}.${ext}"
+    },
     "win": {
       "icon": "build/icon.ico",
       "verifyUpdateCodeSignature": false,
@@ -543,10 +575,11 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
     },
-    "beforePack": "scripts/prepare-dmg-background.cjs",
-    "afterPack": "scripts/after-pack.cjs",
-    "afterSign": "scripts/notarize-macos.mjs"
+    "beforePack": "scripts/release/prepare-dmg-background.cjs",
+    "afterPack": "scripts/release/after-pack.cjs",
+    "afterSign": "scripts/release/notarize-macos.mjs"
   }
 }

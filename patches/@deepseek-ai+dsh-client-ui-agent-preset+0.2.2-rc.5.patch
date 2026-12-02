@@ -290,3 +290,24 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-agent-preset/lib/client.js 
          }), (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Modal, {
            open: viewed !== null,
            onClose: closeViewer,
+@@ -2195,8 +2426,18 @@
+         return binding === void 0 ? void 0 : seatFor(binding);
+       };
+       ctx.effect(() => ctx.locale.register("settings.agentPreset", {
+-        zh,
+-        en,
++        zh: {
++          ...zh,
++          desktopImport: "导入",
++          desktopAwesome: "Awesome preset",
++          desktopSearch: "搜索预设"
++        },
++        en: {
++          ...en,
++          desktopImport: "Import",
++          desktopAwesome: "Awesome preset",
++          desktopSearch: "Search presets"
++        },
+         ja,
+         es,
+         fr,

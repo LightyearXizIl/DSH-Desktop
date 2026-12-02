@@ -7,9 +7,8 @@ window.__ModuleLoader__.load({
     const React = require('react')
 
     const NS = 'settings.desktopMarketInstaller'
-    const STATUS_PATH = '/dsh-desktop/market-installer/status'
-    const INSTALL_PATH = '/dsh-desktop/market-installer/install'
-    const MARKET_SIDEBAR_PATH = '/dsh-market/sidebar-entry'
+    const MARKET_PACKAGE = 'dshmarket'
+    const RECOMMENDED_MARKET_VERSION = '^1.71.1'
     const MARKET_REPOSITORY = 'https://github.com/dsh-market/dsh-market'
 
     const en = {
@@ -19,6 +18,14 @@ window.__ModuleLoader__.load({
       community: 'dsh-market is maintained by its community; installing and using community plugins requires network access, those plugins are not reviewed by DSH Desktop, and after installation dsh-market will notify you when its own updates are available.',
       version: 'Recommended version',
       install: 'Install plugin market',
+      enable: 'Enable plugin market',
+      update: 'Update/reinstall recommended version',
+      updateFailed: 'Recommended plugin market update failed.',
+      updateRestartHint: 'Recommended version saved. Restart Harness to apply the replacement; the enabled setting is preserved.',
+      updateAppliedHint: 'Recommended version updated; the enabled setting is preserved.',
+      updateBlocked: 'The installed version is outside the recommended major version or unknown. Replacement is unavailable to avoid a downgrade.',
+      appliedHint: 'Plugin market is enabled.',
+      removedAppliedHint: 'dsh-market has been removed.',
       installing: 'Installing plugin market…',
       installingHint: 'This can take a few minutes. Keep DSH Desktop open while pnpm downloads and configures the plugin.',
       installed: 'Plugin market installed',
@@ -32,13 +39,20 @@ window.__ModuleLoader__.load({
       repository: 'View dsh-market on GitHub',
       repositoryButton: 'View on GitHub',
       futureUpdates: 'After installation, dsh-market will notify you when its own updates are available.',
-      loading: 'Loading plugin market…',
-      loadFailed: 'Plugin market is installed but did not load.',
-      loadFailedHint: 'Restart Harness to try again. If it still does not appear, remove it and install it again.',
-      remove: 'Remove plugin market',
-      removing: 'Removing…',
-      removeFailed: 'Plugin market could not be removed.',
-      imageTab: 'Image & video generation', builtInImageTitle: 'Built-in image & video generation', builtInImageEnabled: 'The built-in plugin is on.', builtInImageDisabled: 'The built-in plugin is off. You can use the market version.', builtInImageEnable: 'Enable built-in plugin', builtInImageConflict: 'Disable the market version of image & video generation before enabling the built-in plugin.', builtInImageFailed: 'Could not read or change the built-in plugin state.', builtInImageRetry: 'Try again', builtInImageRestart: 'Restart Harness to apply', builtInImagePending: 'The built-in plugin will load after Harness restarts.'
+      managementTab: 'Plugin market',
+      managementIntro: 'Manage the optional dsh-market integration installed by DSH Desktop.',
+      installedVersion: 'Installed version',
+      uninstall: 'Uninstall plugin market',
+      uninstalling: 'Uninstalling plugin market…',
+      uninstallingHint: 'Removing dsh-market from the web profile. Other plugins are not affected.',
+      uninstallConfirmTitle: 'Uninstall plugin market?',
+      uninstallConfirmDesc: 'Only dsh-market will be removed. Other plugins installed through the market will remain installed.',
+      uninstallConfirmNote: 'Restart Harness after removal to finish unloading the market interface.',
+      cancel: 'Cancel',
+      removed: 'Plugin market uninstalled',
+      removedHint: 'dsh-market has been removed. Restart Harness to finish.',
+      uninstallFailed: 'Plugin market could not be uninstalled.',
+      builtInImageTitle: 'Built-in image generation', builtInImageEnabled: 'The built-in plugin is on.', builtInImageDisabled: 'The built-in plugin is off. You can use the market version.', builtInImageEnable: 'Enable built-in plugin', builtInImageConflict: 'Disable the market version of image generation before enabling the built-in plugin.', builtInImageFailed: 'Could not read or change the built-in plugin state.', builtInImageRetry: 'Try again', builtInImageRestart: 'Restart Harness to apply', builtInImagePending: 'The built-in plugin will load after Harness restarts.'
     }
 
     const zh = {
@@ -48,6 +62,14 @@ window.__ModuleLoader__.load({
       community: 'dsh-market 由社区维护，安装和使用社区插件需要联网且不由 DSH Desktop 审核，安装后有新版本时会提示并提供升级。',
       version: '推荐版本',
       install: '安装插件市场',
+      enable: '启用插件市场',
+      update: '更新/重新安装推荐版本',
+      updateFailed: '推荐插件市场版本更新失败。',
+      updateRestartHint: '推荐版本已保存，重启 Harness 后应用替换；当前启用设置保持不变。',
+      updateAppliedHint: '推荐版本已更新，当前启用设置保持不变。',
+      updateBlocked: '当前版本不属于推荐主版本或版本未知，为避免降级，不能替换为推荐版本。',
+      appliedHint: '插件市场已启用。',
+      removedAppliedHint: 'dsh-market 已移除。',
       installing: '正在安装插件市场…',
       installingHint: '下载和配置可能需要几分钟，请保持 DSH Desktop 处于打开状态。',
       installed: '插件市场已安装',
@@ -61,13 +83,20 @@ window.__ModuleLoader__.load({
       repository: '在 GitHub 查看 dsh-market',
       repositoryButton: '在 GitHub 查看',
       futureUpdates: '安装后，dsh-market 会在有新版本时提示并提供升级。',
-      loading: '正在加载插件市场…',
-      loadFailed: '插件市场已安装，但没有加载成功。',
-      loadFailedHint: '可以重启 Harness 再试；仍未出现时，移除后重新安装。',
-      remove: '移除插件市场',
-      removing: '正在移除…',
-      removeFailed: '插件市场移除失败。',
-      imageTab: '影像生成', builtInImageTitle: '内置影像生成', builtInImageEnabled: '内置插件已启用。', builtInImageDisabled: '内置插件已关闭，可以使用市场版本。', builtInImageEnable: '启用内置插件', builtInImageConflict: '请先停用市场版本的影像生成，再启用内置插件。', builtInImageFailed: '无法读取或更改内置插件状态。', builtInImageRetry: '重试', builtInImageRestart: '重启 Harness 使更改生效', builtInImagePending: '重启 Harness 后将加载内置插件。'
+      managementTab: '插件市场',
+      managementIntro: '管理由 DSH Desktop 安装的可选 dsh-market 集成。',
+      installedVersion: '当前版本',
+      uninstall: '卸载插件市场',
+      uninstalling: '正在卸载插件市场…',
+      uninstallingHint: '正在从 web profile 中移除 dsh-market，其他插件不会受到影响。',
+      uninstallConfirmTitle: '卸载插件市场？',
+      uninstallConfirmDesc: '只会移除 dsh-market。通过插件市场安装的其他插件将继续保留。',
+      uninstallConfirmNote: '移除完成后需要重启 Harness，插件市场界面才会完全退出。',
+      cancel: '取消',
+      removed: '插件市场已卸载',
+      removedHint: 'dsh-market 已移除，请重启 Harness 完成卸载。',
+      uninstallFailed: '插件市场卸载失败。',
+      builtInImageTitle: '内置生图工具', builtInImageEnabled: '内置插件已启用。', builtInImageDisabled: '内置插件已关闭，可以使用市场版本。', builtInImageEnable: '启用内置插件', builtInImageConflict: '请先停用市场版本的生图工具，再启用内置插件。', builtInImageFailed: '无法读取或更改内置插件状态。', builtInImageRetry: '重试', builtInImageRestart: '重启 Harness 使更改生效', builtInImagePending: '重启 Harness 后将加载内置插件。'
     }
 
     const css = `
@@ -130,6 +159,7 @@ window.__ModuleLoader__.load({
       style.dataset.pluginCss = 'dsh-desktop-market-installer'
       style.textContent = css
       document.head.appendChild(style)
+      return () => style.remove()
     }
 
     function marketAlreadyComposed() {
@@ -160,7 +190,8 @@ window.__ModuleLoader__.load({
           const result = await globalThis.dshDesktop.setBuiltInImageGenerationEnabled(true)
           if (!result.ok) { setError(result.reason === 'market-active' ? 'builtInImageConflict' : 'builtInImageFailed'); return }
           setState(previous => ({ ...previous, enabled: true }))
-          setRestart(true)
+          setRestart(result.restartRequired === true)
+          if (result.restartRequired === true) window.dispatchEvent(new CustomEvent('dsh-desktop-restart-required', { detail: { source: 'image', restartRequired: true } }))
         } catch { setError('builtInImageFailed') }
         finally { setBusy(false) }
       }
@@ -183,123 +214,200 @@ window.__ModuleLoader__.load({
         restart && React.createElement('button', { className: 'dshDesktopMarketButton dshDesktopMarketSecondary', type: 'button', disabled: busy, onClick: restartHarness }, t('builtInImageRestart')))
     }
 
-    async function readStatus() {
-      const response = await fetch(STATUS_PATH, {
-        method: 'GET',
-        credentials: 'same-origin',
-        cache: 'no-store'
-      })
-      const payload = await response.json()
-      if (!response.ok) throw new Error(payload?.error || `HTTP ${response.status}`)
-      return payload
+    // Keep the ordinary manager's inventory and application outcome separate:
+    // a persisted selection may still need a restart, or fail to apply.
+    function canUpdateRecommendation(status) {
+      return status?.installed && /^1[.]\d+[.]\d+(?:[-+].*)?$/.test(status.installedVersion || '')
     }
 
-    /**
-     * Whether dsh-market's own sidebar row is switched on. dsh-market 1.67+
-     * serves the user's choice at this route for its own client; an older
-     * build answers 404, and any failure reads as "off" so the market keeps
-     * its Settings section.
-     */
-    async function marketSidebarEnabled() {
-      try {
-        const response = await fetch(MARKET_SIDEBAR_PATH, {
-          method: 'GET',
-          credentials: 'same-origin',
-          cache: 'no-store'
-        })
-        if (!response.ok) return false
-        const payload = await response.json()
-        return payload?.enabled === true
-      } catch {
-        // Unreachable or not JSON: treat as off, which keeps a door open.
-        return false
+    function createMarketController(ctx) {
+      let disposed = false
+      let ticket = 0
+      let busy = false
+      let snapshot = { status: undefined, error: undefined }
+      const listeners = new Set()
+      const publish = (patch) => {
+        if (disposed) return
+        snapshot = { ...snapshot, ...patch }
+        for (const listener of listeners) listener()
+      }
+      const message = (failure) => failure?.diagnostic || failure?.message || failure?.code || String(failure)
+      const unwrap = (result) => {
+        if (!result?.ok) throw new Error(message(result?.error || 'Plugin manager unavailable'))
+        return result.value
+      }
+      const refresh = async () => {
+        if (disposed) return
+        const current = ++ticket
+        try {
+          const bundles = unwrap(await ctx.remote.pluginManager.listBundles())
+          if (!Array.isArray(bundles)) throw new Error('Invalid plugin inventory')
+          if (disposed || current !== ticket) return
+          const bundle = bundles.find(item => item?.name === MARKET_PACKAGE)
+          const previous = snapshot.status
+          const phase = bundle?.availability === 'missing' ? 'incomplete'
+            : bundle?.installed || bundle?.availability === 'installation' ? 'installed' : 'absent'
+          publish({ status: { ...previous, phase: busy ? previous?.phase : phase,
+            recommendedVersion: RECOMMENDED_MARKET_VERSION, installedVersion: bundle?.version,
+            enabled: bundle?.enabled === true, removable: bundle?.removable === true,
+            installed: phase === 'installed', detail: bundle?.error?.diagnostic }, error: undefined })
+        } catch (failure) {
+          if (current === ticket) publish({ error: message(failure) })
+        }
+      }
+      const change = async (operation) => {
+        if (disposed || busy) return
+        if (operation === 'update' && !canUpdateRecommendation(snapshot.status)) {
+          publish({ error: ctx.locale.bind(NS)('updateBlocked') })
+          return
+        }
+        const selected = snapshot.status?.enabled === true
+        busy = true
+        ++ticket // Invalidate inventory reads started before this operation.
+        publish({ error: undefined, status: { ...snapshot.status,
+          phase: operation === 'remove' ? 'uninstalling' : 'installing', operation } })
+        let failure
+        let value
+        try {
+          const manager = ctx.remote.pluginManager
+          const result = operation === 'remove' ? await manager.removeBundle(MARKET_PACKAGE)
+            : operation === 'enable' ? await manager.setBundleEnabled(MARKET_PACKAGE, true)
+            : operation === 'update' ? await manager.installBundle(MARKET_PACKAGE + '@' + RECOMMENDED_MARKET_VERSION,
+              { expectedName: MARKET_PACKAGE, replace: true, enabled: selected })
+            : await manager.installBundle(MARKET_PACKAGE + '@' + RECOMMENDED_MARKET_VERSION, { enabled: true })
+          value = unwrap(result)
+          if (!['applied', 'restart-required'].includes(value?.application) ||
+              (operation === 'remove' && value.changed === false)) {
+            throw new Error(message(value?.error || value?.application || 'Invalid plugin change result'))
+          }
+        } catch (error) {
+          failure = message(error)
+        }
+        if (disposed) { busy = false; return }
+        // Show an actionable terminal state even when the inventory refresh fails.
+        publish({ status: { ...snapshot.status,
+          phase: failure ? 'error' : operation === 'remove' ? 'uninstalled' : 'installed',
+          application: failure ? undefined : value.restartRequired ? 'restart-required' : value.application,
+          enabled: operation === 'update' ? selected : !failure && operation !== 'remove',
+          installedVersion: value?.version || snapshot.status?.installedVersion } })
+        await refresh()
+        if (failure) publish({ error: failure })
+        busy = false
+      }
+      return {
+        getSnapshot: () => snapshot,
+        subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener) },
+        refresh,
+        install: () => change(snapshot.status?.installed && !snapshot.status.enabled ? 'enable' : 'install'),
+        uninstall: () => change('remove'),
+        update: () => change('update'),
+        start: () => {
+          const offChanged = ctx.remote.$on('plugin-manager/changed', refresh)
+          const offReset = ctx.on('connection/reset', refresh)
+          void refresh()
+          return () => { disposed = true; ++ticket; offChanged(); offReset(); listeners.clear() }
+        }
       }
     }
 
-    /** How long a composed market may take to activate before the tab calls it failed. */
-    const MARKET_LOAD_GRACE_MS = 8_000
+    function useMarket(controller) {
+      return React.useSyncExternalStore(controller.subscribe, controller.getSnapshot)
+    }
 
-    function MarketInstallerSection({ t, composed }) {
-      const [status, setStatus] = React.useState()
-      const [error, setError] = React.useState()
-      const [restarting, setRestarting] = React.useState(false)
-      const [removing, setRemoving] = React.useState(false)
-      const [settled, setSettled] = React.useState(
-        () => !composed || performance.now() >= MARKET_LOAD_GRACE_MS
-      )
+    function UpdateRecommendedButton({ t, status, controller, restarting }) {
+      if (!status?.installed) return null
+      const allowed = canUpdateRecommendation(status)
+      return React.createElement(React.Fragment, null,
+        React.createElement('button', { type: 'button',
+          className: 'dshDesktopMarketButton dshDesktopMarketSecondary',
+          disabled: !allowed || restarting || status.phase === 'installing' || status.phase === 'uninstalling',
+          onClick: () => void controller.update() }, t('update') + ' · ' + MARKET_PACKAGE + '@' + RECOMMENDED_MARKET_VERSION),
+        !allowed && React.createElement('p', { className: 'dshDesktopMarketStatusDetail' }, t('updateBlocked')))
+    }
 
+    function UninstallConfirm({ t, busy, onCancel, onConfirm }) {
       React.useEffect(() => {
-        if (settled) return
-        const timer = setTimeout(
-          () => setSettled(true),
-          Math.max(0, MARKET_LOAD_GRACE_MS - performance.now())
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape' && !busy) onCancel()
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+      }, [busy, onCancel])
+
+      return React.createElement(
+        'div',
+        {
+          className: 'dshDesktopMarketModalBackdrop',
+          'data-window-drag-exclude': true,
+          role: 'presentation',
+          onMouseDown: (event) => {
+            if (event.target === event.currentTarget && !busy) onCancel()
+          }
+        },
+        React.createElement(
+          'div',
+          {
+            className: 'dshDesktopMarketModal',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-labelledby': 'dsh-desktop-market-uninstall-title'
+          },
+          React.createElement(
+            'h3',
+            {
+              id: 'dsh-desktop-market-uninstall-title',
+              className: 'dshDesktopMarketModalTitle'
+            },
+            t('uninstallConfirmTitle')
+          ),
+          React.createElement(
+            'p',
+            { className: 'dshDesktopMarketModalText' },
+            t('uninstallConfirmDesc')
+          ),
+          React.createElement(
+            'p',
+            { className: 'dshDesktopMarketModalNote' },
+            t('uninstallConfirmNote')
+          ),
+          React.createElement(
+            'div',
+            { className: 'dshDesktopMarketModalActions' },
+            React.createElement(
+              'button',
+              {
+                type: 'button',
+                className: 'dshDesktopMarketButton dshDesktopMarketSecondary',
+                disabled: busy,
+                onClick: onCancel
+              },
+              t('cancel')
+            ),
+            React.createElement(
+              'button',
+              {
+                type: 'button',
+                className: 'dshDesktopMarketButton dshDesktopMarketPrimary',
+                disabled: busy,
+                onClick: onConfirm,
+                autoFocus: true
+              },
+              busy ? t('uninstalling') : t('uninstall')
+            )
+          )
         )
-        return () => clearTimeout(timer)
-      }, [settled])
+      )
+    }
 
-      React.useEffect(() => {
-        let disposed = false
-        const load = async () => {
-          try {
-            const next = await readStatus()
-            if (disposed) return
-            setStatus(next)
-            setError(undefined)
-          } catch (failure) {
-            if (!disposed) setError(failure instanceof Error ? failure.message : String(failure))
-          }
-        }
-        void load()
-        return () => {
-          disposed = true
-        }
-      }, [])
-
-      React.useEffect(() => {
-        if (status?.phase !== 'installing') return
-        let disposed = false
-        let timer
-        const poll = async () => {
-          try {
-            const next = await readStatus()
-            if (disposed) return
-            setStatus(next)
-            setError(undefined)
-            if (next.phase === 'installing') timer = setTimeout(poll, 850)
-          } catch (failure) {
-            if (disposed) return
-            setError(failure instanceof Error ? failure.message : String(failure))
-            timer = setTimeout(poll, 1_500)
-          }
-        }
-        timer = setTimeout(poll, 850)
-        return () => {
-          disposed = true
-          clearTimeout(timer)
-        }
-      }, [status?.phase])
-
-      const install = async () => {
-        setError(undefined)
-        setStatus((current) => ({
-          ...current,
-          phase: 'installing',
-          recommendedVersion: current?.recommendedVersion || 'latest'
-        }))
-        try {
-          const response = await fetch(INSTALL_PATH, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { accept: 'application/json' }
-          })
-          const payload = await response.json()
-          if (!response.ok && response.status !== 409) {
-            throw new Error(payload?.error || `HTTP ${response.status}`)
-          }
-          setStatus(payload)
-        } catch (failure) {
-          setError(failure instanceof Error ? failure.message : String(failure))
-        }
+    function MarketManagementTab({ t, controller }) {
+      const { status, error: managerError } = useMarket(controller)
+      const [confirming, setConfirming] = React.useState(false)
+      const [restarting, setRestarting] = React.useState(false)
+      const [restartError, setError] = React.useState()
+      const error = managerError || restartError
+      const uninstall = async () => {
+        await controller.uninstall()
+        setConfirming(false)
       }
 
       const restart = async () => {
@@ -311,39 +419,215 @@ window.__ModuleLoader__.load({
         setRestarting(true)
         setError(undefined)
         try {
-          await bridge.restartHarness()
+          const result = await bridge.restartHarness()
+          if (!result?.ok) {
+            setRestarting(false)
+            setError(t('uninstallFailed'))
+          }
         } catch (failure) {
           setRestarting(false)
           setError(failure instanceof Error ? failure.message : String(failure))
         }
       }
 
-      const remove = async () => {
-        setRemoving(true)
+      const phase = status?.phase
+      const uninstalling = phase === 'uninstalling'
+      const removed = (phase === 'uninstalled' || phase === 'absent') && !error
+      const failed = phase === 'error' || phase === 'incomplete' || Boolean(error)
+      const installedVersion = status?.installedVersion || status?.dependency
+
+      return React.createElement(
+        React.Fragment,
+        null,
+        React.createElement(
+          'section',
+          { className: 'dshDesktopMarketSection' },
+          React.createElement('h2', { className: 'dshDesktopMarketTitle' }, t('title')),
+          React.createElement('p', { className: 'dshDesktopMarketIntro' }, t('managementIntro')),
+          React.createElement(
+            'div',
+            { className: 'dshDesktopMarketCard' },
+            React.createElement(
+              'div',
+              { className: 'dshDesktopMarketHead' },
+              React.createElement(
+                'div',
+                { className: 'dshDesktopMarketMark', 'aria-hidden': 'true' },
+                React.createElement('span'),
+                React.createElement('span'),
+                React.createElement('span'),
+                React.createElement('span')
+              ),
+              React.createElement(
+                'div',
+                { className: 'dshDesktopMarketIdentity' },
+                React.createElement('span', { className: 'dshDesktopMarketName' }, 'dsh-market'),
+                installedVersion
+                  ? React.createElement(
+                      'span',
+                      { className: 'dshDesktopMarketVersion' },
+                      `${t('installedVersion')} · ${installedVersion}`
+                    )
+                  : null
+              )
+            ),
+            (uninstalling || phase === 'installing')
+              ? React.createElement(
+                  'div',
+                  { className: 'dshDesktopMarketStatus' },
+                  React.createElement(
+                    'div',
+                    { className: 'dshDesktopMarketBusy' },
+                    React.createElement('span', {
+                      className: 'dshDesktopMarketSpinner',
+                      'aria-hidden': 'true'
+                    }),
+                    React.createElement(
+                      'span',
+                      { className: 'dshDesktopMarketStatusTitle' },
+                      t(uninstalling ? 'uninstalling' : 'installing')
+                    )
+                  ),
+                  React.createElement(
+                    'p',
+                    { className: 'dshDesktopMarketStatusDetail' },
+                    status?.detail || t(uninstalling ? 'uninstallingHint' : 'installingHint')
+                  )
+                )
+              : removed
+                ? React.createElement(
+                    'div',
+                    { className: 'dshDesktopMarketStatus' },
+                    React.createElement(
+                      'span',
+                      { className: 'dshDesktopMarketStatusTitle' },
+                      t('removed')
+                    ),
+                    React.createElement(
+                      'p',
+                      { className: 'dshDesktopMarketStatusDetail' },
+                      t(status?.application === 'applied' ? 'removedAppliedHint' : 'removedHint')
+                    )
+                  )
+                : failed
+                  ? React.createElement(
+                      'div',
+                      { className: 'dshDesktopMarketStatus' },
+                      React.createElement(
+                        'span',
+                        { className: 'dshDesktopMarketStatusTitle dshDesktopMarketError' },
+                        t(status?.operation === 'update' ? 'updateFailed' : 'uninstallFailed')
+                      ),
+                      error || status?.detail
+                        ? React.createElement(
+                            'p',
+                            { className: 'dshDesktopMarketStatusDetail dshDesktopMarketError' },
+                            error || status?.detail
+                          )
+                        : null
+                    )
+                  : null,
+            React.createElement(
+              'div',
+              { className: 'dshDesktopMarketActions' },
+              UpdateRecommendedButton({ t, status, controller, restarting }),
+              status?.operation === 'update' && phase === 'installed' && !error
+                ? React.createElement('p', { className: 'dshDesktopMarketStatusDetail', role: 'status' },
+                    t(status.application === 'restart-required' ? 'updateRestartHint' : 'updateAppliedHint'))
+                : null,
+              status?.operation === 'update' && phase === 'installed' && status.application === 'restart-required' && !error
+                ? React.createElement('button', { type: 'button', className: 'dshDesktopMarketButton dshDesktopMarketPrimary',
+                    disabled: restarting, onClick: () => void restart() }, t(restarting ? 'restarting' : 'restart'))
+                : null,
+              status?.installed && !status.enabled
+                ? React.createElement('button', { type: 'button',
+                    className: 'dshDesktopMarketButton dshDesktopMarketPrimary',
+                    disabled: uninstalling || phase === 'installing',
+                    onClick: () => void controller.install() }, t('enable'))
+                : null,
+              !status && error
+                ? React.createElement('button', { type: 'button',
+                    className: 'dshDesktopMarketButton dshDesktopMarketSecondary',
+                    onClick: () => void controller.refresh() }, t('retry'))
+                : null,
+              removed
+                ? React.createElement(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dshDesktopMarketButton dshDesktopMarketPrimary',
+                      disabled: restarting,
+                      onClick: () => void restart()
+                    },
+                    restarting ? t('restarting') : t('restart')
+                  )
+                : React.createElement(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dshDesktopMarketButton dshDesktopMarketSecondary',
+                      disabled: uninstalling || phase === 'installing' || !status?.removable,
+                      onClick: () => setConfirming(true)
+                    },
+                    t('uninstall')
+                  ),
+              React.createElement(
+                'a',
+                {
+                  className: 'dshDesktopMarketLink',
+                  href: MARKET_REPOSITORY,
+                  target: '_blank',
+                  rel: 'noopener noreferrer'
+                },
+                t('repository')
+              )
+            ),
+            React.createElement('p', { className: 'dshDesktopMarketNotice' }, t('futureUpdates'))
+          )
+        ),
+        confirming
+          ? React.createElement(UninstallConfirm, {
+              t,
+              busy: uninstalling,
+              onCancel: () => setConfirming(false),
+              onConfirm: () => void uninstall()
+            })
+          : null
+      )
+    }
+
+    function MarketInstallerSection({ t, controller }) {
+      const { status, error: managerError } = useMarket(controller)
+      const [restarting, setRestarting] = React.useState(false)
+      const [restartError, setError] = React.useState()
+      const error = managerError || restartError
+      const install = () => controller.install()
+
+      const restart = async () => {
+        const bridge = globalThis.dshDesktop
+        if (!bridge || typeof bridge.restartHarness !== 'function') {
+          setError('Harness > Restart Harness')
+          return
+        }
+        setRestarting(true)
         setError(undefined)
         try {
-          // The desktop stops Harness, removes the market and relaunches, so
-          // a successful call reloads this page into the install state.
-          const result = await globalThis.dshDesktop.uninstallMarket()
+          const result = await bridge.restartHarness()
           if (!result?.ok) {
-            setRemoving(false)
-            setError(t('removeFailed'))
+            setRestarting(false)
+            setError(t('failed'))
           }
         } catch (failure) {
-          setRemoving(false)
+          setRestarting(false)
           setError(failure instanceof Error ? failure.message : String(failure))
         }
       }
 
       const phase = status?.phase
       const busy = phase === 'installing'
-      const installed = phase === 'installed'
-      // In the boot graph and on disk, yet this tab is showing: the market's
-      // client never came up (this tab hides as soon as it does).
-      const stalled = Boolean(composed) && installed && !status?.restartRequired
+      const installed = phase === 'installed' && status.enabled && !error
       const failed = phase === 'error' || phase === 'incomplete' || Boolean(error)
       const version = status?.recommendedVersion || 'latest'
-      const canRemove = typeof globalThis.dshDesktop?.uninstallMarket === 'function'
 
       return React.createElement(
         'section',
@@ -398,34 +682,6 @@ window.__ModuleLoader__.load({
                   status?.detail || t('installingHint')
                 )
               )
-            : stalled
-              ? React.createElement(
-                  'div',
-                  { className: 'dshDesktopMarketStatus', role: 'status', 'aria-live': 'polite' },
-                  React.createElement(
-                    'span',
-                    {
-                      className: settled
-                        ? 'dshDesktopMarketStatusTitle dshDesktopMarketError'
-                        : 'dshDesktopMarketStatusTitle'
-                    },
-                    settled ? t('loadFailed') : t('loading')
-                  ),
-                  settled
-                    ? React.createElement(
-                        'p',
-                        { className: 'dshDesktopMarketStatusDetail' },
-                        t('loadFailedHint')
-                      )
-                    : null,
-                  error
-                    ? React.createElement(
-                        'p',
-                        { className: 'dshDesktopMarketStatusDetail dshDesktopMarketError' },
-                        error
-                      )
-                    : null
-                )
             : installed
               ? React.createElement(
                   'div',
@@ -438,7 +694,7 @@ window.__ModuleLoader__.load({
                   React.createElement(
                     'p',
                     { className: 'dshDesktopMarketStatusDetail' },
-                    t('installedHint')
+                    t(status?.application === 'applied' ? 'appliedHint' : 'installedHint')
                   )
                 )
               : failed
@@ -448,7 +704,7 @@ window.__ModuleLoader__.load({
                     React.createElement(
                       'span',
                       { className: 'dshDesktopMarketStatusTitle dshDesktopMarketError' },
-                      phase === 'incomplete' ? t('incomplete') : t('failed')
+                      phase === 'incomplete' ? t('incomplete') : t(status?.operation === 'update' ? 'updateFailed' : 'failed')
                     ),
                     error || status?.detail
                       ? React.createElement(
@@ -462,13 +718,22 @@ window.__ModuleLoader__.load({
           React.createElement(
             'div',
             { className: 'dshDesktopMarketActions' },
+            UpdateRecommendedButton({ t, status, controller, restarting }),
+            status?.operation === 'update' && phase === 'installed' && !error
+              ? React.createElement('p', { className: 'dshDesktopMarketStatusDetail', role: 'status' },
+                  t(status.application === 'restart-required' ? 'updateRestartHint' : 'updateAppliedHint'))
+              : null,
+            status?.operation === 'update' && phase === 'installed' && !status.enabled && status.application === 'restart-required' && !error
+              ? React.createElement('button', { type: 'button', className: 'dshDesktopMarketButton dshDesktopMarketPrimary',
+                  disabled: restarting, onClick: () => void restart() }, t(restarting ? 'restarting' : 'restart'))
+              : null,
             installed
               ? React.createElement(
                   'button',
                   {
                     type: 'button',
                     className: 'dshDesktopMarketButton dshDesktopMarketPrimary',
-                    disabled: restarting || removing,
+                    disabled: restarting,
                     onClick: () => void restart()
                   },
                   restarting ? t('restarting') : t('restart')
@@ -481,20 +746,8 @@ window.__ModuleLoader__.load({
                     disabled: busy || (!status && !error),
                     onClick: () => void install()
                   },
-                  failed ? t('retry') : t('install')
+                  status?.installed && !status.enabled ? t('enable') : failed ? t('retry') : t('install')
                 ),
-            stalled && settled && canRemove
-              ? React.createElement(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'dshDesktopMarketButton dshDesktopMarketSecondary',
-                    disabled: restarting || removing,
-                    onClick: () => void remove()
-                  },
-                  removing ? t('removing') : t('remove')
-                )
-              : null,
             React.createElement(
               'a',
               {
@@ -513,119 +766,51 @@ window.__ModuleLoader__.load({
       )
     }
 
-    const inject = ['slots', 'locale']
+    const inject = ['slots', 'locale', 'remote', 'remote.pluginManager']
     function apply(ctx) {
-      installStyles()
+      ctx.effect(installStyles, 'dsh-desktop-market-installer: styles')
+      const controller = createMarketController(ctx)
+      ctx.effect(controller.start, 'dsh-desktop-market-installer: manager status')
       ctx.effect(
         () => ctx.locale.register(NS, { zh, en }),
         'dsh-desktop-market-installer: copy dictionaries'
       )
       const t = ctx.locale.bind(NS)
-      registerBuiltInImageTab(ctx, t)
-      registerMarketTab(ctx, t)
-    }
-
-    /**
-     * The placeholder "Plugin market" tab stays until dsh-market's client is
-     * really running, which is when it provides its `market` service and
-     * registers its own tab in the same step. Being in the boot graph is not
-     * enough: a market that is declared but fails to activate registers
-     * neither, and hiding the placeholder on the graph alone left no market
-     * entry at all, not even a way to repair it.
-     */
-    function registerMarketTab(ctx, t) {
-      const composed = marketAlreadyComposed()
-      let active = true
-      let dispose
-      const show = () => {
-        if (!active || dispose !== undefined) return
-        dispose = ctx.slots.inject('settings.plugins.tab', () =>
+      ctx.slots.inject('settings.plugins.tab', () =>
+        ctx.slots.register(
+          { name: 'settings.plugins.tab', id: 'desktop-host-plugins', order: 20,
+            label: () => t('builtInImageTitle'), locale: NS,
+            inject: () => ({ t, controller }) },
+          BuiltInImageControl
+        )
+      )
+      if (marketAlreadyComposed()) {
+        ctx.slots.inject('settings.plugins.tab', () =>
           ctx.slots.register(
             {
               name: 'settings.plugins.tab',
-              id: 'market',
-              order: 60,
-              label: () => t('nav'),
-              inject: () => ({ t, composed })
+              id: 'desktop-market-management',
+              order: 30,
+              label: () => t('managementTab'),
+              inject: () => ({ t, controller })
             },
-            MarketInstallerSection
+            MarketManagementTab
           )
         )
+        return
       }
-      const hide = () => {
-        dispose?.()
-        dispose = undefined
-      }
-      ctx.effect(() => {
-        show()
-        return () => {
-          active = false
-          hide()
-        }
-      }, 'dsh-desktop-market-installer: market tab')
-      // The running dsh-market owns its management card (version, updates,
-      // removal) under Settings → Built-in plugins. When its sidebar row is on
-      // that row carries the full panel, and the market's own Settings section
-      // would be a third door, so ask it through its published control to hide
-      // that section. Only then: builds before 1.67 have no sidebar row and no
-      // card, and a newer build with no choice on record keeps the row off
-      // because it counts that very section as its door, so hiding it there
-      // left the market with no way in at all.
-      ctx.inject(['market'], (scoped) => {
-        hide()
-        const market = scoped.market
-        const ownsSection = typeof market?.setSettingsVisible === 'function'
-        let disposed = false
-        let hidden = false
-        if (ownsSection) {
-          void marketSidebarEnabled().then((enabled) => {
-            if (disposed || !enabled) return
-            market.setSettingsVisible(false)
-            hidden = true
-          })
-        }
-        return () => {
-          disposed = true
-          if (hidden) market.setSettingsVisible(true)
-          show()
-        }
-      })
-    }
-
-    /**
-     * One "Image generation" tab at a time. While the built-in plugin is on it
-     * contributes that tab itself and this control has nothing to offer but a
-     * status line, so the control only registers while the built-in plugin is
-     * off (to turn it back on) or its status cannot be read (to show the error).
-     */
-    function registerBuiltInImageTab(ctx, t) {
-      ctx.effect(() => {
-        let active = true
-        let dispose
-        const register = () => {
-          if (!active || dispose !== undefined) return
-          dispose = ctx.slots.inject('settings.plugins.tab', () =>
-            ctx.slots.register(
-              { name: 'settings.plugins.tab', id: 'desktop-host-plugins', order: -100,
-                label: () => t('imageTab'), locale: NS,
-                inject: () => ({ t }) },
-              BuiltInImageControl
-            )
-          )
-        }
-        const desktop = globalThis.dshDesktop
-        if (typeof desktop?.getBuiltInImageGenerationStatus !== 'function') register()
-        else {
-          void desktop.getBuiltInImageGenerationStatus().then(
-            (status) => { if (status?.enabled !== true) register() },
-            register
-          )
-        }
-        return () => {
-          active = false
-          dispose?.()
-        }
-      }, 'dsh-desktop-market-installer: built-in image tab')
+      ctx.slots.inject('settings.section', () =>
+        ctx.slots.register(
+          {
+            name: 'settings.section',
+            id: 'market',
+            order: 40,
+            label: () => t('nav'),
+            inject: () => ({ t, controller })
+          },
+          MarketInstallerSection
+        )
+      )
     }
 
     exports.apply = apply

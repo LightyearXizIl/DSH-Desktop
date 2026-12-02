@@ -283,7 +283,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        }
        async forkSession(sessionId, onCreated, options) {
          return this.sessions.fork({
-@@ -1195,9 +1374,20 @@
+@@ -1195,35 +1374,45 @@
            })
          });
        }
@@ -304,7 +304,9 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
            ...draft
          } = options ?? {};
          const draftOptions = options === void 0 ? void 0 : draft;
-@@ -1206,24 +1396,22 @@
+         const initializeDraft = draftOptions !== void 0 && (draftOptions.prompt !== void 0 || (draftOptions.whenDraftExists ?? (draftOptions.clearPreviousDraft === true ? "replace" : "keep")) === "replace");
++        if (this.sessionStarter?.(workspaceId) === true) return;
+         const workspace = this.workspaces.list.getSnapshot();
          const sessions = this.sessions.list.getSnapshot();
          const current = this.mainReference?.sessionId;
          const currentWorkspaceId = current === void 0 ? void 0 : workspace.items.find(item => item.sessionIds.includes(current))?.workspaceId;
@@ -342,7 +344,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
            agentPreset
          }).catch(reason => {
            console.warn("new session failed:", reason);
-@@ -1248,6 +1436,27 @@
+@@ -1248,6 +1437,27 @@
        }
        async unarchiveSession(sessionId) {
          await this.workspaces.unarchiveSession(sessionId);
@@ -370,7 +372,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        }
        async pinSession(sessionId) {
          await this.workspaces.pinSession(sessionId);
-@@ -1323,7 +1532,8 @@
+@@ -1323,7 +1533,8 @@
          }
          const summary = saved.sessionId === void 0 ? void 0 : sessions.byId[saved.sessionId];
          const workspace = summary === void 0 ? void 0 : workspaces.items.find(item => item.sessionIds.includes(summary.id));
@@ -380,7 +382,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
            this.replaceMain(summary.id, this.lifetime.signal, "preserve");
            return;
          }
-@@ -1363,7 +1573,7 @@
+@@ -1363,7 +1574,7 @@
          previous?.release();
          this.ctx.layout.selectPanel(null);
        }
@@ -389,7 +391,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
          signal.throwIfAborted();
          const reference = this.sessions.retain(target, {
            source: "mainView"
-@@ -1378,6 +1588,9 @@
+@@ -1378,6 +1589,9 @@
            const subagentAddress = typeof target === "string" ? this.sessions.subagentAddress(reference.sessionId) : target;
            this.selection.set({
              sessionId: reference.sessionId,
@@ -399,7 +401,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
              ...(subagentAddress === void 0 ? {} : {
                subagentAddress
              })
-@@ -1493,6 +1706,7 @@
+@@ -1493,6 +1707,7 @@
        renameWorkspace,
        deleteWorkspace,
        settleWorkspaceAction,
@@ -407,7 +409,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        t
      }) {
        const composingRef = (0, react.useRef)(false);
-@@ -1530,6 +1744,11 @@
+@@ -1530,6 +1745,11 @@
          setDeleteCommittedId(null);
          settleWorkspaceAction();
        }, [deleteCommittedId, workspaces, settleWorkspaceAction]);
@@ -419,7 +421,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        const closeDelete = () => {
          if (deleting) return;
          settleWorkspaceAction();
-@@ -1537,6 +1756,10 @@
+@@ -1537,6 +1757,10 @@
        };
        const confirmDelete = () => {
          if (deleting || deleteTarget === null) return;
@@ -430,7 +432,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
          setDeleting(true);
          setDeleteCommittedId(null);
          setDeleteError(null);
-@@ -1642,7 +1865,7 @@
+@@ -1642,7 +1866,7 @@
      function workspaceDisplayTitle(title, localizedDefault) {
        return title === "default-workspace" ? localizedDefault : title;
      }
@@ -439,7 +441,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
      const tagId$1 = "@deepseek-ai/dsh-client-ui-workspace/Rows.module.css";
      if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$1) + "]") === null) {
        const tag = document.createElement("style");
-@@ -1655,6 +1878,10 @@
+@@ -1655,6 +1879,10 @@
        "archived": "YDXeBa_archived",
        "arrow": "YDXeBa_arrow",
        "arrowOpen": "YDXeBa_arrowOpen",
@@ -450,7 +452,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        "chevron": "YDXeBa_chevron",
        "dot": "YDXeBa_dot",
        "dragPreview": "YDXeBa_dragPreview",
-@@ -1818,9 +2045,11 @@
+@@ -1818,9 +2046,11 @@
        });
      }
      function UngroupedProjectRow(props) {
@@ -462,7 +464,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
            reorder: false
          }
        });
-@@ -1847,6 +2076,8 @@
+@@ -1847,6 +2077,8 @@
        group,
        containsCurrentDescendant = false,
        onToggle,
@@ -471,7 +473,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        drag: offeredDrag,
        home,
        newShortcut,
-@@ -1862,8 +2093,116 @@
+@@ -1862,8 +2094,116 @@
        const drag = actions.reorder ? offeredDrag : void 0;
        const create = actions.create;
        const row = group;
@@ -589,7 +591,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        const menuOpen = useContextMenuTarget(target => target?.kind === "workspace" && target.value.workspaceId === row.workspaceId);
        const dragPreview = (0, _deepseek_ai_dsh_client_ui_primitives.useRowDragPreview)(Rows_module_css_default.dragPreview, DRAG_PREVIEW_PROPERTIES);
        const workspaceMenuTarget = row.workspaceId !== void 0 && row.cwd !== void 0 ? {
-@@ -1873,6 +2212,7 @@
+@@ -1873,6 +2213,7 @@
        const ownRow = (0, react_jsx_runtime.jsxs)("div", {
          className: clsx(Rows_module_css_default.projectRow, menuOpen && Rows_module_css_default.menuOpen),
          "data-row-key": `workspace:${group.key}`,
@@ -597,7 +599,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
          role: "treeitem",
          "aria-expanded": row.expanded,
          onClick: onToggle,
-@@ -1895,7 +2235,7 @@
+@@ -1895,7 +2236,7 @@
          },
          children: [(0, react_jsx_runtime.jsx)("span", {
            className: clsx(Rows_module_css_default.slot, Rows_module_css_default.folder, active && Rows_module_css_default.folderActive),
@@ -606,7 +608,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
          }), (0, react_jsx_runtime.jsx)("span", {
            className: clsx(Rows_module_css_default.slot, Rows_module_css_default.chevron),
            children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconTriangleRightFillRegular, {
-@@ -2089,6 +2429,7 @@
+@@ -2089,6 +2430,7 @@
        onOpen,
        onUnarchive,
        useSessionAccess,
@@ -614,7 +616,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        t
      }) {
        const selected = result.id === currentId;
-@@ -2161,6 +2502,8 @@
+@@ -2161,6 +2503,8 @@
        drag,
        home,
        useSessionAccess,
@@ -623,7 +625,33 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        t
      }) {
        const {
-@@ -2249,12 +2592,22 @@
+@@ -2184,6 +2528,9 @@
+         renameArmed.current = false;
+       }).current;
+       const marquee = useTitleMarquee(titleRef);
++      const setMenuOpen = open => {
++        if (!open || row.blank) return;
++      };
+       (0, react.useEffect)(() => {
+         if (menuOpen || rowRef.current?.matches(":hover")) marquee.enter();else marquee.leave();
+       }, [menuOpen, marquee]);
+@@ -2210,9 +2557,14 @@
+             kind: "session",
+             value: {
+               sessionId: node.id,
+-              displayTitle: row.title
++              displayTitle: row.title,
++              unread,
++              onUnreadChange
+             }
+           }, {
++            onContextMenu: event => {
++              if (!row.blank) setMenuOpen(true);
++            },
+             onKeyDown: event => {
+               if (event.target !== event.currentTarget || event.key !== "Enter" && event.key !== " ") return;
+               if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+@@ -2249,12 +2601,22 @@
              className: Rows_module_css_default.slot,
              children: !row.archived && !row.blank && (showStatus ? (0, react_jsx_runtime.jsx)(SessionStatusDots, {
                statuses
@@ -646,7 +674,18 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
              onMouseDown: e => {
                if (e.detail !== 1) return;
                renameArmed.current = true;
-@@ -2355,6 +2708,22 @@
+@@ -2290,7 +2652,9 @@
+                 kind: "session",
+                 value: {
+                   sessionId: node.id,
+-                  displayTitle: row.title
++                  displayTitle: row.title,
++                  unread,
++                  onUnreadChange
+                 }
+               },
+               label: t("actions.session.aria", {
+@@ -2355,6 +2719,22 @@
        "title": "_G5b-a_title"
      };
      const ADD_WORKSPACE = "::add-workspace";
@@ -669,7 +708,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
      function WorkspacePickFlow({
        t,
        open,
-@@ -2368,7 +2737,8 @@
+@@ -2368,7 +2748,8 @@
        addOnly = false,
        onBusyChange,
        side = "bottom",
@@ -679,7 +718,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
      }) {
        const absentAnchor = (0, react.useRef)(null);
        const workspaceSnapshot = useWorkspaces(state => state);
-@@ -2394,6 +2764,12 @@
+@@ -2394,6 +2775,12 @@
          disabled: flowBusy
        }] : [];
        const pinAdd = !addOnly && workspaces.length > 0;
@@ -692,7 +731,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        const defaultWorkspaceName = t("workspace.defaultName");
        const listed = (0, react.useMemo)(() => {
          if (!pinAdd) return [];
-@@ -2408,7 +2784,7 @@
+@@ -2408,7 +2795,7 @@
            suffix: suffixes.get(row.id)
          }));
        }, [pinAdd, workspaces, defaultWorkspaceName]);
@@ -701,7 +740,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
          id,
          title,
          path,
-@@ -2430,7 +2806,7 @@
+@@ -2430,7 +2817,7 @@
            size: 16
          }),
          disabled: flowBusy
@@ -710,7 +749,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        const menuIsEmpty = items.length === 0;
        const closeModal = () => {
          setErrorOpen(false);
-@@ -2453,7 +2829,7 @@
+@@ -2453,7 +2840,7 @@
          setFlowOpen(true);
        }, [onClose]);
        const listSettled = addOnly || workspaceSnapshot.phase === "ready";
@@ -719,7 +758,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        (0, react.useEffect)(() => {
          if (open && addIsTheOnlyEntry && !flowBusy) openDirectoryFlow();
        }, [open, addIsTheOnlyEntry, flowBusy, openDirectoryFlow]);
-@@ -2548,7 +2924,8 @@
+@@ -2548,7 +2935,8 @@
          renderDirectoryFlow,
          selectedId,
          onPick,
@@ -729,7 +768,14 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        });
      }
      function WorkspacePicker(props) {
-@@ -2774,6 +3151,7 @@
+@@ -2769,11 +3157,14 @@
+       workspaces,
+       ungroupedSessionIds,
+       rowState,
++      unreadSessionIds = [],
++      onUnreadChange,
+       onLeaveArchivedOnly,
+       workspaceReady,
        animationResetKey,
        usePanelInfo,
        useSessionAccess,
@@ -737,14 +783,12 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        useWorkspaceAccess,
        onSessionRenameRequest,
        renderSlot,
-@@ -2789,8 +3167,23 @@
+@@ -2789,8 +3180,21 @@
        t,
        revealSessionId,
        onSessionRevealed,
 -      shortcuts
 +      shortcuts,
-+      unreadSessionIds,
-+      onUnreadChange,
 +      requestSearch
      }) {
 +      const [chatSearchOpen, setChatSearchOpen] = (0, react.useState)(false);
@@ -762,7 +806,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        const panelActive = usePanelInfo(info => info.activePanelId !== null);
        const statuses = useSessionStatus(s => s);
        const current = panelActive ? void 0 : Object.values(list.byId).find(session => (session.retainedBy.mainView ?? 0) > 0)?.id;
-@@ -2824,7 +3217,7 @@
+@@ -2824,7 +3228,7 @@
        }, [currentGroup, parents]);
        const expandedGroups = (0, react.useMemo)(() => {
          const ancestorKeys = new Set(parents.values());
@@ -771,14 +815,24 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        }, [groupExpansion, parents, workspaces]);
        const groups = (0, react.useMemo)(() => deriveGroups(list, workspaces, rowState, statuses, {
          expandedGroups,
-@@ -2904,11 +3297,12 @@
+@@ -2896,7 +3300,7 @@
+       const rootGroups = childrenByParent.get(void 0) ?? [];
+       const workspaceDropAtListStart = rootGroups[0]?.workspaceId !== void 0 && workspaceDrag?.over?.id === rootGroups[0].workspaceId && workspaceDrag.over.half === "before";
+       const rowKeys = groups.length === 0 ? ["empty"] : [];
+-      const renderGroup = (group, depth) => {
++      const renderGroup = (group, depth, active = true) => {
+         const workspaceId = group.workspaceId;
+         const children = childrenByParent.get(group.key) ?? [];
+         const compatibleDrag = workspaceDrag !== null && parents.get(workspaceDrag.workspaceId) === parents.get(group.key);
+@@ -2904,11 +3308,12 @@
          const collapsed = watermarkRows(group.sessions, baselines.get(group.key) ?? SESSION_WATERMARK_BASE);
          const visible = watermarkRows(group.sessions, watermark);
          const sessionsExpanded = visible.hiddenCount === 0;
 -        rowKeys.push(`workspace:${group.key}`);
-+        rowKeys.push(group.workspaceId === void 0 ? "chat-heading" : `workspace:${group.key}`);
-         const childRows = group.expanded ? children.map(child => renderGroup(child, depth + 1)) : [];
+-        const childRows = group.expanded ? children.map(child => renderGroup(child, depth + 1)) : [];
 -        const sessions = visible.rows;
++        rowKeys.push(group.workspaceId === void 0 ? "chat-heading" : `workspace:${group.key}`);
++        const childRows = group.expanded ? children.map(child => renderGroup(child, depth + 1, active)) : [];
 +        const filtering = group.workspaceId === void 0 && chatFilter !== "";
 +        const sessions = filtering ? group.sessions.filter(node => displayTitle(node, t).toLocaleLowerCase().includes(chatFilter)) : visible.rows;
          for (const node of sessions) rowKeys.push(`session:${node.id}`);
@@ -787,7 +841,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
          const workspaceMarker = workspaceId !== void 0 && workspaceDrag?.over?.id === workspaceId ? workspaceDrag.over.half : null;
          const workspaceDragProps = workspaceId === void 0 ? void 0 : {
            start: () => {
-@@ -2973,17 +3367,20 @@
+@@ -2973,17 +3378,21 @@
              renderFactorySlot,
              useContextMenu,
              useContextMenuTarget,
@@ -804,12 +858,19 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
              onCreate: workspaceId => {
                setGroupExpanded(group.key, true);
 -              startSession(workspaceId);
-+              if (workspaceId === void 0) startSession(void 0, { chat: true });
-+              else startSession(workspaceId);
++              if (workspaceId === void 0) startSession(void 0, {
++                chat: true
++              });else startSession(workspaceId);
              },
              drag: workspaceDragProps
            }), childRows.length > 0 && (0, react_jsx_runtime.jsx)("div", {
-@@ -3033,6 +3430,8 @@
+@@ -3028,11 +3437,13 @@
+             };
+             return (0, react_jsx_runtime.jsx)(SessionNodeItem, {
+               node,
+-              currentId: current,
++              currentId: active ? current : void 0,
+               now,
                onOpen: open,
                onRenameRequest: onSessionRenameRequest,
                renderSlot,
@@ -818,7 +879,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
                renderFactorySlot,
                useContextMenu,
                useContextMenuTarget,
-@@ -3044,7 +3443,7 @@
+@@ -3044,7 +3455,7 @@
                useSessionAccess,
                t
              }, node.id);
@@ -827,16 +888,73 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
              type: "button",
              className: WorkspaceBrowser_module_css_default.sessionOverflowButton,
              "data-row-key": `overflow:${group.key}`,
-@@ -3107,6 +3506,8 @@
-       useContextMenuTarget,
-       useContextMenu,
-       home,
-+      unreadSessionIds,
+@@ -3067,6 +3478,31 @@
+         }, group.key);
+       };
+       const groupRows = rootGroups.map(group => renderGroup(group, 0));
++      const recentItems = deriveFlat(list, ungroupedSessionIds, rowState, statuses).map(node => ({
++        id: node.id,
++        updatedAt: node.updatedAt,
++        pinned: node.pinned,
++        blank: node.blank,
++        render: active => (0, react_jsx_runtime.jsx)(SessionNodeItem, {
++          node,
++          currentId: active ? current : void 0,
++          now,
++          onOpen: open,
++          onRenameRequest: onSessionRenameRequest,
++          renderSlot,
++          renderFactorySlot,
++          useContextMenu,
++          useContextMenuTarget,
++          home,
++          useSessionAccess,
++          unread: unreadSessionIds.includes(node.id),
++          onUnreadChange,
++          onReveal: node.id === revealSessionId ? () => {
++            onSessionRevealed(node.id);
++          } : void 0,
++          t
++        }, node.id)
++      }));
+       return (0, react_jsx_runtime.jsxs)(_deepseek_ai_dsh_client_ui_primitives.HoverCardGroup, {
+         className: clsx(WorkspaceBrowser_module_css_default.treeBody, WorkspaceBrowser_module_css_default.wide),
+         children: [workspaceDropAtListStart && (0, react_jsx_runtime.jsx)("span", {
+@@ -3079,11 +3515,19 @@
+           rowKeys,
+           ready: list.phase === "ready" && workspaceReady && !nativeDragActive,
+           resetKey: JSON.stringify([animationResetKey, watermarkMotionKey]),
+-          children: [groups.length === 0 && (0, react_jsx_runtime.jsx)(EmptySessions, {
+-            rowState,
+-            onLeaveArchivedOnly,
+-            t
+-          }), groupRows]
++          children: renderSlot("sidebar.workspaces.collection", {
++            mode: "projects",
++            query: "",
++            archivedOnly: rowState.archivedFilter === "only",
++            projects: active => rootGroups.filter(group => group.workspaceId !== void 0).map(group => renderGroup(group, 0, active)),
++            items: recentItems
++          }, {
++            fallback: [groups.length === 0 && (0, react_jsx_runtime.jsx)(EmptySessions, {
++              rowState,
++              onLeaveArchivedOnly,
++              t
++            }), groupRows]
++          })
+         })]
+       });
+     }
+@@ -3091,6 +3535,8 @@
+       list,
+       sessionIds,
+       rowState,
++      unreadSessionIds = [],
 +      onUnreadChange,
-       t
-     }) {
-       const panelActive = usePanelInfo(info => info.activePanelId !== null);
-@@ -3150,6 +3551,8 @@
+       onLeaveArchivedOnly,
+       useSessionStatus,
+       useSessionAccess,
+@@ -3150,6 +3596,8 @@
                renderFactorySlot,
                useContextMenu,
                useContextMenuTarget,
@@ -845,20 +963,17 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
                onReveal: node.id === revealSessionId ? () => {
                  onSessionRevealed(node.id);
                } : void 0,
-@@ -3194,7 +3597,6 @@
+@@ -3194,7 +3642,8 @@
        });
      }
      function SearchResults({
 -      useSessions,
++      list,
++      renderSlot,
        useSessionStatus,
        open,
        onUnarchive,
-@@ -3206,10 +3608,11 @@
-       resultLimit,
-       usePanelInfo,
-       useSessionAccess,
-+      list,
-+      renderSlot,
+@@ -3209,7 +3658,6 @@
        t
      }) {
        const panelActive = usePanelInfo(info => info.activePanelId !== null);
@@ -866,15 +981,50 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        const statuses = useSessionStatus(s => s);
        const currentRemote = remote.query === query ? remote : {
          query,
-@@ -3233,6 +3636,7 @@
-               currentId,
-               onOpen: open,
-               onUnarchive,
-+              renderSlot,
-               useSessionAccess,
-               t
-             }, result.id))
-@@ -3273,6 +3677,7 @@
+@@ -3228,14 +3676,34 @@
+             className: WorkspaceBrowser_module_css_default.searchTree,
+             role: "tree",
+             "aria-label": t("search.results.aria"),
+-            children: results.items.map(result => (0, react_jsx_runtime.jsx)(SearchResultItem, {
+-              result,
+-              currentId,
+-              onOpen: open,
+-              onUnarchive,
+-              useSessionAccess,
+-              t
+-            }, result.id))
++            children: renderSlot("sidebar.workspaces.collection", {
++              mode: "search",
++              query,
++              archivedOnly: archivedFilter === "only",
++              searchPending: pending,
++              projects: () => [],
++              items: results.items.map(result => ({
++                id: result.id,
++                updatedAt: list.byId[result.id]?.updatedAt ?? 0,
++                render: active => (0, react_jsx_runtime.jsx)(SearchResultItem, {
++                  result,
++                  currentId: active ? currentId : void 0,
++                  onOpen: open,
++                  onUnarchive,
++                  useSessionAccess,
++                  t
++                }, result.id)
++              }))
++            }, {
++              fallback: results.items.map(result => (0, react_jsx_runtime.jsx)(SearchResultItem, {
++                result,
++                currentId,
++                onOpen: open,
++                onUnarchive,
++                useSessionAccess,
++                t
++              }, result.id))
++            })
+           }), pending && (0, react_jsx_runtime.jsx)("div", {
+             role: "status",
+             "aria-label": t("search.pending"),
+@@ -3273,6 +3741,7 @@
        useSessions,
        useSessionStatus,
        useSessionAccess,
@@ -882,19 +1032,26 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        useWorkspaceAccess,
        useWorkspaces,
        useStore,
-@@ -3302,6 +3707,11 @@
-       renderFactorySlot,
-       useContextMenuTarget,
-       useContextMenu,
+@@ -3290,6 +3759,10 @@
+       createWorkspace,
+       searchSessions,
+       searchResultLimit,
 +      isSessionVisible,
 +      isWorkspaceVisible,
 +      useSessionVisibility,
 +      useWorkspaceVisibility,
+       useDirectoryFlow,
+       useHostInfo,
+       useShortcuts,
+@@ -3302,6 +3775,7 @@
+       renderFactorySlot,
+       useContextMenuTarget,
+       useContextMenu,
 +      dismissForkError,
        t
      }) {
        const home = useHostInfo(info => info.home);
-@@ -3309,13 +3719,27 @@
+@@ -3309,13 +3783,27 @@
        const searchShortcut = shortcuts.find(row => row.id === "session.search");
        const addShortcut = shortcuts.find(row => row.id === "workspace.add");
        const shortcutState = useWorkspaceShortcuts(state => state);
@@ -925,7 +1082,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        const workspacePhase = useWorkspaces(state => state.phase);
        const workspaceStreamState = useWorkspaces(state => state.state);
        const archivedSessionIds = useWorkspaces(state => state.archivedSessionIds);
-@@ -3326,6 +3750,10 @@
+@@ -3326,6 +3814,10 @@
        const archivedFilter = useStore(s => s.archivedFilter ?? "default");
        const groupExpansion = useStore(s => s.groupExpansion);
        const sessionOrderByAccount = useStore(s => s.sessionOrderByAccount);
@@ -936,16 +1093,30 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        const guardedOpen = sessionId => {
          if (archivedSessionIds.includes(sessionId)) {
            notifyArchivedNotOpenable();
-@@ -3671,7 +4099,7 @@
+@@ -3533,7 +4025,11 @@
+           "data-sidebar-workspace-header": "",
+           children: [wide && (0, react_jsx_runtime.jsx)("span", {
+             className: clsx(WorkspaceBrowser_module_css_default.sectionLabel, WorkspaceBrowser_module_css_default.wide, searchExpanded && WorkspaceBrowser_module_css_default.sectionLabelHidden),
+-            children: groupBy === "flat" ? t("section.sessions") : t("section.workspaces")
++            children: renderSlot("sidebar.workspaces.title", {
++              flat: groupBy === "flat"
++            }, {
++              fallback: groupBy === "flat" ? t("section.sessions") : t("section.workspaces")
++            })
+           }), wide && (0, react_jsx_runtime.jsx)("div", {
+             className: clsx(WorkspaceBrowser_module_css_default.searchSlot, searchExpanded && WorkspaceBrowser_module_css_default.searchSlotExpanded),
+             children: (0, react_jsx_runtime.jsxs)("div", {
+@@ -3671,7 +4167,8 @@
            children: wide && (normalizedQuery !== "" ? (0, react_jsx_runtime.jsx)(SearchResults, {
              usePanelInfo,
              useSessionAccess,
 -            useSessions,
 +            list,
++            renderSlot,
              useSessionStatus,
              open: openSearchResult,
              onUnarchive: onSessionUnarchive,
-@@ -3688,6 +4116,8 @@
+@@ -3688,6 +4185,8 @@
              list,
              sessionIds: orderedFlatSessionIds,
              rowState,
@@ -954,7 +1125,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
              onLeaveArchivedOnly: leaveArchivedOnly,
              workspaceReady,
              animationResetKey: `${groupBy}/${orderBy}/${archivedFilter}`,
-@@ -3705,10 +4135,12 @@
+@@ -3705,10 +4204,12 @@
              t
            }) : (0, react_jsx_runtime.jsx)(SessionTree, {
              useSessionAccess,
@@ -967,7 +1138,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
              useSessionStatus,
              onSessionRenameRequest: requestSessionRename,
              renderSlot,
-@@ -3724,6 +4156,8 @@
+@@ -3724,6 +4225,8 @@
              setGroupExpanded: actions.setGroupExpanded,
              setSessionOrder: saveSessionOrder,
              rowState,
@@ -976,7 +1147,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
              onLeaveArchivedOnly: leaveArchivedOnly,
              startSession,
              open: guardedOpen,
-@@ -3735,6 +4169,7 @@
+@@ -3735,6 +4238,7 @@
            }))
          }), workspaceActionRequest !== null && (0, react_jsx_runtime.jsx)(WorkspaceDialogs, {
            request: workspaceActionRequest,
@@ -984,7 +1155,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
            workspaces,
            renameWorkspace,
            deleteWorkspace,
-@@ -4337,8 +4772,8 @@
+@@ -4337,8 +4841,8 @@
      }
      const zh = {
        "defaultWorkspace.failed": "无法创建默认工作区，请通过“选择工作区”选择文件夹",
@@ -994,7 +1165,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        "group.ungrouped": "未分组",
        "session.new": "新会话",
        "session.untitled": "未命名",
-@@ -4376,6 +4811,7 @@
+@@ -4376,6 +4880,7 @@
        "search.noMatches": "无匹配会话",
        "search.hasMore": "仅显示前 {n} 条结果，请缩小搜索范围。",
        "menu.addWorkspace": "添加工作区…",
@@ -1002,7 +1173,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        "picker.loading": "正在加载工作区…",
        "conflict.named": "已存在名为“{name}”的工作区。",
        "folderError.title": "无法打开文件夹",
-@@ -4434,6 +4870,10 @@
+@@ -4434,6 +4939,10 @@
        "actions.unpin": "取消置顶",
        "actions.newSession": "新会话",
        "actions.newSession.aria": "在“{name}”中新建会话",
@@ -1013,7 +1184,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        "status.running": "进行中",
        "status.subagentsRunning.one": "{n} 个子智能体运行中",
        "status.subagentsRunning.other": "{n} 个子智能体运行中",
-@@ -4445,6 +4885,7 @@
+@@ -4445,6 +4954,7 @@
        "status.compact.planReview": "计划待审",
        "status.compact.answer": "待回答",
        "status.completed": "已完成",
@@ -1021,7 +1192,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        "hover.created": "创建于 {time}",
        "hover.copied": "已复制",
        "date.ymd": "{y}年{m}月{d}日",
-@@ -4458,8 +4899,8 @@
+@@ -4458,8 +4968,8 @@
      };
      const en = {
        "defaultWorkspace.failed": "Unable to create default workspace. Use Choose workspace to select a folder.",
@@ -1031,7 +1202,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        "group.ungrouped": "Ungrouped",
        "session.new": "New Session",
        "session.untitled": "Untitled",
-@@ -4497,6 +4938,7 @@
+@@ -4497,6 +5007,7 @@
        "search.noMatches": "No matching sessions",
        "search.hasMore": "Showing the first {n} results. Narrow your search.",
        "menu.addWorkspace": "Add workspace…",
@@ -1039,7 +1210,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        "picker.loading": "Loading workspaces…",
        "conflict.named": "A workspace named “{name}” already exists.",
        "folderError.title": "Couldn’t open folder",
-@@ -4555,6 +4997,10 @@
+@@ -4555,6 +5066,10 @@
        "actions.unpin": "Unpin",
        "actions.newSession": "New session",
        "actions.newSession.aria": "New session in {name}",
@@ -1050,7 +1221,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        "status.running": "Running",
        "status.subagentsRunning.one": "{n} subagent running",
        "status.subagentsRunning.other": "{n} subagents running",
-@@ -4566,6 +5012,7 @@
+@@ -4566,6 +5081,7 @@
        "status.compact.planReview": "Plan review",
        "status.compact.answer": "Answer",
        "status.completed": "Completed",
@@ -1058,7 +1229,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
        "hover.created": "Created {time}",
        "hover.copied": "Copied",
        "date.ymd": "{y}-{m}-{d}",
-@@ -5591,6 +6038,8 @@
+@@ -5591,6 +6107,8 @@
          }] : []
        }), "workspace: delete menu action");
        const browserInjected = () => ({
@@ -1067,16 +1238,19 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
          settleWorkspaceAction: () => {
            workspaceActionRequest.set(null);
          },
-@@ -5610,7 +6059,7 @@
+@@ -5609,8 +6127,10 @@
+         renameWorkspace: async (workspaceId, title) => {
            await workspaces.rename(workspaceId, title);
          },
++        isSessionVisible: sessionId => uiWorkspace.isSessionVisible(sessionId),
++        isWorkspaceVisible: workspaceId => uiWorkspace.isWorkspaceVisible(workspaceId),
          deleteWorkspace: async workspaceId => {
 -          await workspaces.delete(workspaceId);
 +          await uiWorkspace.deleteWorkspace(workspaceId);
          },
          insertWorkspaceBefore: async (workspaceId, beforeWorkspaceId) => {
            await workspaces.insertBefore(workspaceId, beforeWorkspaceId);
-@@ -5628,6 +6077,8 @@
+@@ -5628,6 +6148,8 @@
            contextMenuTarget: ctx.contextMenus.active,
            directoryFlow: browserFlowSource,
            hostInfo,
@@ -1085,7 +1259,22 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
            workspaceShortcuts: shortcutControls.state,
            shortcuts: ctx.shortcuts.catalog
          }
-@@ -5671,6 +6122,7 @@
+@@ -5641,6 +6163,14 @@
+       ctx.slots.inject("sidebar.workspaces", () => ctx.slots.register({
+         name: "sidebar.workspaces",
+         children: {
++          "sidebar.workspaces.title": {
++            kind: "single",
++            scope: "root"
++          },
++          "sidebar.workspaces.collection": {
++            kind: "single",
++            scope: "root"
++          },
+           "sidebar.workspaces.directoryFlow": {
+             kind: "single",
+             scope: "root"
+@@ -5671,6 +6201,7 @@
        ctx.slots.inject("contextMenu.content", () => ctx.slots.register({
          name: "contextMenu.content",
          key: "session",
@@ -1096,7 +1285,33 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js b/n
 diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/contract/slots.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/contract/slots.d.ts
 --- a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/contract/slots.d.ts
 +++ b/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/contract/slots.d.ts
-@@ -297,6 +297,8 @@
+@@ -128,6 +128,25 @@
+             scope: 'root';
+             owner: DirectoryFlowOwnerProps;
+         };
++        /** Section header label under the sidebar workspace header. */
++        'sidebar.workspaces.title': {
++            kind: 'single';
++            scope: 'root';
++            owner: { flat: boolean };
++        };
++        /** Custom collection body replacing or grouping the workspace session list. */
++        'sidebar.workspaces.collection': {
++            kind: 'single';
++            scope: 'root';
++            owner: {
++                mode: 'projects' | 'flat' | 'search';
++                query: string;
++                archivedOnly: boolean;
++                searchPending?: boolean;
++                projects: (active: boolean) => import('react').ReactNode;
++                items: ReadonlyArray<{ id: string; updatedAt: number; pinned?: boolean; blank?: boolean; render: (active: boolean) => import('react').ReactNode }>;
++            };
++        };
+         /** Directory-flow hole under the sidebar browsing region (declared by the WorkspaceBrowser entry). */
+         'sidebar.workspaces.directoryFlow': {
+             kind: 'single';
+@@ -297,6 +316,8 @@
           * saw. Select the field the surface needs (`info => info.home`).
           */
          hostInfo: HostObservable<RemoteHostFacts>;
@@ -1105,7 +1320,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/
          workspaceShortcuts: HostObservable<WorkspaceShortcutState>;
          shortcuts: HostObservable<readonly ShortcutCatalogEntry[]>;
      };
-@@ -326,13 +328,15 @@
+@@ -326,13 +347,15 @@
      }>;
      /** Maximum number of merged rows rendered for one search. */
      searchResultLimit: number;
@@ -1229,10 +1444,10 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/
 +    private sessionReuseFilter;
 +    private sessionFilter;
 +    private sessionFilterUnsubscribe;
-+    sessionVisibility: import('@deepseek-ai/dsh-client-store').SnapshotStore<number>;
++    sessionVisibility: import("@deepseek-ai/dsh-client-store").SnapshotStore<number>;
 +    private workspaceFilter;
 +    private workspaceFilterUnsubscribe;
-+    workspaceVisibility: import('@deepseek-ai/dsh-client-store').SnapshotStore<number>;
++    workspaceVisibility: import("@deepseek-ai/dsh-client-store").SnapshotStore<number>;
 +    private workspaceDeleteHandler;
      private restorationNavigation;
      /**
@@ -1271,6 +1486,43 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/
      private prepareDraft;
      private draftPreparationFailed;
      archiveSession(sessionId: SessionId, options?: {
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/rows/Rows.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/rows/Rows.d.ts
+--- a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/rows/Rows.d.ts
++++ b/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/rows/Rows.d.ts
+@@ -71,13 +71,13 @@
+  * @param props.t - Workspace-browser translation seat.
+  * @returns the result row.
+  */
+-export declare function SearchResultItem({ result, currentId, onOpen, onUnarchive, useSessionAccess, t, }: {
++export declare function SearchResultItem({ result, currentId, onOpen, onUnarchive, useSessionAccess, renderSlot, t, }: {
+     result: SearchResultNode;
+     currentId: string | undefined;
+     onOpen: (id: SearchResultNode['id']) => void;
+     onUnarchive: (id: SearchResultNode['id']) => void;
+     t: RowTranslate;
+-} & Pick<WorkspaceBrowserProps, 'useSessionAccess'>): import("react").JSX.Element;
++} & Pick<WorkspaceBrowserProps, 'useSessionAccess'> & PropsRenderSlots<'sidebar.session.row.trailing'>): import("react").JSX.Element;
+ /**
+  * One top-level 32px session row: leading 16px cell (status dot, or the
+  * leading seat while the row's primary state is idle), title, relative time or
+@@ -105,7 +105,7 @@
+  * @param props.t - the browser root's locale seat.
+  * @returns the session row.
+  */
+-export declare function SessionNodeItem({ node, currentId, now, onOpen, onRenameRequest, renderSlot, renderFactorySlot, useContextMenuTarget, useContextMenu, onReveal, drag, home, useSessionAccess, t, }: {
++export declare function SessionNodeItem({ node, currentId, now, onOpen, onRenameRequest, renderSlot, renderFactorySlot, useContextMenuTarget, useContextMenu, onReveal, drag, home, useSessionAccess, unread, onUnreadChange, t, }: {
+     useContextMenu: WorkspaceBrowserProps['useContextMenu'];
+     renderFactorySlot: WorkspaceBrowserProps['renderFactorySlot'];
+     useContextMenuTarget: WorkspaceBrowserProps['useContextMenuTarget'];
+@@ -121,6 +121,8 @@
+     drag?: RowDragProps | undefined;
+     /** Host account home; POSIX home-rooted hover paths display as `~`. */
+     home?: string | undefined;
++    unread?: boolean;
++    onUnreadChange?: (sessionId: string, unread: boolean) => void;
+     t: RowTranslate;
+ } & Pick<WorkspaceBrowserProps, 'useSessionAccess'> & PropsRenderSlots<'sidebar.workspaces.session.row.action' | 'sidebar.session.row.trailing' | 'sidebar.session.row.leading' | 'sidebar.session.row.hover'>): import("react").JSX.Element;
+ export {};
 diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/rows/WorkspaceBrowser.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/rows/WorkspaceBrowser.d.ts
 --- a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/rows/WorkspaceBrowser.d.ts
 +++ b/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/rows/WorkspaceBrowser.d.ts
@@ -1279,7 +1531,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/
   * @returns the region element tree.
   */
 -export declare function WorkspaceBrowser({ wide, usePanelInfo, expandSidebar, useSectionScroller, useSessions, useSessionStatus, useSessionAccess, useWorkspaceAccess, useWorkspaces, useStore, actions, startSession, open, requestSessionRename, notifyArchivedNotOpenable, renameWorkspace, useWorkspaceActionRequest, settleWorkspaceAction, deleteWorkspace, insertWorkspaceBefore, unarchiveSession, createWorkspace, searchSessions, searchResultLimit, useDirectoryFlow, useHostInfo, useShortcuts, useWorkspaceShortcuts, requestSearch, requestAddWorkspace, closeAddWorkspace, setDirectoryBusy, renderSlot, renderFactorySlot, useContextMenuTarget, useContextMenu, t, }: WorkspaceBrowserProps): import("react").JSX.Element;
-+export declare function WorkspaceBrowser({ wide, usePanelInfo, expandSidebar, useSectionScroller, isWorkspaceVisible, isSessionVisible, useSessions, useSessionStatus, useSessionAccess, useRemoteAccess, useWorkspaceAccess, useWorkspaces, useStore, actions, startSession, open, requestSessionRename, notifyArchivedNotOpenable, renameWorkspace, useWorkspaceActionRequest, settleWorkspaceAction, deleteWorkspace, insertWorkspaceBefore, unarchiveSession, createWorkspace, searchSessions, searchResultLimit, useDirectoryFlow, useHostInfo, useShortcuts, useWorkspaceShortcuts, requestSearch, requestAddWorkspace, closeAddWorkspace, setDirectoryBusy, renderSlot, renderFactorySlot, useContextMenuTarget, useContextMenu, t, }: WorkspaceBrowserProps): import("react").JSX.Element;
++export declare function WorkspaceBrowser({ wide, usePanelInfo, expandSidebar, useSectionScroller, useSessions, useSessionStatus, useSessionAccess, useWorkspaceAccess, useWorkspaces, useStore, actions, startSession, open, requestSessionRename, notifyArchivedNotOpenable, renameWorkspace, useWorkspaceActionRequest, settleWorkspaceAction, deleteWorkspace, insertWorkspaceBefore, unarchiveSession, createWorkspace, searchSessions, searchResultLimit, isSessionVisible, isWorkspaceVisible, useSessionVisibility, useWorkspaceVisibility, useDirectoryFlow, useHostInfo, useShortcuts, useWorkspaceShortcuts, requestSearch, requestAddWorkspace, closeAddWorkspace, setDirectoryBusy, renderSlot, renderFactorySlot, useContextMenuTarget, useContextMenu, t, }: WorkspaceBrowserProps): import("react").JSX.Element;
  //# sourceMappingURL=WorkspaceBrowser.d.ts.map
 \ No newline at end of file
 diff --git a/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/stores.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/types/client/stores.d.ts

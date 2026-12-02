@@ -14,6 +14,7 @@ describe('packaged conversation input CSS', () => {
     const end = bundle.indexOf('var InputBar_module_css_default', start)
     expect(start).toBeGreaterThan(-1)
     expect(end).toBeGreaterThan(start)
+    const injection = bundle.slice(start, end + 'document.head.appendChild(tag)}'.length)
 
     const styles: Array<{ textContent?: string }> = []
     const document = {
@@ -21,7 +22,7 @@ describe('packaged conversation input CSS', () => {
       createElement: () => ({ dataset: {}, textContent: '' }),
       head: { appendChild: (style: { textContent?: string }) => { styles.push(style) } }
     }
-    runInNewContext(bundle.slice(start, end), { document })
+    runInNewContext(injection, { document })
     expect(styles).toHaveLength(1)
     expect(styles[0]?.textContent).toContain('.uV2eYG_promptRow>.uV2eYG_accessory:has(>[data-slot]:only-child:empty){display:none}')
     expect(styles[0]?.textContent).toContain('.uV2eYG_input{padding-left:12px}')
