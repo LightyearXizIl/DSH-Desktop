@@ -29,6 +29,17 @@ describe('bundled workbench development guide', () => {
     for (const phrase of ['必须先实际获取', '记录实际获取地址和文档版本', '只有在线获取失败', '能力差异', 'actually fetch and read', 'Record the fetched URL and document version', 'Only if online retrieval fails', 'capability differences']) expect(client).toContain(phrase)
   })
 
+  it.each(['\n', '\r\n'])('uses the source line endings in the bundled notice (%j)', newline => {
+    for (const language of ['zh', 'en']) {
+      const source = ['# Guide', '', 'Body', ''].join(newline)
+      const bundled = renderBundledGuide(source, language)
+      const [notice, blank, ...body] = bundled.split(newline)
+      expect(notice).toMatch(/^> /)
+      expect(blank).toBe('')
+      expect(body.join(newline)).toBe(source)
+    }
+  })
+
   it('generates website Markdown and reading pages without bundled-copy notices', async () => {
     const site = await mkdtemp(join(tmpdir(), 'dsh-workbench-site-'))
     try {
