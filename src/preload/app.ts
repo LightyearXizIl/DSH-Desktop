@@ -29,7 +29,7 @@ if (usesDesktopCaption(process.platform)) {
   // element appears. The caption menu itself waits until the body exists.
   markWindowsTitlebar(document)
   const mountCaption = (): void => {
-    mountWindowsTitlebarLayout({ document, ipcRenderer })
+    mountWindowsTitlebarLayout({ document, ipcRenderer: appDocument ? ipcRenderer : undefined })
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountCaption, { once: true })
   else mountCaption()

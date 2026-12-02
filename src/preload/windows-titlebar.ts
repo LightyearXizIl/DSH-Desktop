@@ -17,7 +17,7 @@ export const WINDOWS_CAPTION_NO_DRAG_SELECTOR = [
 
 interface TitlebarLayoutMountOptions {
   document: Document
-  ipcRenderer: Pick<IpcRenderer, 'invoke'>
+  ipcRenderer?: Pick<IpcRenderer, 'invoke'> | undefined
 }
 
 /** Harness reads this marker while creating its first layout frame.
@@ -58,8 +58,10 @@ export function mountWindowsTitlebarLayout(options: TitlebarLayoutMountOptions):
   const standalone = document.location.protocol === 'file:'
   document.body.toggleAttribute('data-dsh-standalone-titlebar', standalone)
   installLayout(document)
-  if (document.location.protocol === 'file:') installDragRegion(document)
+  if (standalone) installDragRegion(document)
   trackModals(document)
+  // The splash and web import pages reserve the caption before app IPC is available.
+  if (!ipcRenderer) return
   mountWindowsMenuBar({ document, ipcRenderer })
 
   syncTheme(document, ipcRenderer)
