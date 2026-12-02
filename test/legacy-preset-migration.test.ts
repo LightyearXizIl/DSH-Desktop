@@ -1,3 +1,4 @@
+import { jsFragment } from './bundle-source'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
@@ -143,7 +144,7 @@ it('publishes a migrated custom preset through the real Harness web registry', a
     if (!href) throw new Error(`Preset preload URL missing: ${preload}`)
     const response = await fetch(new URL(href.replaceAll('&amp;', '&'), url), { headers: { Cookie: cookie } })
     expect(response.status).toBe(200)
-    expect(await response.text()).toContain('const previewImport = async (file) =>')
+    expect(await response.text()).toMatch(jsFragment('const previewImport = async (file) =>'))
   } finally {
     await runtime.stop()
   }

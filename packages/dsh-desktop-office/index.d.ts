@@ -3,7 +3,6 @@ export const name: 'desktop-office'
 export const inject: string[]
 export interface Config {
   resources: string
-  cli: string
 }
 export function apply(ctx: Context, config: Config): Promise<void>
 

@@ -2,13 +2,13 @@
 
 本文是 [文档总览](../README.md) 的 Harness 子文档，列出 `patches/` 目录下全部 35 个 `patch-package` 补丁的职责、回归入口和移除条件。补丁的选型与维护规则见 [Patch 与 Plugin 规范](../engineering/patch-plugin-contract.md) 和 `patches/AGENTS.md`；升级历史见 [Harness 升级记录](upgrade-history.md)。
 
-- 基线：`@deepseek-ai/dsh@0.2.2-rc.1`（220 个直接 Harness 依赖、锁文件中 328 个 `@deepseek-ai/dsh*` 包版本一致），cordis `4.1.0`，Electron `43.0.0`。
+- 基线：`@deepseek-ai/dsh@0.2.2-rc.5`（221 个直接 Harness 依赖、锁文件中 336 个 `@deepseek-ai/dsh*` 包版本一致），cordis `4.1.0`，Electron `43.0.0`。
 - 组成：30 个 Harness 补丁 + 5 个非 Harness 补丁。
 - 补丁随 `npm ci` 的 `postinstall`（`patch-package`）重放。每次升级 Harness 都必须对照“旧版原始包 / 旧版打补丁后 / 新版原始包”三份输入重新生成，不能只改文件名。
 - 一个补丁文件可以同时包含上游缺陷修复和 Desktop 扩展接缝；移除其中一个 hunk 不代表整个文件可以删除。
 - 测试通过 `test/patch-path.ts` 按包名定位补丁，要求每个包恰好一个补丁文件。
 
-## Harness 补丁（`@deepseek-ai/*@0.2.2-rc.1`）
+## Harness 补丁（`@deepseek-ai/*@0.2.2-rc.5`）
 
 | 包 | 职责 | 主要回归入口 | 移除条件 |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@
 | `dsh-client-ui-sidebar` | 宿主导航与设置操作接缝、`sidebar.quickSwitcher`、聊天标题行、Windows 折叠行为，同时声明上游的面板固定与注入钩子 | `windows-sidebar-collapse`、`workbench-patch-slots`、`desktop-theme` | 上游有等价导航与布局 API |
 | `dsh-client-ui-trajectory` | 额度/权限错误的中英文提示；`data-dsh-desktop-trajectory` 标记供主题透出背景 | `provider-error-patch`、`query-rail-patch` | 上游采用同等错误文案与稳定标记 |
 | `dsh-client-ui-workspace` | 会话/工作区可见性过滤、打开/重用/删除注册接口、未读标记（0.2.2 起由共享右键菜单里的 `SessionMenu` 从浏览器 store 读取）、在资源管理器中打开、无工作区的聊天会话；“聊天”标题复用工作区标题行（就地搜索只筛选聊天会话，收起箭头跟在标题后）；首页工作区选择器的“不在工作区”选项 | `workspace-unread-patch`、`session-delete-patch`、`workbench-patch-slots`、`open-in-finder`、`workbench-navigation`、`no-workspace-picker-patch` | 上游提供这些公开管理接口 |
-| `dsh-deepseek-account-platform` | 桌面登录完成后显示本地回调页，不跟随 `dsh://` 回跳，避免被其他安装实例接管 | 账号组合回归（`settings-account-launcher`） | 上游提供不依赖协议注册的回跳方式 |
+| `dsh-deepseek-account` | 桌面登录完成后显示本地回调页，不跟随 `dsh://` 回跳，避免被其他安装实例接管 | 账号组合回归（`settings-account-launcher`） | 上游提供不依赖协议注册的回跳方式 |
 | `dsh-llm-deepseek` | 区分 AUTH / QUOTA / FORBIDDEN，403 不误判为认证失败 | `provider-error-patch` | 上游采用同等错误分类 |
 | `dsh-llm-pi-ai` | 三种协议的 session 请求头（写在上游 0.2.2 可由插件参与的请求头之后）、服务商错误上下文 | `pi-ai-session-headers`、`provider-error-patch`、`pi-ai-terminal-replay` | 上游提供同等身份头和错误上下文 |
 | `dsh-plugin-manager` | 安装/卸载转入 Desktop 的 generation 后端（commit/rollback）、包开关、兼容性告警 | `plugin-manager-switch`、`plugin-version-policy` | 上游提供宿主事务 backend 与开关策略 |
@@ -48,7 +48,7 @@
 | 包 | 职责 | 主要回归入口 | 移除条件 |
 | --- | --- | --- | --- |
 | `@deepseek-ai/cordis-plugin-loader@1.1.0` | 保留 import cause、阶段诊断、初始化超时和失败归属 | `cordis-plugin-loader-patch`、`plugin-startup-failure` | 上游暴露同等失败诊断与恢复接口 |
-| `@deepseek-ai/libreoffice-kit@0.1.5` | `renderImages` 增加可选的逐页 `onImage` 回调，PNG 写入并校验后才通知，纳入取消与超时 | `office-image-progress`、`ppt-office-preview-progress` | 上游发布等价进度接口，且取消、背压、失败清理回归通过 |
+| `@deepseek-ai/libreoffice-kit@0.2.3` | `renderImages` 增加可选的逐页 `onImage` 回调，PNG 写入并校验后才通知，纳入取消与超时 | `office-image-progress`、`ppt-office-preview-progress` | 上游发布等价进度接口，且取消、背压、失败清理回归通过 |
 | `@earendil-works/pi-ai@1.3.0` | 去掉各 provider 对每段工具参数 delta 的重复 JSON 解析，保留结束时的完整解析（版本由 npm override 固定） | `pi-ai-streaming-arguments` | 固定的上游版本包含等价实现 |
 | `node-pty@1.2.0-beta.15` | 支持显式/同级 spawn-helper；ConPTY kill 后立即 dispose 输出 worker | `node-pty-asar-layout`、`node-pty-cleanup` | 上游版本包含修复，且 ASAR 与 Windows 原生退出验证通过 |
 | `undici@8.11.2` | wrapper 把对象形式的 HTTP/2 响应头与 trailers 转为旧 Fetch 需要的扁平数组 | `undici-legacy-headers` | 上游兼容对象形式的原始 headers/trailers |

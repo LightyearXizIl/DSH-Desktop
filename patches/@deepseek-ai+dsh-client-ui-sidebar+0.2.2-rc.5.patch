@@ -1,0 +1,115 @@
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/client.js b/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/client.js
+--- a/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/client.js
++++ b/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/client.js
+@@ -515,6 +515,8 @@
+         "aria-modal": drawer && !collapsed ? true : void 0,
+         "aria-label": drawer ? t("navigation.label") : void 0,
+         tabIndex: drawer ? -1 : void 0,
++        "data-dsh-sidebar-root": "",
++        "data-dsh-sidebar-wide": wide ? "true" : "false",
+         className: clsx(SidebarRoot_module_css_default.root, !wide && SidebarRoot_module_css_default.collapsed, !wide && animateRail.current && SidebarRoot_module_css_default.railIn, !drawer && collapsed && wide && SidebarRoot_module_css_default.fading, !pointerInside && SidebarRoot_module_css_default.quietBars),
+         style: wide ? {
+           width: !drawer && collapsed ? lastWideWidth.current : width
+@@ -576,10 +578,12 @@
+             });
+             return darwinDesktop || !canStartSession ? (0, react_jsx_runtime.jsx)("span", {
+               className: clsx(SidebarRoot_module_css_default.brand, SidebarRoot_module_css_default.wide),
++              "data-dsh-sidebar-brand": "",
+               children: identity
+             }) : (0, react_jsx_runtime.jsx)("button", {
+               type: "button",
+               className: clsx(SidebarRoot_module_css_default.brand, SidebarRoot_module_css_default.wide),
++              "data-dsh-sidebar-brand": "",
+               "aria-label": t("session.new.label"),
+               "aria-keyshortcuts": newShortcut?.aria,
+               onClick: event => {
+@@ -603,6 +607,7 @@
+               children: (0, react_jsx_runtime.jsxs)("button", {
+                 type: "button",
+                 className: SidebarRoot_module_css_default.newSession,
++                "data-dsh-sidebar-new-session": "",
+                 "aria-label": t("session.new.label"),
+                 "aria-keyshortcuts": newShortcut?.aria,
+                 onClick: openNewSession,
+@@ -619,17 +624,11 @@
+                       children: t("session.new")
+                     })]
+                   })
+-                }), wide && newShortcut !== void 0 && newShortcut.keys.length > 0 && (0, react_jsx_runtime.jsx)("span", {
+-                  className: SidebarRoot_module_css_default.newSessionShortcut,
+-                  "aria-hidden": "true",
+-                  children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.ShortcutKeys, {
+-                    keys: newShortcut.keys
+-                  })
+                 })]
+               })
+             })
+           })
+-        }), (0, react_jsx_runtime.jsxs)("div", {
++        }), renderSlot("sidebar.quickSwitcher", { wide, startSession }), (0, react_jsx_runtime.jsxs)("div", {
+           className: SidebarRoot_module_css_default.scrollRegion,
+           children: [(0, react_jsx_runtime.jsxs)("div", {
+             ref: scrollHandoff.bindViewportRef,
+@@ -713,6 +712,7 @@
+               wide
+             })
+           }), (0, react_jsx_runtime.jsx)("div", {
++            "data-dsh-sidebar-settings": "",
+             className: SidebarRoot_module_css_default.settingsArea,
+             children: renderSlot("sidebar.settings", {
+               wide
+@@ -921,6 +921,7 @@
+               kind: "single",
+               scope: "root"
+             },
++            "sidebar.quickSwitcher": { kind: "single", scope: "root" },
+             "sidebar.toggle.badge": {
+               kind: "single",
+               scope: "root"
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/types/client/contract/slots.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/types/client/contract/slots.d.ts
+--- a/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/types/client/contract/slots.d.ts
++++ b/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/types/client/contract/slots.d.ts
+@@ -56,6 +56,12 @@
+             scope: 'root';
+             owner: SidebarBrandNameOwnerProps;
+         };
++        /** Compact mode switcher between New Session and panel navigation. */
++        'sidebar.quickSwitcher': {
++            kind: 'single';
++            scope: 'root';
++            owner: SidebarQuickSwitcherOwnerProps;
++        };
+         /**
+          * Global panel icons. Each list id addresses the matching main panel;
+          * the sidebar owns the button and resolves its label from list metadata.
+@@ -147,6 +153,11 @@
+     order: number;
+     /** Row title and accessible name: resolved label, or the id when omitted. */
+     label: string;
++}
++/** Sidebar state and native New Session action supplied to the switcher. */
++export interface SidebarQuickSwitcherOwnerProps {
++    wide: boolean;
++    startSession: (workspaceId?: WorkspaceId) => void;
+ }
+ /** One customizable panel launcher listed in the More menu. */
+ export interface SidebarPanelActionEntry {
+@@ -267,5 +278,5 @@
+  * render shares, this package's injected callbacks, and the standard locale
+  * seat. Panel metadata arrives through an injected observable.
+  */
+-export type SidebarRootComponentProps = PropsRuntime<'sidebar'> & PropsRenderSlots<'sidebar.brand.mark' | 'sidebar.brand.name' | 'sidebar.toggle.badge' | 'sidebar.panellist.actions' | 'sidebar.workspaces' | 'sidebar.settings' | 'sidebar.footer.action' | 'sidebar.session.action'> & PropsRenderFactories & InjectFace<SidebarRootInjected> & PropsLocale<'sidebar'>;
++export type SidebarRootComponentProps = PropsRuntime<'sidebar'> & PropsRenderSlots<'sidebar.brand.mark' | 'sidebar.brand.name' | 'sidebar.toggle.badge' | 'sidebar.quickSwitcher' | 'sidebar.panellist.actions' | 'sidebar.workspaces' | 'sidebar.settings' | 'sidebar.footer.action' | 'sidebar.session.action'> & PropsRenderFactories & InjectFace<SidebarRootInjected> & PropsLocale<'sidebar'>;
+ //# sourceMappingURL=slots.d.ts.map
+\ No newline at end of file
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/types/client/index.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/types/client/index.d.ts
+--- a/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/types/client/index.d.ts
++++ b/node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/types/client/index.d.ts
+@@ -1,6 +1,6 @@
+ import type { Context as ClientContext } from '@deepseek-ai/cordis';
+ import { type SidebarKey } from './locales.ts';
+-export type { SidebarBrandMarkOwnerProps, SidebarBrandNameOwnerProps, SidebarFooterActionOwnerProps, SidebarPanelActionEntry, SidebarPanelActionsOwnerProps, SidebarPanelIconOwnerProps, SidebarPanelMetadata, SidebarRootComponentProps, SidebarRootInjected, SidebarSectionOwnerProps, SidebarSessionActionOwnerProps, SidebarSettingsOwnerProps, SectionScroller, SidebarSectionHookContext, SidebarSectionInjected, UseSectionScroller, } from './contract/slots.ts';
++export type { SidebarBrandMarkOwnerProps, SidebarBrandNameOwnerProps, SidebarFooterActionOwnerProps, SidebarPanelActionEntry, SidebarPanelActionsOwnerProps, SidebarPanelIconOwnerProps, SidebarQuickSwitcherOwnerProps, SidebarPanelMetadata, SidebarRootComponentProps, SidebarRootInjected, SidebarSectionOwnerProps, SidebarSessionActionOwnerProps, SidebarSettingsOwnerProps, SectionScroller, SidebarSectionHookContext, SidebarSectionInjected, UseSectionScroller, } from './contract/slots.ts';
+ export type { SidebarKey } from './locales.ts';
+ declare module '@deepseek-ai/dsh-client-ui-slots' {
+     interface LocaleNamespaceMap {

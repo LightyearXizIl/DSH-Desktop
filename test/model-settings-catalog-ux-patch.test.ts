@@ -1,3 +1,4 @@
+import { declaration, jsFragment } from './bundle-source'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -21,9 +22,7 @@ async function loadSearch(): Promise<
   (models: ModelRow[], query: string) => Array<{ model: ModelRow; index: number }>
 > {
   const client = await readFile(settingsModelsClient, 'utf8')
-  const source = client.match(
-    /function searchableModelEntries\(models, query\) \{[\s\S]*?\n\t\t\}/
-  )?.[0]
+  const source = declaration(client, 'searchableModelEntries')
 
   expect(source).toBeDefined()
   return Function(`${source}; return searchableModelEntries`)() as (
@@ -33,21 +32,11 @@ async function loadSearch(): Promise<
 }
 
 function customProviderCardSource(client: string): string {
-  const start = client.indexOf('function CustomProviderCard(props) {')
-  const end = client.indexOf('\n\t\t//#endregion', start)
-
-  expect(start).toBeGreaterThanOrEqual(0)
-  expect(end).toBeGreaterThan(start)
-  return client.slice(start, end)
+  return declaration(client, 'CustomProviderCard')
 }
 
 function modelListEditorSource(client: string): string {
-  const start = client.indexOf('function ModelListEditor(props) {')
-  const end = client.indexOf('\n\t\t//#endregion', start)
-
-  expect(start).toBeGreaterThanOrEqual(0)
-  expect(end).toBeGreaterThan(start)
-  return client.slice(start, end)
+  return declaration(client, 'ModelListEditor')
 }
 
 describe('settings model catalog search', () => {
@@ -80,7 +69,7 @@ describe('settings model catalog search', () => {
     const client = await readFile(settingsModelsClient, 'utf8')
 
     expect(client.match(/jsx\)\(ModelCatalogSearch/g)).toHaveLength(2)
-    expect(client.match(/visibleModels\.map\(\(\{ model, index \}\)/g)).toHaveLength(2)
+    expect(client.match(/visibleModels\.map\(\(\{\s*model,\s*index\s*\}\)/g)).toHaveLength(2)
     expect(client).toContain('modelSearch: "Search models"')
     expect(client).toContain('modelSearch: "搜索模型"')
     expect(client).toContain('modelSearchEmpty: "没有找到匹配的模型。"')
@@ -102,9 +91,7 @@ describe('settings model catalog search', () => {
     const client = await readFile(settingsModelsClient, 'utf8')
     const customProviderCard = customProviderCardSource(client)
 
-    expect(customProviderCard).toContain(
-      'setModels((current) => [...current.map((model) => ({ ...model })), { id: "" }])'
-    )
+    expect(customProviderCard).toMatch(jsFragment('setModels((current) => [...current.map((model) => ({ ...model })), { id: "" }])'))
     expect(customProviderCard).toContain('setModelQuery("")')
     expect(customProviderCard).toContain(
       'className: ModelsSection_module_css_default["addModelButton"]'
@@ -150,7 +137,7 @@ describe('settings provider editor sticky actions', () => {
     )
     expect(client).toContain('className: "dshProviderEditorStickyFooter"')
     expect(client).toContain('onClick: addModel')
-    expect(client).toContain('jsx)(EditorFooter, { ...footerProps })')
+    expect(client).toMatch(jsFragment('jsx)(EditorFooter, { ...footerProps })'))
   })
 
   it('captures search and sticky actions in the reproducible package patch', async () => {
@@ -167,9 +154,7 @@ describe('settings provider editor sticky actions', () => {
     expect(patch).toContain('onModelQueryChange: setModelQuery')
     expect(patch).toContain('dshProviderEditorStickyFooter')
     expect(patch).toContain('onClick: addModel')
-    expect(patch).toContain(
-      'setModels((current) => [...current.map((model) => ({ ...model })), { id: "" }])'
-    )
+    expect(patch).toMatch(jsFragment('setModels((current) => [...current.map((model) => ({ ...model })), { id: "" }])'))
     expect(patch).toContain(
       'className: ModelsSection_module_css_default["addModelButton"]'
     )

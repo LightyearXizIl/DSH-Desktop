@@ -1,3 +1,4 @@
+import { declaration, jsFragment } from './bundle-source.ts'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 import { describe, expect, it, vi } from 'vitest'
@@ -8,27 +9,11 @@ const Service = { tracker: Symbol('service-tracker') }
 // navigation behavior while keeping Cordis boot and the renderer out of scope.
 const source = await readFile(new URL('../node_modules/@deepseek-ai/dsh-client-ui-workspace/lib/client.js', import.meta.url), 'utf8')
 const workbenchSource = await readFile(new URL('../packages/dsh-desktop-workbenches/client.js', import.meta.url), 'utf8')
-const classStart = source.indexOf('class extends', source.indexOf('var UiWorkspaceService ='))
-const classEndMatch = /\r?\n\t\t};/.exec(source.slice(classStart))
-if (classEndMatch === null) throw new Error('Workspace service class end not found')
-const classEnd = classStart + classEndMatch.index + classEndMatch[0].length
-const helperStartMatch = /\r?\n\t\t\/\*\*\r?\n\t\t\* `error` as the Session Controller/.exec(source.slice(classEnd))
-if (helperStartMatch === null) throw new Error('Workspace helper start not found')
-const helperStart = classEnd + helperStartMatch.index + helperStartMatch[0].indexOf('/**')
-const helperEndMatch = /\r?\n\t\t\/\*\* Stable tie-breaking/.exec(source.slice(helperStart))
-if (helperEndMatch === null) throw new Error('Workspace helper end not found')
-const helperEnd = helperStart + helperEndMatch.index
-const recentStart = source.indexOf('function recentWorkspace(', classEnd)
-const recentEndMatch = /\r?\n\t\t\/\/#endregion/.exec(source.slice(recentStart))
-if (recentEndMatch === null) throw new Error('Workspace recent helper end not found')
-const recentEnd = recentStart + recentEndMatch.index
-if ([classStart, classEnd, helperStart, helperEnd, recentStart, recentEnd].some(index => index < 0)) {
-  throw new Error('Workspace service extraction failed; check the installed Harness navigation module.')
-}
 const UiWorkspaceService = vm.runInNewContext(`(() => {
-  ${source.slice(helperStart, helperEnd)}
-  ${source.slice(recentStart, recentEnd)}
-  return (${source.slice(classStart, classEnd).trim().replace(/;$/, '')})
+  ${declaration(source, 'sessionCreateErrorOf')}
+  ${declaration(source, 'creationFailureMessage')}
+  ${declaration(source, 'recentWorkspace')}
+  return (${declaration(source, 'UiWorkspaceService')})
 })()`, { _deepseek_ai_cordis: { Service: class {} }, AbortController, AbortSignal, console, setTimeout, clearTimeout })
 let apply, Workbenches
 // Workbench routing only runs once the user has switched the feature on.
@@ -253,7 +238,7 @@ describe('native Workspace navigation with workbench routing', () => {
   })
   it('removes workspace folders that have no sessions in the active scope', () => {
     expect(source).toContain('sessionIds: workspace.sessionIds.filter(isSessionVisible)')
-    expect(source).toContain('.filter((workspace) => workspace.sessionIds.length > 0)')
+    expect(source).toMatch(jsFragment('.filter((workspace) => workspace.sessionIds.length > 0)'))
     expect(source).toContain('if (g.sessions.length === 0 && g.key !== "") continue;')
     expect(source).toContain('rowKeys.push(group.workspaceId === void 0 ? "chat-heading" : `workspace:${group.key}`);')
   })
@@ -281,11 +266,11 @@ describe('native Workspace navigation with workbench routing', () => {
   it('filters only the chat group by the title each row shows', () => {
     expect(source).toContain('const chatFilter = chatSearchOpen ? chatSearchQuery.trim().toLocaleLowerCase() : "";')
     expect(source).toContain('const filtering = group.workspaceId === void 0 && chatFilter !== "";')
-    expect(source).toContain('group.sessions.filter((node) => displayTitle(node, t).toLocaleLowerCase().includes(chatFilter))')
+    expect(source).toMatch(jsFragment('group.sessions.filter((node) => displayTitle(node, t).toLocaleLowerCase().includes(chatFilter))'))
     // Searching shows every match, so the "show more" row goes away.
     expect(source).toContain('if (!filtering && collapsed.hiddenCount > 0) rowKeys.push(`overflow:${group.key}`);')
     // Opening the search unfolds the chat list it filters.
-    expect(source).toMatch(/setOpen: \(next\) => \{\s+if \(next\) setGroupExpanded\("", true\);/)
+    expect(source).toMatch(jsFragment('setOpen: (next) => { if (next) setGroupExpanded("", true);'))
   })
 
   it('registers one reactive sidebar session filter and restores all sessions on release', () => {

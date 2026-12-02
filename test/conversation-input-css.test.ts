@@ -10,7 +10,7 @@ describe('packaged conversation input CSS', () => {
     const entry = require.resolve('@deepseek-ai/dsh-client-ui-conversation/package.json')
       .replace(/package\.json$/u, 'lib/client.js')
     const bundle = await readFile(entry, 'utf8')
-    const start = bundle.lastIndexOf('//#region', bundle.indexOf('const css$1 ='))
+    const start = bundle.indexOf('const pptAccessoryCss =')
     const end = bundle.indexOf('var InputBar_module_css_default', start)
     expect(start).toBeGreaterThan(-1)
     expect(end).toBeGreaterThan(start)

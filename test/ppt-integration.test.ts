@@ -1,3 +1,4 @@
+import { jsFragment } from './bundle-source'
 import { createHash } from 'node:crypto'
 import { lstat, readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
@@ -321,7 +322,7 @@ describe('opening PPT template card', () => {
       leadingUserKey: null,
       leadingPendingId: null
     })
-    expect(chat).toContain('renderSlot("conversation.chat.userMessageFooter", { leading: true })')
+    expect(chat).toMatch(jsFragment('renderSlot("conversation.chat.userMessageFooter", { leading: true })'))
     expect(chat).toContain('footer: item.requestId === leadingPendingId ? messageFooter : null')
     expect(chat).toContain('const showBubble = text !== "" || extraBlocks.length > 0 || footer != null')
     expect(chat).toContain('index)), footer]')

@@ -97,7 +97,6 @@ if (!dshEntryPath) {
     process.env.DSH_DESKTOP_OFFICE_RESOURCES = archive
       ? join(resources, 'office-runtime')
       : join(resources, '..', '.build', 'office-runtime')
-    process.env.DSH_DESKTOP_OFFICE_CLI = join(resources, 'office-cli.mjs')
     registerHostModuleFallback(dshEntryPath)
     // Packages load through app.asar; the Office engine must resolve to its
     // unpacked directory so the OS can spawn it.

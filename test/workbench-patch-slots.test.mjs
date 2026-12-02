@@ -1,3 +1,4 @@
+import { jsFragment } from './bundle-source.ts'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 import React from 'react'
@@ -48,7 +49,8 @@ describe('rc.2 workbench patch slots', () => {
       locale: { register: () => {}, subscribe: () => {} },
       slots: {
         entriesOfSlot: () => [], subscribe: () => {},
-        inject: (_name, callback) => callback(),
+        inject: (_name, callback) => Array.from(callback() ?? []),
+        registerFactory: () => {},
         register: (options, Component) => registrations.push({ options, Component })
       },
       shortcuts: { catalog: {} },
@@ -67,9 +69,10 @@ describe('rc.2 workbench patch slots', () => {
       usePanelInfo: () => ({}), t: key => key,
       // Harness 0.2.2 gates the New Session control on the Host granting session/create.
       useRemoteAccess: () => true,
-      renderSlot: (name, owner) => {
+      renderFactorySlot: () => null,
+      renderSlot: (name, owner, options) => {
         rendered.push({ name, owner })
-        return name === 'sidebar.quickSwitcher' ? React.createElement('span', null, 'Workbench switcher') : null
+        return name === 'sidebar.quickSwitcher' ? React.createElement('span', null, 'Workbench switcher') : options?.children ?? null
       }
     }))
     expect(markup).toContain('Workbench switcher')
@@ -99,8 +102,8 @@ describe('rc.2 workbench patch slots', () => {
 
   it('keeps the native conversation as fallback for the workbench frame', async () => {
     const source = await readFile(conversationPath, 'utf8')
-    expect(source).toContain('return renderSlot("desktop.workbench.frame", { conversation }, { fallback: conversation });')
-    expect(source).toContain('"desktop.workbench.frame": { kind: "single", scope: "root" }')
+    expect(source).toMatch(jsFragment('return renderSlot("desktop.workbench.frame", { conversation }, { fallback: conversation });'))
+    expect(source).toMatch(jsFragment('"desktop.workbench.frame": { kind: "single", scope: "root" }'))
   })
 
   it('publishes the conversation column width once a column transition settles', async () => {
@@ -112,7 +115,7 @@ describe('rc.2 workbench patch slots', () => {
     expect(body).toContain('const animating = container.closest("[data-animating]");')
     expect(body).toMatch(/if \(animating === null\) \{\s+publishWidths\(container\);\s+return;\s+\}/)
     expect(body).toContain('if (animating.hasAttribute("data-animating")) return;')
-    expect(body).toContain('settle.observe(animating, { attributes: true, attributeFilter: ["data-animating"] });')
+    expect(body).toMatch(jsFragment('settle.observe(animating, { attributes: true, attributeFilter: ["data-animating"] });'))
     expect(body).toContain('settle?.disconnect();')
   })
 
@@ -133,15 +136,16 @@ describe('rc.2 workbench patch slots', () => {
     expect(source).toContain('const chat = new Set(list.chatSessionIds ?? []);')
     // Harness 0.2.2 split the row by resource (ungrouped bucket / Workspace) over one
     // shared ProjectRow, which is where the chat heading and its search now arrive.
-    expect(source).toContain('function ProjectRow({ group, containsCurrentDescendant = false, onToggle, onCreate, chatSearch, drag: offeredDrag, home, newShortcut, t, access, openWorkspaceMenu, useContextMenuTarget, useContextMenu })')
-    expect(source).toContain('(0, react_jsx_runtime.jsx)(UngroupedProjectRow, { ...props })')
+    expect(source).toMatch(jsFragment('function ProjectRow({ group, containsCurrentDescendant = false, onToggle, onCreate, chatSearch, drag: offeredDrag, home, newShortcut, t, actions, renderFactorySlot, useContextMenuTarget, useContextMenu })'))
+    expect(source).toMatch(jsFragment('(0, react_jsx_runtime.jsx)(UngroupedProjectRow, { ...props })'))
     // The chat search is the chat group's own: it no longer opens the
     // workspace section search, which spans every workspace.
     expect(source).toMatch(/\bchatSearch,\s+onToggle: \(\) => \{/)
     expect(source).not.toContain('onSearch: requestSearch,')
-    expect(source).toContain('onCreate();')
+    expect(source).toContain('actions.create();')
+    expect(source).toMatch(jsFragment('create: canCreate ? () => props.onCreate(void 0) : void 0'))
     expect(source).toContain('onClick: onToggle,')
-    expect(source).toMatch(/setGroupExpanded\(group\.key, true\);\s+startSession\(void 0, \{ chat: true \}\);/)
+    expect(source).toMatch(jsFragment('setGroupExpanded(group.key, true); if (workspaceId === void 0) startSession(void 0, { chat: true }); else startSession(workspaceId);'))
     expect(source).toContain('"actions.chatSearch": "搜索聊天会话"')
     expect(source).toContain('"chat.search.placeholder": "搜索聊天名称"')
     expect(source).toContain('"chat.search.placeholder": "Search chat names"')
@@ -150,7 +154,7 @@ describe('rc.2 workbench patch slots', () => {
     // Aligned with the workspace header's actions despite the tree's gutter.
     expect(source).toContain('.bhn1Oq_root:not(.bhn1Oq_rail) .bhn1Oq_sectionHeader.YDXeBa_chatHeader{margin-right:5px}')
     expect(source).toContain('.YDXeBa_chatFoldIconClosed{transform:rotate(-90deg)}')
-    expect(source).toContain('groupExpansion: { "": true }')
+    expect(source).toMatch(jsFragment('groupExpansion: { "": true }'))
     expect(source).toContain('key === "" ? groupExpansion[key] !== false : groupExpansion[key] ?? ancestorKeys.has(key)')
   })
 })

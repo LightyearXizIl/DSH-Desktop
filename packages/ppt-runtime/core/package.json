@@ -72,7 +72,7 @@
     "sharp": "^0.35.3",
     "typescript": "^6.0.3",
     "zod": "^4.4.3",
-    "@deepseek-ai/libreoffice-kit": "0.1.5",
+    "@deepseek-ai/libreoffice-kit": "0.2.3",
     "saxes": "6.0.0"
   },
   "peerDependencies": {

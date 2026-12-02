@@ -15,6 +15,14 @@
 - id: ui-settings-account
   disabled: true
 
+# Account notifications inject the account settings client, which recovery disables.
+- id: ui-account-notifications
+  disabled: true
+
+# Recovery can boot without the optional Office resources.
+- id: skill-office
+  disabled: true
+
 - insert:
     - id: dsh-desktop-client-ui
       name: dsh-desktop-client-ui

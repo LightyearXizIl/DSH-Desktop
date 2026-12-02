@@ -30,6 +30,22 @@ async function loadSessionCommandController(): Promise<SessionCommandControllerC
 }
 
 describe('session deletion transaction', () => {
+  it('rejects a subagent-owned session before changing metadata or storage', async () => {
+    const Controller = await loadSessionCommandController()
+    const forgetSession = vi.fn()
+    const remove = vi.fn()
+    const controller = new Controller({
+      workspaceRegistry: { forgetSession },
+      get: () => ({ delete: remove })
+    }, {}, process.cwd())
+    controller.readSessionState = vi.fn(async () => ({ header: { origin: 'subagent' } }))
+    await expect(controller.delete({ sessionId: 'child' })).rejects.toMatchObject({
+      code: 'session/agent-busy'
+    })
+    expect(forgetSession).not.toHaveBeenCalled()
+    expect(remove).not.toHaveBeenCalled()
+  })
+
   it('cleans Workspace metadata before a persistence failure and succeeds on retry', async () => {
     const SessionCommandController = await loadSessionCommandController()
     const sessionId = 'session-delete-retry'

@@ -110,7 +110,7 @@ git diff --check
 - 纯文档修改只需检查差异、链接和命令真实性；不要求启动应用或重装依赖。
 - 功能开发把相关单元测试纳入同一次改动，不能只改实现。先定位覆盖该模块、输入输出、状态转换或失败路径的测试文件；新行为补能捕获偏差的用例，契约变化则更新对应断言。测试文件的增删改与实现一并评审：断言改动要说明旧契约、新契约，以及失败时会抓住什么。与本次功能无关的测试整理不混入。交付说明列出变动的测试文件和实际运行结果。
 - 行为修复应有能捕获该缺陷的回归，优先验证输入、输出、状态转换和失败路径。字符串/源码契约测试只作为补充，不能替代行为验证。
-- 当前 `typecheck` 只覆盖配置及 `src/main`、`src/preload`、`src/shared`、TS 测试；插件 JS、脚本和 HTML 不在其覆盖范围。当前没有 `npm run lint` 或 `npm run format:check`，不得报告它们通过。
+- `npm run typecheck` 检查 `electron.vite.config.ts`、`src/main`、`src/preload`、`src/shared` 下的 TypeScript 源码和 `test/**/*.ts`，并按主题自身的配置检查 Liquid Glass 的 `packages/dsh-desktop-theme/src/client/**/*.ts`。插件 JS、脚本和 HTML 不在其覆盖范围。当前没有 `npm run lint` 或 `npm run format:check`，不得报告它们通过。
 - 涉及启动、IPC、UI、安装迁移、更新或打包，补充对应真实流程验收。Windows 路径/进程/安装行为必须有 Windows 验证；其他平台通过不能代替。
 - 发版遵循 release runbook 和目标原生构建脚本，不绕过 `verify-target`。PR 检查通过或本地打包成功不等于正式发布。
 - 完成常规开发任务时默认不生成安装包：只改代码、补测试并执行必要的类型检查、构建和真实运行验收。只有用户明确要求“打包”“出安装包”或“构建安装包”时，才运行 `package:*` 或 `electron-builder`；不得因交付说明中的“打包验收”要求而自动扩大本次任务范围。

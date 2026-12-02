@@ -1,0 +1,398 @@
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-model-selection/lib/client.js b/node_modules/@deepseek-ai/dsh-client-ui-model-selection/lib/client.js
+--- a/node_modules/@deepseek-ai/dsh-client-ui-model-selection/lib/client.js
++++ b/node_modules/@deepseek-ai/dsh-client-ui-model-selection/lib/client.js
+@@ -946,6 +946,9 @@
+       const triggerRef = (0, react.useRef)(null);
+       const searchRef = (0, react.useRef)(null);
+       const menuRef = (0, react.useRef)(null);
++      const stacked = typeof document !== "undefined" && document.documentElement.hasAttribute("data-dsh-desktop-model-menu-stack");
++      const drilled = stacked && pane !== "root";
++      const coverRef = (0, react.useRef)(0);
+       const groupsRef = (0, react.useRef)(null);
+       const itemRefs = (0, react.useRef)([]);
+       const id = (0, react.useId)();
+@@ -1238,6 +1241,163 @@
+           itemRefs.current[at] = node;
+         };
+       };
++      const modelPane = () => pane === "model" && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, {
++        children: [showSearch && (0, react_jsx_runtime.jsxs)("div", {
++          className: ModelSelect_module_css_default.searchRow,
++          children: [(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Input, {
++            ref: searchRef,
++            className: clsx(ModelSelect_module_css_default.search, query !== "" && ModelSelect_module_css_default.searchWithQuery),
++            type: "text",
++            role: "searchbox",
++            "aria-label": t("search.placeholder"),
++            "aria-controls": `${id}-models`,
++            "aria-activedescendant": activeModelIndex < 0 ? void 0 : `${id}-model-${activeModelIndex}`,
++            placeholder: t("search.placeholder"),
++            value: query,
++            readOnly: busy,
++            onChange: event => {
++              changeQuery(event.target.value);
++            }
++          }), query !== "" && (0, react_jsx_runtime.jsx)("button", {
++            type: "button",
++            className: ModelSelect_module_css_default.searchClear,
++            "aria-label": t("search.clear"),
++            disabled: busy,
++            onClick: () => {
++              changeQuery("");
++              searchRef.current?.focus();
++            },
++            children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconCloseFillRegular, {})
++          })]
++        }), state.status === "loading" && (0, react_jsx_runtime.jsx)("div", {
++          className: ModelSelect_module_css_default.status,
++          children: t("status.loading")
++        }), state.error !== null && lastActionRef.current === "load" && (0, react_jsx_runtime.jsxs)("div", {
++          className: ModelSelect_module_css_default.error,
++          children: [(0, react_jsx_runtime.jsx)("span", {
++            children: t("error.action", {
++              message: state.error
++            })
++          }), (0, react_jsx_runtime.jsx)("button", {
++            type: "button",
++            className: ModelSelect_module_css_default.retry,
++            onClick: reload,
++            children: t("retry")
++          })]
++        }), state.failures.map(failure => (0, react_jsx_runtime.jsxs)("div", {
++          className: ModelSelect_module_css_default.warning,
++          children: [(0, react_jsx_runtime.jsx)("span", {
++            children: t("warning.groupLoad", {
++              name: failure.id === "deepseek-account" ? t("provider.account") : failure.name,
++              message: failure.message
++            })
++          }), (0, react_jsx_runtime.jsx)("button", {
++            type: "button",
++            className: ModelSelect_module_css_default.retry,
++            onClick: reload,
++            children: t("retry")
++          })]
++        }, failure.id)), (0, react_jsx_runtime.jsx)("div", {
++          ref: groupsRef,
++          id: `${id}-models`,
++          className: clsx(ModelSelect_module_css_default.groups, "scrollable"),
++          role: "menu",
++          "aria-label": t("menu.model"),
++          hidden: filteredGroups.length === 0,
++          children: filteredGroups.map(group => {
++            return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.MenuGroup, {
++              label: group.provider.name,
++              children: group.models.map(model => {
++                const index = modelIndex++;
++                const selected = state.current?.provider === group.id && state.current.model === model.id;
++                return (0, react_jsx_runtime.jsxs)("button", {
++                  ref: itemRef(),
++                  type: "button",
++                  role: "menuitemradio",
++                  "aria-checked": selected,
++                  id: `${id}-model-${index}`,
++                  tabIndex: showSearch ? -1 : 0,
++                  onFocus: () => {
++                    setHighlightedIndex(index);
++                  },
++                  "data-highlighted": index === activeModelIndex ? "" : void 0,
++                  className: clsx(ModelSelect_module_css_default.option, ModelSelect_module_css_default.modelOption, selected && ModelSelect_module_css_default.selected, index === activeModelIndex && ModelSelect_module_css_default.optionActive),
++                  onMouseMove: busy || index === activeModelIndex ? void 0 : () => {
++                    if (showSearch) setHighlightedIndex(index);else itemRefs.current[index]?.focus();
++                  },
++                  title: model.name,
++                  disabled: busy,
++                  onClick: () => {
++                    choose({
++                      provider: group.id,
++                      model: model.id
++                    });
++                  },
++                  children: [(0, react_jsx_runtime.jsx)("span", {
++                    className: ModelSelect_module_css_default.optionCopy,
++                    children: (0, react_jsx_runtime.jsx)("span", {
++                      className: ModelSelect_module_css_default.modelName,
++                      children: renderModelLabel(group.provider, model, "option", selected)
++                    })
++                  }), (0, react_jsx_runtime.jsx)("span", {
++                    className: ModelSelect_module_css_default.check,
++                    children: pending?.provider === group.id && pending.model === model.id ? (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.StateDot, {
++                      state: "ongoing"
++                    }) : selected ? (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconCheckOutlineRegular, {}) : null
++                  })]
++                }, model.id);
++              })
++            }, group.id);
++          })
++        }), state.status === "ready" && filteredGroups.length === 0 && (0, react_jsx_runtime.jsx)("div", {
++          className: ModelSelect_module_css_default.empty,
++          role: "status",
++          children: t(choices.length === 0 ? "empty.models" : "search.empty")
++        })]
++      });
++      const effortPane = () => pane === "effort" && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, {
++        children: [state.error !== null && lastActionRef.current === "load" && (0, react_jsx_runtime.jsxs)("div", {
++          className: ModelSelect_module_css_default.error,
++          children: [(0, react_jsx_runtime.jsx)("span", {
++            children: t("error.action", {
++              message: state.error
++            })
++          }), (0, react_jsx_runtime.jsx)("button", {
++            type: "button",
++            className: ModelSelect_module_css_default.retry,
++            onClick: reload,
++            children: t("action.reload")
++          })]
++        }), (0, react_jsx_runtime.jsx)("div", {
++          className: clsx(ModelSelect_module_css_default.groups, "scrollable"),
++          children: effortChoices.length === 0 ? (0, react_jsx_runtime.jsx)("div", {
++            className: ModelSelect_module_css_default.empty,
++            children: t("empty.efforts")
++          }) : effortChoices.map(level => (0, react_jsx_runtime.jsxs)("button", {
++            ref: itemRef(),
++            type: "button",
++            role: "menuitemradio",
++            "aria-checked": effectiveEffort === level.effort,
++            className: clsx(ModelSelect_module_css_default.option, effectiveEffort === level.effort && ModelSelect_module_css_default.selected),
++            disabled: busy,
++            onClick: () => {
++              chooseEffort(level.effort);
++            },
++            children: [(0, react_jsx_runtime.jsx)("span", {
++              className: ModelSelect_module_css_default.optionCopy,
++              children: (0, react_jsx_runtime.jsx)("span", {
++                className: ModelSelect_module_css_default.modelName,
++                children: level.label
++              })
++            }), (0, react_jsx_runtime.jsx)("span", {
++              className: ModelSelect_module_css_default.check,
++              children: pending !== null && pending.provider === state.current?.provider && pending.model === state.current.model && pending.reasoningEffort === level.effort ? (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.StateDot, {
++                state: "ongoing"
++              }) : effectiveEffort === level.effort ? (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconCheckOutlineRegular, {}) : null
++            })]
++          }, level.key))
++        })]
++      });
+       return (0, react_jsx_runtime.jsxs)("div", {
+         ref: rootRef,
+         className: ModelSelect_module_css_default.root,
+@@ -1284,17 +1444,36 @@
+           id: `${id}-menu`,
+           className: ModelSelect_module_css_default.menu,
+           style: anchorStyle,
+-          role: pane === "model" ? "group" : "menu",
++          role: !drilled && pane === "model" ? "group" : "menu",
+           "aria-label": t("menu.aria"),
+           "aria-busy": state.status === "loading" || busy,
+-          children: [pane === "root" && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, {
++          children: [drilled && (0, react_jsx_runtime.jsxs)("div", {
++            "data-dsh-desktop-stack-pane": pane,
++            style: {
++              "--dsh-stack-from": `${pane === "effort" ? coverRef.current : 0}px`
++            },
++            ref: node => {
++              if (node === null || node.dataset.dshMeasured !== void 0) return;
++              node.dataset.dshMeasured = "";
++              node.style.animation = "none";
++              node.style.setProperty("--dsh-stack-to", `${node.offsetHeight}px`);
++              node.style.animation = "";
++            },
++            children: [modelPane(), effortPane()]
++          }, pane), (pane === "root" || stacked) && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, {
+             children: [(0, react_jsx_runtime.jsxs)("button", {
+-              ref: itemRef(),
++              hidden: drilled && pane === "effort",
++              style: drilled && pane === "effort" ? {
++                display: "none"
++              } : void 0,
++              ref: drilled && pane === "effort" ? void 0 : itemRef(),
+               type: "button",
+               role: "menuitem",
++              "aria-expanded": stacked ? pane === "model" : void 0,
++              "data-dsh-desktop-open": stacked ? String(pane === "model") : void 0,
+               className: ModelSelect_module_css_default.cell,
+               onClick: () => {
+-                drill("model");
++                if (drilled && pane === "model") back("model");else drill("model");
+               },
+               children: [(0, react_jsx_runtime.jsx)("span", {
+                 className: ModelSelect_module_css_default.cellLabel,
+@@ -1309,8 +1488,15 @@
+               ref: itemRef(),
+               type: "button",
+               role: "menuitem",
++              "aria-expanded": stacked ? pane === "effort" : void 0,
++              "data-dsh-desktop-open": stacked ? String(pane === "effort") : void 0,
+               className: ModelSelect_module_css_default.cell,
+               onClick: () => {
++                if (drilled && pane === "effort") {
++                  back("effort");
++                  return;
++                }
++                if (stacked) coverRef.current = menuRef.current?.querySelector("button[role=\"menuitem\"]")?.offsetHeight ?? 0;
+                 drill("effort");
+               },
+               children: [(0, react_jsx_runtime.jsx)("span", {
+@@ -1335,162 +1521,7 @@
+                 });
+               }
+             })]
+-          }), pane === "model" && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, {
+-            children: [showSearch && (0, react_jsx_runtime.jsxs)("div", {
+-              className: ModelSelect_module_css_default.searchRow,
+-              children: [(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Input, {
+-                ref: searchRef,
+-                className: clsx(ModelSelect_module_css_default.search, query !== "" && ModelSelect_module_css_default.searchWithQuery),
+-                type: "text",
+-                role: "searchbox",
+-                "aria-label": t("search.placeholder"),
+-                "aria-controls": `${id}-models`,
+-                "aria-activedescendant": activeModelIndex < 0 ? void 0 : `${id}-model-${activeModelIndex}`,
+-                placeholder: t("search.placeholder"),
+-                value: query,
+-                readOnly: busy,
+-                onChange: event => {
+-                  changeQuery(event.target.value);
+-                }
+-              }), query !== "" && (0, react_jsx_runtime.jsx)("button", {
+-                type: "button",
+-                className: ModelSelect_module_css_default.searchClear,
+-                "aria-label": t("search.clear"),
+-                disabled: busy,
+-                onClick: () => {
+-                  changeQuery("");
+-                  searchRef.current?.focus();
+-                },
+-                children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconCloseFillRegular, {})
+-              })]
+-            }), state.status === "loading" && (0, react_jsx_runtime.jsx)("div", {
+-              className: ModelSelect_module_css_default.status,
+-              children: t("status.loading")
+-            }), state.error !== null && lastActionRef.current === "load" && (0, react_jsx_runtime.jsxs)("div", {
+-              className: ModelSelect_module_css_default.error,
+-              children: [(0, react_jsx_runtime.jsx)("span", {
+-                children: t("error.action", {
+-                  message: state.error
+-                })
+-              }), (0, react_jsx_runtime.jsx)("button", {
+-                type: "button",
+-                className: ModelSelect_module_css_default.retry,
+-                onClick: reload,
+-                children: t("retry")
+-              })]
+-            }), state.failures.map(failure => (0, react_jsx_runtime.jsxs)("div", {
+-              className: ModelSelect_module_css_default.warning,
+-              children: [(0, react_jsx_runtime.jsx)("span", {
+-                children: t("warning.groupLoad", {
+-                  name: failure.id === "deepseek-account" ? t("provider.account") : failure.name,
+-                  message: failure.message
+-                })
+-              }), (0, react_jsx_runtime.jsx)("button", {
+-                type: "button",
+-                className: ModelSelect_module_css_default.retry,
+-                onClick: reload,
+-                children: t("retry")
+-              })]
+-            }, failure.id)), (0, react_jsx_runtime.jsx)("div", {
+-              ref: groupsRef,
+-              id: `${id}-models`,
+-              className: clsx(ModelSelect_module_css_default.groups, "scrollable"),
+-              role: "menu",
+-              "aria-label": t("menu.model"),
+-              hidden: filteredGroups.length === 0,
+-              children: filteredGroups.map(group => {
+-                return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.MenuGroup, {
+-                  label: group.provider.name,
+-                  children: group.models.map(model => {
+-                    const index = modelIndex++;
+-                    const selected = state.current?.provider === group.id && state.current.model === model.id;
+-                    return (0, react_jsx_runtime.jsxs)("button", {
+-                      ref: itemRef(),
+-                      type: "button",
+-                      role: "menuitemradio",
+-                      "aria-checked": selected,
+-                      id: `${id}-model-${index}`,
+-                      tabIndex: showSearch ? -1 : 0,
+-                      onFocus: () => {
+-                        setHighlightedIndex(index);
+-                      },
+-                      "data-highlighted": index === activeModelIndex ? "" : void 0,
+-                      className: clsx(ModelSelect_module_css_default.option, ModelSelect_module_css_default.modelOption, selected && ModelSelect_module_css_default.selected, index === activeModelIndex && ModelSelect_module_css_default.optionActive),
+-                      onMouseMove: busy || index === activeModelIndex ? void 0 : () => {
+-                        if (showSearch) setHighlightedIndex(index);else itemRefs.current[index]?.focus();
+-                      },
+-                      title: model.name,
+-                      disabled: busy,
+-                      onClick: () => {
+-                        choose({
+-                          provider: group.id,
+-                          model: model.id
+-                        });
+-                      },
+-                      children: [(0, react_jsx_runtime.jsx)("span", {
+-                        className: ModelSelect_module_css_default.optionCopy,
+-                        children: (0, react_jsx_runtime.jsx)("span", {
+-                          className: ModelSelect_module_css_default.modelName,
+-                          children: renderModelLabel(group.provider, model, "option", selected)
+-                        })
+-                      }), (0, react_jsx_runtime.jsx)("span", {
+-                        className: ModelSelect_module_css_default.check,
+-                        children: pending?.provider === group.id && pending.model === model.id ? (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.StateDot, {
+-                          state: "ongoing"
+-                        }) : selected ? (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconCheckOutlineRegular, {}) : null
+-                      })]
+-                    }, model.id);
+-                  })
+-                }, group.id);
+-              })
+-            }), state.status === "ready" && filteredGroups.length === 0 && (0, react_jsx_runtime.jsx)("div", {
+-              className: ModelSelect_module_css_default.empty,
+-              role: "status",
+-              children: t(choices.length === 0 ? "empty.models" : "search.empty")
+-            })]
+-          }), pane === "effort" && (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, {
+-            children: [state.error !== null && lastActionRef.current === "load" && (0, react_jsx_runtime.jsxs)("div", {
+-              className: ModelSelect_module_css_default.error,
+-              children: [(0, react_jsx_runtime.jsx)("span", {
+-                children: t("error.action", {
+-                  message: state.error
+-                })
+-              }), (0, react_jsx_runtime.jsx)("button", {
+-                type: "button",
+-                className: ModelSelect_module_css_default.retry,
+-                onClick: reload,
+-                children: t("action.reload")
+-              })]
+-            }), (0, react_jsx_runtime.jsx)("div", {
+-              className: clsx(ModelSelect_module_css_default.groups, "scrollable"),
+-              children: effortChoices.length === 0 ? (0, react_jsx_runtime.jsx)("div", {
+-                className: ModelSelect_module_css_default.empty,
+-                children: t("empty.efforts")
+-              }) : effortChoices.map(level => (0, react_jsx_runtime.jsxs)("button", {
+-                ref: itemRef(),
+-                type: "button",
+-                role: "menuitemradio",
+-                "aria-checked": effectiveEffort === level.effort,
+-                className: clsx(ModelSelect_module_css_default.option, effectiveEffort === level.effort && ModelSelect_module_css_default.selected),
+-                disabled: busy,
+-                onClick: () => {
+-                  chooseEffort(level.effort);
+-                },
+-                children: [(0, react_jsx_runtime.jsx)("span", {
+-                  className: ModelSelect_module_css_default.optionCopy,
+-                  children: (0, react_jsx_runtime.jsx)("span", {
+-                    className: ModelSelect_module_css_default.modelName,
+-                    children: level.label
+-                  })
+-                }), (0, react_jsx_runtime.jsx)("span", {
+-                  className: ModelSelect_module_css_default.check,
+-                  children: pending !== null && pending.provider === state.current?.provider && pending.model === state.current.model && pending.reasoningEffort === level.effort ? (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.StateDot, {
+-                    state: "ongoing"
+-                  }) : effectiveEffort === level.effort ? (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconCheckOutlineRegular, {}) : null
+-                })]
+-              }, level.key))
+-            })]
+-          })]
++          }), !drilled && modelPane(), !drilled && effortPane()]
+         }), document.body), toast !== null && (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Toast, {
+           text: toast.text,
+           icon: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconWarningOutlineRegular, {}),

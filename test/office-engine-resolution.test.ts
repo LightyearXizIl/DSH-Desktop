@@ -21,27 +21,29 @@ async function packagedLayout(): Promise<{ archive: string, entry: string }> {
   const archive = join(root, 'Resources', 'app.asar')
   for (const base of [archive, `${archive}.unpacked`]) {
     await mkdir(join(base, 'node_modules', ENGINE), { recursive: true })
-    await writeFile(join(base, 'node_modules', ENGINE, 'package.json'), JSON.stringify({ name: ENGINE, version: '0.1.5' }))
+    await writeFile(join(base, 'node_modules', ENGINE, 'package.json'), JSON.stringify({ name: ENGINE, version: '0.2.3' }))
   }
   await mkdir(join(archive, 'node_modules', '@deepseek-ai', 'libreoffice-kit', 'lib'), { recursive: true })
   return { archive, entry: join(archive, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js') }
 }
 
 describe('Office engine resolution', () => {
-  it('shares one 0.1.5 kit across PPT, Office skills and PDF conversion', async () => {
+  it('shares one 0.2.3 kit across PPT, Office skills and PDF conversion', async () => {
     const host = createRequire(import.meta.url)
     const manifest = host.resolve('@deepseek-ai/libreoffice-kit/package.json')
-    for (const consumer of ['dsh-ppt', '@deepseek-ai/dsh-skill-office', '@deepseek-ai/dsh-office-to-pdf']) {
+    for (const consumer of ['dsh-ppt', '@deepseek-ai/dsh-office-kit', '@deepseek-ai/dsh-tool-office']) {
       const require = createRequire(host.resolve(consumer))
       expect(require.resolve('@deepseek-ai/libreoffice-kit/package.json')).toBe(manifest)
     }
     const kit = JSON.parse(await readFile(manifest, 'utf8'))
-    expect(kit.version).toBe('0.1.5')
-    expect(new Set(Object.values(kit.optionalDependencies))).toEqual(new Set(['0.1.5']))
+    expect(kit.version).toBe('0.2.3')
+    const engines = Object.entries(kit.optionalDependencies).filter(([name]) => name.startsWith('@deepseek-ai/libreoffice-kit-'))
+    expect(engines.length).toBeGreaterThan(0)
+    expect(new Set(engines.map(([, version]) => version))).toEqual(new Set(['0.2.3']))
     const lock = JSON.parse(await readFile(join(process.cwd(), 'package-lock.json'), 'utf8'))
     const kits = Object.keys(lock.packages).filter(path => path.endsWith('node_modules/@deepseek-ai/libreoffice-kit'))
     expect(kits).toEqual(['node_modules/@deepseek-ai/libreoffice-kit'])
-    expect(lock.packages['node_modules/@deepseek-ai/libreoffice-kit'].version).toBe('0.1.5')
+    expect(lock.packages['node_modules/@deepseek-ai/libreoffice-kit'].version).toBe('0.2.3')
   })
 
   it('finds the archive root only for an app.asar installation', () => {

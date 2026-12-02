@@ -1,3 +1,4 @@
+import { jsFragment } from './bundle-source'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import vm from 'node:vm'
@@ -411,10 +412,10 @@ describe('desktop theme client', () => {
   })
 
   it('covers the caption under modals and glazes the surfaces the audit found bare', async () => {
-    const themeCss = await readFile(
+    const themeCss = (await readFile(
       path.join(projectRoot, 'packages', 'dsh-desktop-theme', 'src', 'client', 'theme-css.ts'),
       'utf8'
-    )
+    )).replaceAll('\r\n', '\n')
     const rule = (selector: string): string => {
       const start = themeCss.indexOf(`${selector} {`)
       if (start < 0) throw new Error(`missing rule ${selector}`)
@@ -473,8 +474,8 @@ describe('desktop theme client', () => {
         'utf8'
       ),
     ])
-    expect(patch).toContain('+\t\t\t\t"data-dsh-desktop-trajectory": "",')
-    expect(installed).toContain('"data-dsh-desktop-trajectory": "",')
+    expect(patch).toMatch(jsFragment('+\t\t\t\t"data-dsh-desktop-trajectory": "",'))
+    expect(installed).toMatch(jsFragment('"data-dsh-desktop-trajectory": "",'))
   })
 
   it('keeps the composer and sidebar seams on the elements the effects measure', async () => {
@@ -540,7 +541,7 @@ describe('desktop theme client', () => {
     // The layout patch renders this marker. React keeps its own copy of the
     // attribute list, so a theme disposer that removes it would leave the
     // center column opaque after the theme is toggled off and on again.
-    expect(layoutPatch).toContain('"data-dsh-desktop-center": "",')
+    expect(layoutPatch).toMatch(jsFragment('"data-dsh-desktop-center": "",'))
     for (const text of [source, bundle]) {
       expect(text).not.toContain("attribute: 'data-dsh-desktop-center'")
       expect(text).not.toContain('"data-dsh-desktop-center",')

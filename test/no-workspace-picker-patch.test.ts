@@ -1,3 +1,4 @@
+import { declaration, jsFragment } from './bundle-source'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import vm from 'node:vm'
@@ -20,15 +21,16 @@ interface FlowProps {
 async function renderFlow({ noWorkspace = false, workspaces, onPick = () => {} }: FlowProps): Promise<Element> {
   const source = await readFile(workspacePath, 'utf8')
   const start = source.indexOf('const ADD_WORKSPACE = "::add-workspace";')
-  const end = source.indexOf('* The conversation empty-state registration', start)
+  const component = declaration(source, 'WorkspacePickFlow')
+  const end = source.indexOf(component, start)
   expect(start).toBeGreaterThan(-1)
   expect(end).toBeGreaterThan(start)
-  const body = source.slice(start, source.lastIndexOf('/**', end))
+  const body = source.slice(start, end) + component
   const jsx = (type: unknown, props: Record<string, unknown>): Element => ({ type, props })
   const Menu = function Menu() {}
   const context = {
     // Harness 0.2.2 memoises the listed workspaces (it disambiguates equal titles by path).
-    react: { useState: (value: unknown) => [value, () => {}], useCallback: (fn: unknown) => fn, useEffect: () => {}, useMemo: (compute: () => unknown) => compute() },
+    react: { useRef: (current: unknown) => ({ current }), useState: (value: unknown) => [value, () => {}], useCallback: (fn: unknown) => fn, useEffect: () => {}, useMemo: (compute: () => unknown) => compute() },
     react_jsx_runtime: { jsx, jsxs: jsx, Fragment: 'Fragment' },
     _deepseek_ai_dsh_client_ui_primitives: new Proxy({ Menu }, { get: (target, key) => (key in target ? target[key as 'Menu'] : function Icon() {}) }),
     WorkspacePicker_module_css_default: {},
@@ -93,7 +95,7 @@ describe('"No workspace" in the hero workspace picker', () => {
     expect(workspace).toContain('noWorkspace: true')
     // The pick reuses the draft hand-off of a workspace switch and opens a Chat Session.
     expect(conversation).toContain('openChatSession: () => workspaceNavigation.openChatSession(carryDraftFrom(sessionId), {})')
-    expect(conversation).toContain('selectWorkspace: (workspaceId) => workspaceNavigation.openWorkspace(workspaceId, carryDraftFrom(sessionId))')
+    expect(conversation).toMatch(jsFragment('selectWorkspace: (workspaceId) => workspaceNavigation.openWorkspace(workspaceId, carryDraftFrom(sessionId))'))
     expect(conversation).toContain('if (!chatSession) openChatSession?.().catch(() => {});')
     expect(conversation).toContain('const chipTitle = chatSession ? t("hero.noWorkspace")')
     for (const [text, key, zh, en] of [
@@ -103,8 +105,8 @@ describe('"No workspace" in the hero workspace picker', () => {
       expect(text).toContain(`"${key}": "${zh}"`)
       expect(text).toContain(`"${key}": "${en}"`)
     }
-    expect(workspacePatch).toContain('+\t\tconst NO_WORKSPACE = "::no-workspace";')
-    expect(conversationPatch).toContain('+\t\tconst NO_WORKSPACE_PICK = "::no-workspace";')
+    expect(workspacePatch).toMatch(jsFragment('+const NO_WORKSPACE = "::no-workspace";'))
+    expect(conversationPatch).toMatch(jsFragment('+const NO_WORKSPACE_PICK = "::no-workspace";'))
   })
 })
 
@@ -114,7 +116,7 @@ describe('Settings navigation icons', () => {
       readFile(settingsPath, 'utf8'),
       readFile(patchPath('@deepseek-ai/dsh-client-ui-settings-general'), 'utf8'),
     ])
-    expect(settings).toContain('if (id === "about") return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconInfoOutlineMedium')
-    expect(patch).toContain('+\t\t\tif (id === "about") return')
+    expect(settings).toMatch(jsFragment('if (id === "about") return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconInfoOutlineMedium'))
+    expect(patch).toMatch(jsFragment('+\t\t\tif (id === "about") return'))
   })
 })

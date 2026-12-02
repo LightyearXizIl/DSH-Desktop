@@ -1,0 +1,488 @@
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js
+--- a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js
++++ b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js
+@@ -48,6 +48,28 @@
+     function fileMediaUrl(base, path) {
+       if (!/^https?:/u.test(base) && !base.startsWith("dsh-app://app/") || !isAbsoluteWorkspacePath(path) || /^[/\\]{2}/u.test(path) || /[\u0000-\u001f\u007f]/u.test(path)) return void 0;
+       return new URL(`api/file?path=${encodeURIComponent(path)}`, base).href;
++    }
++    function hostPathForOpen(cwd, path) {
++      const normalized = path.replace(/\\/g, "/");
++      if (isAbsoluteWorkspacePath(normalized)) return path;
++      const root = cwd === void 0 ? "" : cwd.replace(/\\/g, "/").replace(/\/+$/, "");
++      if (root === "") return path;
++      return `${root}/${normalized.replace(/^\/+/, "")}`;
++    }
++    async function openResolvedHostFile(ctx, sessionId, cwd, hostPath, options) {
++      const address = fileAddressFor(sessionId, cwd, hostPath);
++      if (ctx.sidebarRightTabs.candidates(address).length === 0) {
++        const opened = await ctx.remote.session.openWorkspacePath({
++          path: hostPath
++        });
++        if (!opened.ok) throw opened.error;
++        return;
++      }
++      if (options?.line === void 0) ctx.sidebarRight.openResource(address);else ctx.sidebarRight.openResource(address, {
++        params: {
++          line: options.line
++        }
++      });
+     }
+     const EMPTY_LIST$1 = [];
+     const EMPTY_TIMELINE = {
+@@ -3035,6 +3057,21 @@
+       const message = error instanceof Error ? error.message : String(error);
+       return message === "" ? fallback : message;
+     }
++    function openingUserMessageTarget(hasMore, order, kindAt, pendingInputs) {
++      if (hasMore !== false) return {
++        leadingUserKey: null,
++        leadingPendingId: null
++      };
++      for (const key of order) if (kindAt(key) === "user") return {
++        leadingUserKey: key,
++        leadingPendingId: null
++      };
++      const pending = pendingInputs.find(item => "requestId" in item && item.placement === "transcript");
++      return {
++        leadingUserKey: null,
++        leadingPendingId: pending?.requestId ?? null
++      };
++    }
+     function observedInputs(order, nodes) {
+       const observed = new Set();
+       let lastInputTurn;
+@@ -3195,6 +3232,7 @@
+           if (id !== fileOpenRequest.current) return;
+           setFileOpenError({
+             path,
++            options,
+             message: openFailureMessage(error, t("fileOpen.unknown"))
+           });
+           setFileOpenBusy(false);
+@@ -3355,7 +3393,7 @@
+           busy: fileOpenBusy,
+           onClose: closeFileOpenError,
+           onRetry: () => {
+-            requestOpenFile(fileOpenError.path);
++            requestOpenFile(fileOpenError.path, fileOpenError.options);
+           },
+           t
+         })]
+@@ -3998,7 +4036,9 @@
+       t,
+       useChatNodeBottom,
+       deferCollapse,
+-      useGroupAction
++      useGroupAction,
++      leadingUserKey = null,
++      messageFooter = null
+     }) {
+       const bottom = useChatNodeBottom(nodeKey);
+       const node = useChatNode(nodeKey);
+@@ -4057,6 +4097,9 @@
+       if (routedNode === void 0 || owner === null) return null;
+       const routedOwner = {
+         ...owner,
++        ...(nodeKey === leadingUserKey && messageFooter != null ? {
++          messageFooter
++        } : {}),
+         node: routedNode
+       };
+       const flowKey = groupPart === void 0 || groupPart === "response" ? routedNode.key : JSON.stringify([routedNode.key, groupPart]);
+@@ -4493,6 +4536,7 @@
+       "compactionTitle": "Sixlwa_compactionTitle",
+       "contextRow": "Sixlwa_contextRow",
+       "fileCard": "Sixlwa_fileCard",
++      "fileCardButton": "Sixlwa_fileCardButton",
+       "fileContent": "Sixlwa_fileContent",
+       "fileIcon": "Sixlwa_fileIcon",
+       "fileMeta": "Sixlwa_fileMeta",
+@@ -5240,7 +5284,7 @@
+       }, []);
+       return day;
+     }
+-    const css$11 = ".xzv4MW_actions{height:calc(28px + var(--dsh-content-font-delta,0px));align-items:center;gap:8px;display:flex}.xzv4MW_timeStart{font-size:var(--dsh-content-font-size-secondary,13px);line-height:calc(24px + var(--dsh-content-font-delta,0px));color:var(--dsw-alias-label-tertiary);white-space:nowrap;padding-right:12px}.xzv4MW_timeEnd{font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(24px + var(--dsh-content-font-delta,0px));color:inherit;white-space:nowrap}.xzv4MW_endInfo{min-width:0;color:var(--dsw-alias-label-tertiary);align-items:center;gap:8px;margin-left:8px;display:inline-flex}@media (hover:hover){[data-actions-reveal=hover] .xzv4MW_actions,:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering]):has(~:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering])) .xzv4MW_actions{opacity:0;transition:opacity 80ms}[data-actions-reveal=hover]:hover .xzv4MW_actions,[data-actions-reveal=hover]:focus-within .xzv4MW_actions,:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering]):has(~:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering])):hover .xzv4MW_actions,:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering]):has(~:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering])):focus-within .xzv4MW_actions{opacity:1}}.xzv4MW_action{width:calc(28px + var(--dsh-content-font-delta,0px));height:calc(28px + var(--dsh-content-font-delta,0px));border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-tertiary);cursor:pointer;background:0 0;border:none;justify-content:center;align-items:center;padding:6px;display:inline-flex}.xzv4MW_action svg{width:calc(15px + var(--dsh-content-font-delta,0px));height:calc(15px + var(--dsh-content-font-delta,0px))}.xzv4MW_actions[data-clock=end] .xzv4MW_action svg{width:calc(17px + var(--dsh-content-font-delta,0px));height:calc(17px + var(--dsh-content-font-delta,0px))}@media (hover:hover){.xzv4MW_action:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}.xzv4MW_action[data-unavailable]{cursor:default;opacity:.4}@media (hover:hover){.xzv4MW_action[data-unavailable]:hover{color:var(--dsw-alias-label-tertiary);background:0 0}}.xzv4MW_visuallyHidden{clip:rect(0 0 0 0);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}";
++    const css$11 = ".xzv4MW_actions{height:calc(28px + var(--dsh-content-font-delta,0px));align-items:center;gap:8px;display:flex}.xzv4MW_timeStart{font-size:var(--dsh-content-font-size-secondary,13px);line-height:calc(24px + var(--dsh-content-font-delta,0px));color:var(--dsw-alias-label-tertiary);white-space:nowrap;padding-right:12px}.xzv4MW_timeEnd{font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(24px + var(--dsh-content-font-delta,0px));color:inherit;white-space:nowrap}.xzv4MW_endInfo{min-width:0;color:var(--dsw-alias-label-tertiary);align-items:center;gap:8px;margin-left:8px;display:inline-flex}@media (hover:hover){[data-actions-reveal=hover] .xzv4MW_actions,:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering]):has(~:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering])) .xzv4MW_actions{opacity:0;transition:opacity 80ms}[data-actions-reveal=hover]:hover .xzv4MW_actions,[data-actions-reveal=hover]:focus-within .xzv4MW_actions,:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering]):has(~:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering])):hover .xzv4MW_actions,:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering]):has(~:is([data-chat-flow-kind=user],[data-chat-flow-kind=steering])):focus-within .xzv4MW_actions{opacity:1}}.xzv4MW_action{width:calc(28px + var(--dsh-content-font-delta,0px));height:calc(28px + var(--dsh-content-font-delta,0px));border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-tertiary);cursor:pointer;background:0 0;border:none;justify-content:center;align-items:center;padding:6px;display:inline-flex}.xzv4MW_action svg{width:calc(15px + var(--dsh-content-font-delta,0px));height:calc(15px + var(--dsh-content-font-delta,0px))}.xzv4MW_actions[data-clock=end] .xzv4MW_action svg{width:calc(17px + var(--dsh-content-font-delta,0px));height:calc(17px + var(--dsh-content-font-delta,0px))}@media (hover:hover){.xzv4MW_action:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}.xzv4MW_action[data-unavailable]{cursor:default;opacity:.4}@media (hover:hover){.xzv4MW_action[data-unavailable]:hover{color:var(--dsw-alias-label-tertiary);background:0 0}}.xzv4MW_visuallyHidden{clip:rect(0 0 0 0);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}.xzv4MW_speed{font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(24px + var(--dsh-content-font-delta,0px));color:var(--dsw-alias-label-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:4px}";
+     const tagId$11 = "@deepseek-ai/dsh-client-ui-chat/MessageIconActions.module.css";
+     if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$11) + "]") === null) {
+       const tag = document.createElement("style");
+@@ -5253,6 +5297,7 @@
+       "action": "xzv4MW_action",
+       "actions": "xzv4MW_actions",
+       "endInfo": "xzv4MW_endInfo",
++      "speed": "xzv4MW_speed",
+       "timeEnd": "xzv4MW_timeEnd",
+       "timeStart": "xzv4MW_timeStart",
+       "visuallyHidden": "xzv4MW_visuallyHidden"
+@@ -5346,6 +5391,7 @@
+       if (code === "INTERRUPTED") return t("message.failure.interrupted");
+       if (code === "ACCOUNT_SIGN_IN_REQUIRED") return t("message.failure.accountSignInRequired");
+       if (code === "QUOTA" || code === "ACCOUNT_QUOTA") return t("message.failure.quota");
++      if (code === "FORBIDDEN") return t("message.failure.forbidden");
+       return code === "AUTH" ? t("message.failure.auth") : message;
+     }
+     function ModelRetryItem({
+@@ -5484,7 +5530,8 @@
+       skillNames,
+       previewAttachments,
+       facts: inputFacts = EMPTY_TEXT_FACTS,
+-      interactive = false
++      interactive = false,
++      footer = null
+     }) {
+       const parts = (0, react.useMemo)(() => contentParts(content), [content]);
+       const prepared = (0, react.useMemo)(() => ({
+@@ -5516,6 +5563,7 @@
+           fallback: null
+         }), renderFactorySlot("conversation.chat.user.content", {
+           content: prepared,
++          footer,
+           loadImage,
+           facts,
+           interactive
+@@ -5547,11 +5595,13 @@
+       submission,
+       loadImage,
+       renderFactorySlot,
+-      t
++      t,
++      footer = null
+     }) {
+       return (0, react_jsx_runtime.jsx)(UserStyleBubble, {
+         node: UNDECORATED_ROW,
+         renderSlotChain: NO_MESSAGE_SOURCE,
++        footer,
+         content: (0, react.useMemo)(() => submission.text === "" ? [] : [{
+           type: "text",
+           text: submission.text
+@@ -5594,13 +5644,15 @@
+       renderFactorySlot,
+       loadImage,
+       renderSlotChain,
+-      t
++      t,
++      messageFooter = null
+     }) {
+       const data = node.data;
+       return (0, react_jsx_runtime.jsx)(UserStyleBubble, {
+         node,
+         renderSlotChain,
+         content: data.content,
++        footer: messageFooter,
+         interactive: true,
+         renderFactorySlot,
+         loadImage,
+@@ -5797,6 +5849,15 @@
+       loadImage
+     }) {
+       const nodeStore = useChat(snapshot => snapshot.nodes);
++      const hasMore = useChat(snapshot => snapshot.hasMore);
++      const order = useChat(snapshot => snapshot.order);
++      const {
++        leadingUserKey,
++        leadingPendingId
++      } = openingUserMessageTarget(hasMore, order, key => nodeStore.get(key)?.kind, pendingInputs);
++      const messageFooter = leadingUserKey !== null || leadingPendingId !== null ? renderSlot("conversation.chat.userMessageFooter", {
++        leading: true
++      }) : null;
+       const running = useSession(snapshot => snapshot.running);
+       const disconnected = useConnectionState(state => state === "disconnected" || state === "connecting");
+       const latestTurnAnchor = useChat(snapshot => snapshot.navigation.items().at(-1)?.anchorKey);
+@@ -5834,6 +5895,8 @@
+               ...seatProps,
+               key: chatRenderKey(entry),
+               nodeKey: entry.key,
++              leadingUserKey,
++              messageFooter,
+               ...(entry.groupPart === void 0 ? {} : {
+                 groupPart: entry.groupPart
+               })
+@@ -5857,6 +5920,7 @@
+       for (const [index, item] of pendingInputs.entries()) {
+         const row = isLocalSubmission(item) ? (0, react_jsx_runtime.jsx)(PendingSubmissionBubble, {
+           submission: item,
++          footer: item.requestId === leadingPendingId ? messageFooter : null,
+           loadImage,
+           renderFactorySlot,
+           t
+@@ -6060,7 +6124,8 @@
+       "message.failure.accountSignedOut": "任务已因退出 DeepSeek 登录而停止。",
+       "message.failure.interrupted": "DSH 进程在本轮完成前退出（例如被强制结束、崩溃或关闭超时），重新启动后本轮已中止。未完成的工具调用结果未知。",
+       "message.failure.accountSignInRequired": "请先登录 DeepSeek，并确认请求地址支持账号认证。",
+-      "message.failure.quota": "当前请求的额度已用尽",
++      "message.failure.quota": "账户额度或余额不足，请充值或检查服务商的用量限制。",
++      "message.failure.forbidden": "模型服务商拒绝了本次请求，请检查账号权限、地区限制或模型开通情况。",
+       "message.turnError": "本轮运行失败",
+       "message.maxTokens": "已达到输出 token 上限",
+       "message.maxTokens.hint": "回答被截断，已有输出保留在对话中。发送“继续”可让模型接着输出。",
+@@ -6269,7 +6334,8 @@
+       "message.failure.accountSignedOut": "Stopped because you signed out of DeepSeek.",
+       "message.failure.interrupted": "The DSH process exited before this turn finished (for example, it was killed, crashed, or timed out while shutting down), so the turn was closed when DSH restarted. Unfinished tool calls have unknown outcomes.",
+       "message.failure.accountSignInRequired": "Sign in to DeepSeek and ensure the request destination supports account authentication.",
+-      "message.failure.quota": "Request quota exhausted.",
++      "message.failure.quota": "Your account has insufficient quota or balance. Add credits or check your provider's usage limits.",
++      "message.failure.forbidden": "The model provider denied this request. Check your account permissions, region, or model access.",
+       "message.turnError": "This turn failed",
+       "message.maxTokens": "Output token limit reached",
+       "message.maxTokens.hint": "The reply was cut off; earlier output is preserved in the conversation. Send \"continue\" to let the model resume.",
+@@ -8450,6 +8516,14 @@
+       const assistantActions = messageId === void 0 ? null : renderSlot("conversation.chat.assistant-actions", {
+         messageId
+       });
++      const speed = assistantSpeed(usageOutputTokens(closing.finalNode.usage), closing.finalNode.timing?.firstTokenTime != null ? Math.max(0, closing.finalNode.timing.completedTime - closing.finalNode.timing.firstTokenTime) : null);
++      const speedLabel = speed.tokensPerSecond === null ? null : (0, react_jsx_runtime.jsx)("span", {
++        className: MessageIconActions_module_css_default.speed,
++        title: assistantSpeedTitle(speed, t.locale === "zh" ? "zh" : "en"),
++        "aria-label": formatAssistantTokensPerSecond(speed.tokensPerSecond, t.locale === "zh" ? "zh" : "en"),
++        "data-assistant-speed": true,
++        children: formatAssistantTokensPerSecond(speed.tokensPerSecond, t.locale === "zh" ? "zh" : "en")
++      });
+       return (0, react_jsx_runtime.jsxs)("div", {
+         className: TurnTailNodeView_module_css_default.root,
+         "data-turn-tail": data.turn,
+@@ -8463,7 +8537,9 @@
+           } : void 0,
+           branchUnavailable: data.branchUnavailable || hasLaterChatNode,
+           className: TurnTailNodeView_module_css_default.actions,
+-          extraActions: assistantActions,
++          extraActions: (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, {
++            children: [speedLabel, assistantActions]
++          }),
+           usageAction: detailed && data.tokenUsage !== void 0 ? (0, react_jsx_runtime.jsx)(TurnUsagePanel, {
+             usage: data.tokenUsage,
+             t
+@@ -8796,8 +8872,11 @@
+       ellipsis = false,
+       renderSlot,
+       renderFactorySlot,
+-      t
++      t,
++      footer = null,
++      onOpenUploadedFile
+     }) {
++      const [openError, setOpenError] = (0, react.useState)(null);
+       const {
+         text,
+         attachments,
+@@ -8808,7 +8887,7 @@
+       const truncated = total => t("json.truncated", {
+         total
+       });
+-      const showBubble = text !== "" || extraBlocks.length > 0;
++      const showBubble = text !== "" || extraBlocks.length > 0 || footer != null;
+       return (0, react_jsx_runtime.jsxs)("div", {
+         className: MessageItem_module_css_default.userStack,
+         children: [attachments.length > 0 && (0, react_jsx_runtime.jsx)("div", {
+@@ -8821,8 +8900,18 @@
+               align: "end",
+               compact: compactImages
+             })
+-          }, `image:${index}`) : (0, react_jsx_runtime.jsxs)("span", {
+-            className: MessageItem_module_css_default.fileCard,
++          }, `image:${index}`) : (0, react_jsx_runtime.jsxs)(onOpenUploadedFile !== void 0 && attachment.file.attachmentId !== void 0 ? "button" : "span", {
++            type: onOpenUploadedFile !== void 0 && attachment.file.attachmentId !== void 0 ? "button" : void 0,
++            style: onOpenUploadedFile !== void 0 && attachment.file.attachmentId !== void 0 ? {
++              cursor: "pointer",
++              font: "inherit",
++              color: "inherit",
++              textAlign: "left"
++            } : void 0,
++            onClick: onOpenUploadedFile !== void 0 && attachment.file.attachmentId !== void 0 ? () => {
++              onOpenUploadedFile(attachment.file.attachmentId).catch(error => setOpenError(openFailureMessage(error, t("fileOpen.unknown"))));
++            } : void 0,
++            className: MessageItem_module_css_default.fileCard + (onOpenUploadedFile !== void 0 && attachment.file.attachmentId !== void 0 ? " dshUploadedFileButton" : ""),
+             title: attachment.file.name,
+             children: [(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.FileTypeIcon, {
+               path: attachment.file.name,
+@@ -8850,7 +8939,10 @@
+             label: t("message.extraBlock"),
+             payload: block,
+             truncatedLabel: truncated
+-          }, index))]
++          }, index)), footer]
++        }), openError !== null && (0, react_jsx_runtime.jsx)("div", {
++          role: "alert",
++          children: openError
+         }), referenceLabels.length > 0 && (0, react_jsx_runtime.jsx)("div", {
+           className: MessageItem_module_css_default.referenceSummary,
+           children: t("message.referenceSummary", {
+@@ -8863,6 +8955,23 @@
+       if (typeof usage !== "object" || usage === null) return null;
+       const value = usage.outputTokens;
+       return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
++    }
++    function assistantSpeed(outputTokens, decodeMs) {
++      const tokens = typeof outputTokens === "number" && Number.isFinite(outputTokens) && outputTokens >= 0 ? outputTokens : null;
++      const decode = typeof decodeMs === "number" && Number.isFinite(decodeMs) && decodeMs > 0 ? decodeMs : null;
++      return {
++        outputTokens: tokens,
++        decodeMs: decode,
++        tokensPerSecond: tokens !== null && decode !== null ? tokens / (decode / 1000) : null
++      };
++    }
++    function formatAssistantTokensPerSecond(value, locale) {
++      if (value === null) return locale === "zh" ? "速度未记录" : "Speed unavailable";
++      return `${value.toFixed(1)} tok/s`;
++    }
++    function assistantSpeedTitle(reading, locale) {
++      if (reading.outputTokens === null || reading.decodeMs === null) return void 0;
++      return locale === "zh" ? `本条回答生成 ${reading.outputTokens} tokens，解码耗时 ${(reading.decodeMs / 1000).toFixed(1)} 秒` : `${reading.outputTokens} output tokens over ${(reading.decodeMs / 1000).toFixed(1)} s of decode`;
+     }
+     function assistantStepReading(node) {
+       const timing = node.timing;
+@@ -14309,7 +14418,7 @@
+         }) => useGroupAction
+       }
+     };
+-    const inject = ["slots", "sessions", "uiWorkspace", "uiSession", "uiConversation", "locale", "configForms", "connection", "remote", "remote.session", "sidebarRight", "fileDrag"];
++    const inject = ["slots", "sessions", "uiWorkspace", "uiSession", "uiConversation", "locale", "configForms", "connection", "remote", "remote.session", "sidebarRight", "fileDrag", "sidebarRightTabs"];
+     function apply(ctx) {
+       const quotaNotice = (0, _deepseek_ai_dsh_client_store.createSnapshotStore)(null);
+       let quotaNoticeSeq = 0;
+@@ -14410,6 +14519,16 @@
+         }, LinkOpeningRow));
+       });
+       const transcriptView = new TranscriptViewPolicy(chatSettings, "dshDesktop" in globalThis ? "standard" : DEFAULT_TRANSCRIPT_VIEW_MODE);
++      ctx.provide("openUploadedAttachment", {
++        open: async (sessionId, attachmentId) => {
++          const binding = ctx.sessions.binding(sessionId);
++          if (binding === void 0) throw new Error(`ui-chat: unknown session "${sessionId}"`);
++          const result = await binding.session.readFileHostPath(attachmentId);
++          if (!result.ok) throw new Error(`${result.error.code}: ${result.error.message}`);
++          const cwd = ctx.sessions.list.getSnapshot().byId[sessionId]?.cwd;
++          await openResolvedHostFile(ctx, sessionId, cwd, result.value.path);
++        }
++      });
+       const presentation = derivePresentationPolicy(transcriptView.mode, transcriptView.collapseTiming, transcriptView.foldedReplies);
+       const performancePolicy = new PerformanceUsagePolicy(chatSettings);
+       ctx.effect(() => () => {
+@@ -14422,6 +14541,9 @@
+         name: "conversation.chat.user.content",
+         scope: "session",
+         locale: NS,
++        inject: sessionId => ({
++          onOpenUploadedFile: attachmentId => ctx.get("openUploadedAttachment").open(sessionId, attachmentId)
++        }),
+         children: {
+           "conversation.chat.user.images": {
+             kind: "single",
+@@ -14483,6 +14605,10 @@
+         locale: NS,
+         store: chatStore,
+         children: {
++          "conversation.chat.userMessageFooter": {
++            kind: "list",
++            scope: "session"
++          },
+           "conversation.chat.node": {
+             kind: "keyed",
+             scope: "session",
+@@ -14539,13 +14665,27 @@
+               dispatchInteraction: gesture => ctx.uiConversation.interactions.dispatch(sessionId, gesture),
+               openFile: async (path, options) => {
+                 const cwd = ctx.sessions.list.getSnapshot().byId[sessionId]?.cwd;
+-                const url = fileAddressFor(sessionId, cwd, resolveWorkspacePath(session.projections.faceOf("workingDirectory").getSnapshot() ?? void 0, path));
+-                if (options?.line === void 0) ctx.sidebarRight.openResource(url);else ctx.sidebarRight.openResource(url, {
+-                  params: {
+-                    line: options.line
+-                  }
++                const resolved = resolveWorkspacePath(session.projections.faceOf("workingDirectory").getSnapshot() ?? void 0, path);
++                if (options?.revealInFileManager === true) {
++                  const opened = await ctx.remote.session.openWorkspacePath({
++                    path: hostPathForOpen(cwd, resolved)
++                  });
++                  if (!opened.ok) throw opened.error;
++                  return;
++                }
++                const byName = await session.readFileHostPath({
++                  name: path
+                 });
+-                await Promise.resolve();
++                if (byName.ok) {
++                  await openResolvedHostFile(ctx, sessionId, cwd, byName.value.path);
++                  return;
++                }
++                await openResolvedHostFile(ctx, sessionId, cwd, hostPathForOpen(cwd, resolved), options);
++              },
++              openUploadedFile: async attachmentId => {
++                const opener = ctx.get("openUploadedAttachment");
++                if (opener === void 0) throw new Error("ui-chat: openUploadedAttachment is unavailable");
++                await opener.open(sessionId, attachmentId);
+               },
+               resolveFilePath: sessionFilePath(ctx, sessionId),
+               openExternalLink: url => {
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contract/slots.d.ts b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contract/slots.d.ts
+--- a/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contract/slots.d.ts
++++ b/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/types/client/contract/slots.d.ts
+@@ -36,12 +36,18 @@
+ export interface OpenFileOptions {
+     /** 1-based line to reveal; absent = the file's beginning. */
+     readonly line?: number;
++    /**
++     * Open the path in the system file manager instead of the document preview.
++     * Directory-shaped inline references set this so a missing folder does not
++     * become a "file not found" preview tab.
++     */
++    readonly revealInFileManager?: boolean;
+ }
+ /** Owner currency of the completed-Turn extension chain. */
+ export interface TurnTailOwnerProps {
+     turn: TurnLocation;
+     seq: number;
+-    openFile: (path: string) => void;
++    openFile: (path: string, options?: OpenFileOptions) => void;
+ }
+ /** Owner currency of finalized-assistant actions. */
+ export interface AssistantActionOwnerProps {
+@@ -189,6 +195,7 @@
+ }
+ /** Stable owner currency delivered to a keyed Chat renderer. */
+ export interface ChatNodeOwnerProps {
++    messageFooter?: React.ReactNode;
+     /** Renderer-owned Node portion selected by the grouping Definition. */
+     groupPart?: string;
+     cwd?: string | undefined;
+@@ -219,6 +226,7 @@
+ }
+ /** Public content rendering input; reference renderers own their injected actions. */
+ export interface UserContentInput extends Pick<ChatNodeOwnerProps, 'loadImage'>, Pick<UserTextInput, 'interactive' | 'ellipsis'> {
++    readonly footer?: React.ReactNode;
+     readonly content: UserContentData;
+     /** Transform inputs passed unchanged to UserText, separate from summary and rendering props. */
+     readonly facts: Readonly<Partial<UserTextFacts>>;
+@@ -318,11 +326,16 @@
+     readonly deferCollapse: boolean;
+ }
+ /** Full props of the Chat-owned flow renderer. */
+-export type ChatFlowSlotProps = PropsRuntime<'conversation.chat.flow'> & PropsRenderSlots<'conversation.chat.node'> & PropsRenderFactories & PropsStore<ChatStore> & InjectFace<ChatFlowDataInjected> & PropsLocale<'chat'>;
++export type ChatFlowSlotProps = PropsRuntime<'conversation.chat.flow'> & PropsRenderSlots<'conversation.chat.node' | 'conversation.chat.userMessageFooter'> & PropsRenderFactories & PropsStore<ChatStore> & InjectFace<ChatFlowDataInjected> & PropsLocale<'chat'>;
+ /** Full Chat view props. */
+ export type ChatViewSlotProps = PropsRuntime<'conversation.view'> & PropsRenderSlots<'conversation.chat.flow' | 'conversation.chat.text-interaction' | 'conversation.chat.markdown.fence'> & PropsStore<ChatStore> & InjectFace<ChatViewInjected> & PropsLocale<'chat'>;
+ /** Full props shared by the user and output image entries. */
+ export type MessageImagesProps = PropsRuntime<'conversation.chat.user.images' | 'conversation.chat.message.images'> & PropsRenderFactories;
++/** Owner currency of the opening user-message footer. */
++export interface UserMessageFooterOwnerProps {
++    /** True only for the loaded conversation's first user message. */
++    readonly leading: true;
++}
+ declare module '@deepseek-ai/dsh-client-ui-slots' {
+     interface SessionStandardProps {
+         /** Selector hook over the current Conversation binding's Chat target. */
+@@ -418,6 +431,16 @@
+             owner: MessageImagesOwnerProps;
+         };
+         /**
++         * Ordered contributions under the loaded conversation's first user message.
++         * The host renders nothing when older history is still paged out, and mounts
++         * the same slot on the opening echo until the durable user node arrives.
++         */
++        'conversation.chat.userMessageFooter': {
++            kind: 'list';
++            scope: 'session';
++            owner: UserMessageFooterOwnerProps;
++        };
++        /**
+          * Command row keyed by the command name. The component receives the folded
+          * command lifecycle and linked compaction when present. Reusing a key
+          * replaces that command renderer; an unoccupied key uses the generic card.

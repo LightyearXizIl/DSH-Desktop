@@ -1,3 +1,4 @@
+import { declaration, jsFragment } from './bundle-source'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -55,18 +56,10 @@ type ReasoningHelpers = {
 
 async function loadReasoningHelpers(): Promise<ReasoningHelpers> {
   const client = await readFile(settingsModelsClient, 'utf8')
-  const parseSource = client.match(
-    /function parseEffortList\(text\) \{[\s\S]*?\n\t\t\}/
-  )?.[0]
-  const configuredSource = client.match(
-    /function configuredReasoningEfforts\(model\) \{[\s\S]*?\n\t\t\}/
-  )?.[0]
-  const idsSource = client.match(
-    /function reasoningEffortIds\(model\) \{[\s\S]*?\n\t\t\}/
-  )?.[0]
-  const nextSource = client.match(
-    /function nextReasoningEfforts\(model, ids\) \{[\s\S]*?\n\t\t\}/
-  )?.[0]
+  const parseSource = declaration(client, 'parseEffortList')
+  const configuredSource = declaration(client, 'configuredReasoningEfforts')
+  const idsSource = declaration(client, 'reasoningEffortIds')
+  const nextSource = declaration(client, 'nextReasoningEfforts')
 
   expect(parseSource).toBeDefined()
   expect(configuredSource).toBeDefined()
@@ -80,21 +73,11 @@ async function loadReasoningHelpers(): Promise<ReasoningHelpers> {
 }
 
 function customProviderCardSource(client: string): string {
-  const start = client.indexOf('function CustomProviderCard(props) {')
-  const end = client.indexOf('\n\t\t//#endregion', start)
-
-  expect(start).toBeGreaterThanOrEqual(0)
-  expect(end).toBeGreaterThan(start)
-  return client.slice(start, end)
+  return declaration(client, 'CustomProviderCard')
 }
 
 function reasoningFieldSource(client: string): string {
-  const start = client.indexOf('function ModelReasoningEffortsField(props) {')
-  const end = client.indexOf('\n\t\t//#endregion', start)
-
-  expect(start).toBeGreaterThanOrEqual(0)
-  expect(end).toBeGreaterThan(start)
-  return client.slice(start, end)
+  return declaration(client, 'ModelReasoningEffortsField')
 }
 
 const staleReasoningWrite = ['patch(index, { ', 'reasoning: next'].join('')
@@ -214,12 +197,8 @@ describe('settings model reasoning effort field', () => {
     expect(client).toMatch(
       /props\.onChange\(nextReasoningEfforts\(props\.model, parseEffortList\(event\.target\.value\)\)\);/
     )
-    expect(client).toContain(
-      'patch(index, { reasoningEfforts: next, reasoning: void 0 });'
-    )
-    expect(customProviderCard).toContain(
-      'models: models.map((model) => ({ ...model }))'
-    )
+    expect(client).toMatch(jsFragment('patch(index, { reasoningEfforts: next, reasoning: void 0 });'))
+    expect(customProviderCard).toMatch(jsFragment('models: models.map((model) => ({ ...model }))'))
   })
 
   it('removes stale default UI and keeps the levels copy', async () => {

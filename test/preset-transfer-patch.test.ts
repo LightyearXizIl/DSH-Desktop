@@ -1,3 +1,4 @@
+import { jsFragment } from './bundle-source'
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -574,9 +575,9 @@ describe('agent preset package transfer', () => {
       'utf8'
     )
 
-    expect(patch).toContain('const previewImport = async (file) =>')
+    expect(patch).toMatch(jsFragment('const previewImport = async (file) =>'))
     expect(patch).toContain('const confirmImport = async () =>')
-    expect(patch).toContain('const exportPreset = async (id) =>')
+    expect(patch).toMatch(jsFragment('const exportPreset = async (id) =>'))
     expect(patch).toContain('Custom presets can run tools and commands')
     expect(patch).toContain('自定义预设可以使用与 Agent 相同权限的工具和命令')
     expect(patch).toContain('importDraft.conflict')
@@ -603,7 +604,7 @@ describe('agent preset package transfer', () => {
       'utf8'
     )
 
-    expect(patch).toContain('type: "search", value: search')
+    expect(patch).toMatch(jsFragment('type: "search", value: search'))
     expect(patch).toContain('isBuiltInPreset(row) === builtIn')
     expect(patch).toContain('presetDisplayText(row, t).name')
     expect(patch).toContain('Awesome preset')

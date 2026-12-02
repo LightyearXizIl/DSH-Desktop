@@ -158,9 +158,13 @@ export async function apply(ctx) {
       console.log('OFFICE_PROBE:' + JSON.stringify({ names: skills.map(skill => skill.name), deps, content: loaded.content }))
       ctx.connection.fetch.register({ path: '/api/office-probe', methods: ['POST'], requestBody: 'buffered', async fetch(request) {
         const { payload } = await request.json(); const signal = request.signal; const endpoint = payload.endpoint
-        if (endpoint !== 'prepare') throw new Error('Unknown probe')
         const resolved = await ctx.sessionController.resolveAgent(payload.sessionId)
         if (resolved.error) throw new Error(JSON.stringify(resolved.error))
+        if (endpoint === 'native-tools') {
+          const names = ['office_render', 'office_recalculate', 'office_convert'].filter(name => ctx.tools.get(name, resolved.agent))
+          return Response.json({ type: 'server-response', rpcId: 'native-tools', result: { ok: true, value: names } })
+        }
+        if (endpoint !== 'prepare') throw new Error('Unknown probe')
         const { setSandboxMode } = await import(${JSON.stringify(pathToFileURL(join(root, 'node_modules/@deepseek-ai/dsh-sandbox-policy/lib/index.js')).href)})
         setSandboxMode(resolved.agent.session, 'workspace-write')
         if (payload.cwd) await ctx.workingDirectory.set(resolved.agent, payload.cwd, signal)
@@ -205,7 +209,7 @@ export async function apply(ctx) {
     expect(probe.names).toEqual(expect.arrayContaining(['office-docx', 'office-pptx', 'office-xlsx']))
     expect(probe.deps.python).toContain(join(root, '.build/office-runtime'))
     expect(probe.content).toContain('Compress-Archive')
-    expect(probe.content).toContain('ELECTRON_RUN_AS_NODE=1')
+    expect(probe.content).toContain('office_render')
     const login = await fetch(`${snapshot.url}/?token=${encodeURIComponent(snapshot.authToken)}`, { redirect: 'manual' })
     const cookie = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
     const rpc = async (method, request) => {
@@ -252,6 +256,7 @@ export async function apply(ctx) {
     const officeCatalog = await officeRpc('catalog', {})
     expect(officeCatalog.templates).toHaveLength(7)
     const officeSession = await rpc('session/create', { cwd: neutral })
+    expect(await officeRpc('native-tools', { sessionId: officeSession.sessionId }, 'office-probe')).toEqual(['office_render', 'office_recalculate', 'office_convert'])
     const changedDirectory = join(neutral, 'worktree')
     await mkdir(changedDirectory)
     await officeRpc('mode', { sessionId: officeSession.sessionId, mode: 'word' })

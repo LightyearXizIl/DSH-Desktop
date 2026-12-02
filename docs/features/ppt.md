@@ -19,7 +19,7 @@
 
 ## 预览链路
 
-预览使用实际转换输出：PPTX → LibreOffice PDF → PDFium 页图。首页单独处理，后续最多 8 页一批，两个有界 Office 槽交替导出 PDF 与光栅化，每张 PNG 写好就发布进度；逐页通知依赖 `@deepseek-ai/libreoffice-kit@0.1.5` 补丁（见 [补丁清单](../harness/patch-inventory.md)）。
+预览使用实际转换输出：PPTX → LibreOffice PDF → PDFium 页图。首页单独处理，后续最多 8 页一批，两个有界 Office 槽交替导出 PDF 与光栅化，每张 PNG 写好就发布进度；逐页通知依赖 `@deepseek-ai/libreoffice-kit@0.2.3` 补丁（见 [补丁清单](../harness/patch-inventory.md)）。
 
 ## 已定位的转换根因
 

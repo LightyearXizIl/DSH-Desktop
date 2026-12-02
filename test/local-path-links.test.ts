@@ -1,3 +1,4 @@
+import { jsFragment } from './bundle-source'
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { patchPath } from './patch-path'
@@ -76,14 +77,14 @@ describe('assistant local path links', () => {
     // Upstream bails out of `forClosing` when the turn produced and presented
     // nothing; the patch drops that guard so a mention still resolves against
     // an empty deliverable set.
-    expect(patch).toContain('-\t\t\t\tif (paths === null && presented.length === 0) return void 0;')
+    expect(patch).toMatch(jsFragment('-\t\t\t\tif (paths === null && presented.length === 0) return void 0;'))
     expect(primitives).toContain('mention.kind === "folder" ? "folder"')
     expect(primitives).toContain('kind?: "file" | "folder"')
     expect(chat).toContain('options?.revealInFileManager === true')
     // Harness 0.2.2 resolves a relative mention against the Session's current
     // working directory before opening it; the folder and file openers follow.
     expect(chat).toContain('const resolved = resolveWorkspacePath(session.projections.faceOf("workingDirectory").getSnapshot() ?? void 0, path);')
-    expect(chat).toContain('openWorkspacePath({ path: hostPathForOpen(cwd, resolved) })')
+    expect(chat).toMatch(jsFragment('openWorkspacePath({ path: hostPathForOpen(cwd, resolved) })'))
     expect(chat).toContain('openResolvedHostFile(ctx, sessionId, cwd, hostPathForOpen(cwd, resolved), options)')
     expect(chat).toContain('if (!opened.ok) throw opened.error')
     expect(chat).toContain('requestOpenFile(fileOpenError.path, fileOpenError.options)')

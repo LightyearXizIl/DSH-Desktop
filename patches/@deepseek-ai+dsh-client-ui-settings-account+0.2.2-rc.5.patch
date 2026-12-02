@@ -1,0 +1,31 @@
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-account/lib/client.js b/node_modules/@deepseek-ai/dsh-client-ui-settings-account/lib/client.js
+--- a/node_modules/@deepseek-ai/dsh-client-ui-settings-account/lib/client.js
++++ b/node_modules/@deepseek-ai/dsh-client-ui-settings-account/lib/client.js
+@@ -4564,6 +4564,7 @@
+       ctx.effect(() => () => {
+         revision++;
+       }, "account: details request lifetime");
++      let openedSignInAttempt;
+       ctx.remoteAccess.whenAccess("account/watch", function* () {
+         const stream = ctx.remote.$stream({
+           name: "account",
+@@ -4623,6 +4624,19 @@
+             });
+             browser.update(view);
+             frame.accept();
++            if (desktop) {
++              const attempt = view.attempt;
++              const authorizeUrl = attempt?.authorizeUrl;
++              if (attempt?.phase === "waiting-browser" && typeof authorizeUrl === "string" && authorizeUrl !== "" && openedSignInAttempt !== attempt.id) {
++                openedSignInAttempt = attempt.id;
++                const openExternal = globalThis.dshDesktop?.openExternal;
++                if (typeof openExternal === "function") {
++                  void openExternal(authorizeUrlWithTheme(authorizeUrl, ctx.theme.getTheme().active.colorScheme)).catch(() => {
++                    openedSignInAttempt = void 0;
++                  });
++                }
++              }
++            }
+             ctx.emit("account-ui/change", snapshot, reset);
+             if (initialize) (async () => {
+               try {

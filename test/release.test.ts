@@ -13,7 +13,7 @@ const releaseAssets = [
 ]
 
 /** The exact Harness build every `@deepseek-ai/dsh-*` production dep is pinned to. */
-const HARNESS_VERSION = '0.2.2-rc.1'
+const HARNESS_VERSION = '0.2.2-rc.5'
 
 describe('GitHub release contract', () => {
   it('keeps the package and lockfile versions aligned', async () => {
@@ -572,26 +572,22 @@ describe('GitHub release contract', () => {
     expect(installer).not.toMatch(/Add-MpPreference|HKLM|ExecShell\s+"runas"/)
   })
 
-  it('routes stable downloads through the website and previews through GitHub', async () => {
-    const readmes = await Promise.all(
-      ['README.md', 'README.zh.md', 'README.ja.md', 'README.ru.md', 'README.es.md', 'README.pt.md'].map((file) =>
-        readFile(path.join(projectRoot, file), 'utf8')
-      )
-    )
-
-    for (const readme of readmes) {
-      expect(readme).toMatch(/https:\/\/(?:www\.)?dshdesktop\.com\/(?:#download|zh\/)/)
+  it.each(['README.md', 'README.zh.md', 'README.ja.md', 'README.ru.md', 'README.es.md', 'README.pt.md'])(
+    '%s directs Windows installer downloads to this repository’s GitHub Releases page',
+    async (file) => {
+      const readme = await readFile(path.join(projectRoot, file), 'utf8')
+      const download = readme.split(/\r?\n\s*\r?\n/).find(paragraph => paragraph.includes('dsh-desktop-windows-x64-setup.exe'))
+      expect(download).toMatch(/\[[^\]\r\n]+\]\(https:\/\/github\.com\/LightyearXizIl\/DSH-Desktop\/releases\)/)
       expect(readme).not.toContain('| Platform | Package | Download |')
       expect(readme).not.toContain('| 平台 | 安装包 | 下载 |')
       expect(readme).not.toContain('Coming soon')
       expect(readme).not.toContain('即将发布')
-      expect(readme).toContain('https://github.com/LightyearXizIl/DSH-Desktop/releases')
       expect(readme).toContain('**Pre-release**')
       for (const asset of releaseAssets) {
         expect(readme).not.toContain(`releases/latest/download/${asset}`)
       }
     }
-  })
+  )
 })
 
 describe('prerelease parity workflow', () => {

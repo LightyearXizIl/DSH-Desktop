@@ -149,7 +149,7 @@ async function openMenu() {
       load: () => undefined,
       select,
       t: (key: string) => key,
-      renderSlot: (_name: string, _props: unknown, options: { fallback: unknown }) => options.fallback,
+      renderSlot: (_name: string, _props: unknown, options?: { fallback: unknown }) => options?.fallback ?? null,
     }))
   })
   const trigger = host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')

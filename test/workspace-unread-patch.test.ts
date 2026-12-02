@@ -1,3 +1,4 @@
+import { declaration, jsFragment } from './bundle-source'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import vm from 'node:vm'
@@ -10,11 +11,7 @@ const desktopPath = path.join(projectRoot, 'packages/dsh-desktop-client-ui/clien
 describe('workspace session unread markers', () => {
   it('uses the existing persisted view key and upgrades older snapshots on write', async () => {
     const source = await readFile(workspacePath, 'utf8')
-    const start = source.indexOf('function createWorkspaceViewStore() {')
-    const end = source.indexOf('\n\t\t//#endregion', start)
-    expect(start).toBeGreaterThan(-1)
-    expect(end).toBeGreaterThan(start)
-    const spec = vm.runInNewContext(`(() => { ${source.slice(start, end)}; return createWorkspaceViewStore() })()`, {
+    const spec = vm.runInNewContext(`(() => { ${declaration(source, 'createWorkspaceViewStore')}; return createWorkspaceViewStore() })()`, {
       _deepseek_ai_dsh_client_store: { defineStore: (value: unknown) => value }
     }) as {
       init: () => { unreadSessionIds: string[] }
@@ -44,12 +41,8 @@ describe('workspace session unread markers', () => {
     // and the "..." trigger) and renders the legacy menu contributions inside it
     // from the captured target alone. The row no longer hands them its unread
     // state, so the patched SessionMenu reads it from the browser store.
-    const start = workspace.indexOf('function SessionMenu(')
-    const end = workspace.indexOf('//#endregion', start)
-    expect(start).toBeGreaterThan(-1)
-    expect(end).toBeGreaterThan(start)
     type MenuProps = { sessionId: string; displayTitle: string; unread: boolean; onUnreadChange: (id: string, unread: boolean) => void }
-    const SessionMenu = vm.runInNewContext(`(() => { ${workspace.slice(start, end)}; return SessionMenu })()`, {
+    const SessionMenu = vm.runInNewContext(`(() => { ${declaration(workspace, 'SessionMenu')}; return SessionMenu })()`, {
       react: { useMemo: (compute: () => unknown) => compute() }
     }) as (props: Record<string, unknown>) => unknown
     const marked: string[] = []
@@ -101,8 +94,8 @@ describe('workspace session unread markers', () => {
 
   it('renders an unread indicator and clears the marker when opening a session', async () => {
     const source = await readFile(workspacePath, 'utf8')
-    expect(source).toContain('StateDot, { state: "done" }')
-    expect(source).toContain('style: unread ? { fontWeight: 600 } : void 0')
+    expect(source).toMatch(jsFragment('StateDot, { state: "done" }'))
+    expect(source).toMatch(jsFragment('style: unread ? { fontWeight: 600 } : void 0'))
     expect(source).toContain('children: t("status.unread")')
     expect(source).toContain('this.view.markSessionRead(target)')
     expect(source).toContain('this.view.markSessionRead(sessionId)')

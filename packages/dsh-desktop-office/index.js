@@ -12,9 +12,8 @@ export const inject = ['skills']
 
 /** Installation-owned resources; neither Profile paths nor cwd are anchors. */
 export async function apply(ctx, config) {
-  if (!config || typeof config.resources !== 'string' || !isAbsolute(config.resources)
-    || typeof config.cli !== 'string' || !isAbsolute(config.cli)) {
-    throw new Error('desktop-office: absolute resources and CLI paths are required')
+  if (!config || typeof config.resources !== 'string' || !isAbsolute(config.resources)) {
+    throw new Error('desktop-office: an absolute resources path is required')
   }
   // Validate the immutable payload at activation; tool calls still use upstream
   // validation and retry behavior. Safe Mode omits this optional composition.
@@ -22,8 +21,7 @@ export async function apply(ctx, config) {
   await ctx.plugin(workspaceDependencies, { source: join(config.resources, 'primary-runtime') })
   await ctx.plugin(officeSkills, {
     assetRoot: join(config.resources, 'office-skills'),
-    node: process.execPath,
-    cli: config.cli
+    pythonEnvironment: 'workspace-dependencies'
   })
   registerBusinessSkills(ctx, join(config.resources, 'business-skills'))
   const library = await createTemplateLibrary(join(config.resources, 'templates'))

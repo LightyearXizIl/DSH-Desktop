@@ -1,3 +1,4 @@
+import { jsFragment } from './bundle-source'
 import { readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -327,8 +328,8 @@ describe('DSH Desktop onboarding composition', () => {
       )
     ])
     const gate = 'const onboardingActive = useSessions((state) => state.phase === "ready");'
-    expect(patch).toContain('+\t\t\t' + gate)
-    expect(installed).toContain(gate)
+    expect(patch).toMatch(jsFragment('+' + gate))
+    expect(installed).toMatch(jsFragment(gate))
     expect(installed).not.toContain('state.byId[state.current]?.blank === true));')
   })
 

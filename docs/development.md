@@ -4,11 +4,11 @@ This guide covers local development, validation, patch maintenance, and target-n
 
 ## Prerequisites
 
-- Node.js 22 or later
+- Node.js 24.9.0 or later
 - npm
 - Windows x64 (published target); macOS on Apple Silicon or Intel can still run the source build scripts
 
-This baseline pins `@deepseek-ai/dsh@0.2.2-rc.1`. Windows packages run Harness in Electron Node mode, while macOS uses an Electron UtilityProcess. Both are independent of the Node.js version used to run development commands.
+This baseline pins `@deepseek-ai/dsh@0.2.2-rc.5`. Windows packages run Harness in Electron Node mode, while macOS uses an Electron UtilityProcess. Both are independent of the Node.js version used to run development commands.
 
 ## Local setup
 
@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-`npm ci` runs the repository's `postinstall` hook. It reapplies the tracked `patch-package` patches, installs DSH brand assets into the pinned Harness frontend, and installs Electron.
+`npm ci` runs the repository's `postinstall` hook. With development dependencies installed, it gives compact Harness clients targeted by a patch a reproducible line layout using the pinned Babel parser and generator. It then reapplies the tracked `patch-package` patches, installs DSH brand assets into the pinned Harness frontend, and installs Electron.
 
 Development builds use the separate application name `DSH Desktop Dev` and the separate user-data directory `dsh-desktop-dev`, so they do not reuse production DSH Desktop data. Multiple development worktrees still share that development profile by default; avoid running them at the same time when testing profile, plugin, migration, or recovery changes.
 

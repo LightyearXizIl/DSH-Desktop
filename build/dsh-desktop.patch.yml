@@ -90,9 +90,13 @@
       name: dsh-desktop-preset-transfer
 
 # Offline Office authoring is installation-owned and shared by agent presets.
+# rc.5 also mounts skill-office in the web profile. Desktop owns this provider's
+# assets and lifetime through dsh-desktop-office, including its disabled state.
+- id: skill-office
+  disabled: true
+
 - insert:
     - id: dsh-desktop-office
       name: dsh-desktop-office
       config:
         resources: !!js process.env.DSH_DESKTOP_OFFICE_RESOURCES
-        cli: !!js process.env.DSH_DESKTOP_OFFICE_CLI

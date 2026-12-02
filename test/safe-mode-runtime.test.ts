@@ -71,6 +71,7 @@ registerHooks({ resolve(specifier, context, next) {
     const login = await fetch(`${url}/?token=${encodeURIComponent(token)}`, { redirect: 'manual' })
     const cookie = login.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ')
     const html = await (await fetch(url, { headers: { Cookie: cookie } })).text()
+    expect(html).not.toContain('@deepseek-ai/dsh-client-ui-account-notifications/client.js')
     const scriptUrls = [...html.matchAll(/<script[^>]+src="([^"]+)"/gu)].map((match) => match[1])
     const bootstrap = scriptUrls.find((src) => src?.includes('plugins/??@deepseek-ai/dsh-client-modules/client.js'))
     expect(bootstrap, 'Recovery HTML must preload the client module system').toBeDefined()

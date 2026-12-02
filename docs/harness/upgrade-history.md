@@ -16,7 +16,31 @@ DeepSeek Harness 官方仓库：<https://github.com/deepseek-ai/deepseek-harness
 
 ## 版本时间线
 
-### 0.2.2-rc.1（当前）
+### 0.2.2-rc.5（当前源码）
+
+- 根 manifest 的 221 个直接 Harness 依赖和锁文件中的 336 个 `@deepseek-ai/dsh*` 包统一为 rc.5。开发环境需要 Node.js 24.9 或以上。Windows 开发版继续使用 Electron 43 的 Node 运行 Harness。
+- 上游客户端以压缩 JS 发布。安装时，`scripts/prepare-harness-clients.mjs` 按补丁清单识别目标客户端，用锁定版本的 Babel 生成可重放的行布局，然后应用 30 个 Harness 补丁。账号登录回调随上游迁入 `dsh-deepseek-account`。宿主补充直接依赖 `dsh-error`，供独立 Profile 解析。
+- 普通模式由 Desktop 注册使用安装资源的 Office 技能。Office 和 PPT 共用 LibreOffice Kit 0.2.3，保留逐页预览进度。Office 渲染、转换与重算改走上游原生工具。Safe Mode 同时停用账号设置及依赖它的账号通知客户端。
+- Desktop 版本仍为 0.0.8。此次修改面向源码工作区，已发布的 0.0.8 安装包使用 rc.1。
+
+Windows x64 验收通过 `npm ci`（35 个补丁全部重放）、`npm run typecheck`、`npm run build`、`verify-target` 和 Electron Node 模式 HTTP 探针。使用隔离 Profile 启动真实 Electron 窗口，普通模式和 Safe Mode 均加载工作区及会话输入框。Office 用例覆盖会话级工具发现、逐页 PNG 进度和 DOCX/PPTX/XLSX 转 PDF。本次未构建安装包或实测 macOS。
+
+六份 README 的下载入口分别检查本仓库的 GitHub Releases 链接。修正旧官网断言后，完整 `npm test` 有 2403 项通过、8 项跳过、0 项失败。
+
+<details>
+<summary>本次迁移变动的测试文件（均位于 test/）</summary>
+
+| 范围 | 文件 |
+| --- | --- |
+| 补丁重放与版本 | `prepare-harness-clients.test.mjs`、`patch-runtime-compatibility.test.mjs`、`release.test.ts`，共用源码提取工具 `bundle-source.ts` |
+| 会话、工作区与恢复 | `session-delete-retry.test.ts`、`session-delete-patch.test.ts`、`no-workspace-picker-patch.test.ts`、`workspace-unread-patch.test.ts`、`workbench-navigation.test.mjs`、`workbench-patch-slots.test.mjs`、`safe-mode-runtime.test.ts` |
+| 模型与预设 | `model-picker-patch.test.ts`、`model-reasoning-efforts-patch.test.ts`、`model-selection-stack-patch.test.ts`、`model-settings-catalog-ux-patch.test.ts`、`provider-error-patch.test.ts`、`legacy-preset-migration.test.ts`、`preset-transfer-patch.test.ts` |
+| 主题、导航与文件 | `conversation-input-css.test.ts`、`desktop-onboarding.test.ts`、`desktop-theme.test.ts`、`macos-window-chrome.test.ts`、`file-preview.test.ts`、`local-path-links.test.ts` |
+| Office 与 PPT | `office-engine-resolution.test.ts`、`office-runtime.test.mjs`、`ppt-integration.test.ts` |
+
+</details>
+
+### 0.2.2-rc.1
 
 - 选择 0.2.2-rc.1 而不是更新的 rc.2/rc.3：从 rc.2 起上游把客户端 bundle 发布成压缩后的单行代码（`dsh-client-ui-layout` 由 802 行变为 2 行），按行合并的 `patch-package` 补丁无法维护。之后升级前先确认目标版本的客户端 bundle 是否仍是未压缩产物。npm 的 `latest` 标签当时就指向 rc.1。
 - 328 个 `@deepseek-ai/dsh*` 包统一到 rc.1；cordis 系列随之升级（cordis 4.1.0、loader/include/group/hmr 1.1.0、timer 1.2.0、cosmokit 1.9.0、schemastery 3.19.0），内置包的 cordis / schemastery 声明一起对齐，PPT 运行包的 cordis peer 改为 `~4.0.4 || ~4.1.0`。

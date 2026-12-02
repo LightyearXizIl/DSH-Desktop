@@ -1,0 +1,64 @@
+diff --git a/node_modules/@deepseek-ai/dsh-client-ui-attachment/lib/client.js b/node_modules/@deepseek-ai/dsh-client-ui-attachment/lib/client.js
+--- a/node_modules/@deepseek-ai/dsh-client-ui-attachment/lib/client.js
++++ b/node_modules/@deepseek-ai/dsh-client-ui-attachment/lib/client.js
+@@ -301,7 +301,7 @@
+       const tag = document.createElement("style");
+       tag.dataset.plugin = "@deepseek-ai/dsh-client-ui-attachment";
+       tag.dataset.pluginCss = tagId$2;
+-      tag.textContent = css$2;
++      tag.textContent = css$2 + ".gSkjMW_preview{color:inherit;font:inherit;text-align:left;cursor:pointer;background:0 0;border:0;padding:0}";
+       document.head.appendChild(tag);
+     }
+     var FileCard_module_css_default = {
+@@ -314,6 +314,7 @@
+       "meta": "gSkjMW_meta",
+       "metaFailed": "gSkjMW_metaFailed",
+       "name": "gSkjMW_name",
++      "preview": "gSkjMW_preview",
+       "progressBar": "gSkjMW_progressBar",
+       "progressTrack": "gSkjMW_progressTrack",
+       "remove": "gSkjMW_remove",
+@@ -328,7 +329,8 @@
+       progress,
+       labels,
+       onRemove,
+-      onRetry
++      onRetry,
++      onOpen
+     }) {
+       const extension = (0, _deepseek_ai_dsh_client_ui_primitives.fileExtension)(name).toUpperCase().slice(0, 8);
+       const meta = state === "uploading" ? labels.uploading : state === "error" ? labels.failed : [extension, (0, _deepseek_ai_dsh_client_ui_primitives.fileSizeText)(bytes)].filter(part => part !== "").join(" ");
+@@ -356,9 +358,11 @@
+             className: `${FileCard_module_css_default.meta} ${FileCard_module_css_default.metaFailed}`,
+             children: meta
+           })]
+-        }) : (0, react_jsx_runtime.jsxs)("span", {
+-          className: FileCard_module_css_default.body,
++        }) : (0, react_jsx_runtime.jsxs)(onOpen === void 0 ? "span" : "button", {
++          type: onOpen === void 0 ? void 0 : "button",
++          className: onOpen === void 0 ? FileCard_module_css_default.body : `${FileCard_module_css_default.body} ${FileCard_module_css_default.preview}`,
+           "aria-label": labels.label,
++          onClick: onOpen,
+           children: [(0, react_jsx_runtime.jsx)("span", {
+             className: FileCard_module_css_default.name,
+             children: name
+@@ -1620,6 +1624,7 @@
+       onRemoveAttachment,
+       uploads,
+       onRetryFile,
++      onOpenUploadedFile,
+       uploadFailureText,
+       dropLimits,
+       t,
+@@ -1667,7 +1672,10 @@
+                   },
+                   onRetry: () => {
+                     onRetryFile(attachment.id);
+-                  }
++                  },
++                  onOpen: upload?.status === "ready" && upload.file !== void 0 && onOpenUploadedFile !== void 0 ? () => {
++                    onOpenUploadedFile(upload.file.attachmentId);
++                  } : void 0
+                 });
+               }
+               const upload = uploads[attachment.id];

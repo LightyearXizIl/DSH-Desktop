@@ -1,3 +1,4 @@
+import { declaration, jsFragment } from './bundle-source'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -10,9 +11,7 @@ async function packageClient(name: string, file = 'lib/client.js'): Promise<stri
 describe('uploaded file preview', () => {
   it('propagates native opener failures and preserves preview line options', async () => {
     const chat = await packageClient('dsh-client-ui-chat')
-    const start = chat.indexOf('async function openResolvedHostFile(')
-    const end = chat.indexOf('\n\t\t//#endregion', start)
-    const open = new Function('fileAddressFor', `${chat.slice(start, end)}; return openResolvedHostFile`)(
+    const open = new Function('fileAddressFor', `${declaration(chat, 'openResolvedHostFile')}; return openResolvedHostFile`)(
       () => 'authorized-file-address'
     ) as (ctx: unknown, sessionId: string, cwd: string, path: string, options?: { line: number }) => Promise<void>
     const opened: unknown[] = []
@@ -65,7 +64,7 @@ describe('uploaded file preview', () => {
     expect(chat).toContain('binding.session.readFileHostPath(attachmentId)')
     expect(chat).toContain('openResolvedHostFile(ctx, sessionId, cwd, result.value.path)')
     expect(chat).toContain('sidebarRightTabs.candidates(address)')
-    expect(chat).toContain('ctx.remote.session.openWorkspacePath({ path: hostPath })')
+    expect(chat).toMatch(jsFragment('ctx.remote.session.openWorkspacePath({ path: hostPath })'))
     expect(chat).toContain('ctx.sidebarRight.openResource')
     expect(chat).toContain('"sidebarRightTabs"')
     expect(chat).toContain('opener.open(sessionId, attachmentId)')
@@ -86,7 +85,7 @@ describe('uploaded file preview', () => {
   it('resolves assistant file mentions via unique attachment name before workspace path', async () => {
     const chat = await packageClient('dsh-client-ui-chat')
 
-    expect(chat).toContain('session.readFileHostPath({ name: path })')
+    expect(chat).toMatch(jsFragment('session.readFileHostPath({ name: path })'))
     expect(chat).toContain('openResolvedHostFile(ctx, sessionId, cwd, byName.value.path)')
     expect(chat).not.toContain('openResolvedHostFile(ctx, sessionId, cwd, byName.value.path, options)')
     expect(chat).toContain('hostPathForOpen(cwd, path)')
@@ -143,7 +142,7 @@ describe('uploaded file preview', () => {
     expect(sessionPatch).toContain('image preview alias failed')
     expect(sessionPatch).not.toContain('findStagedFilesByName')
     expect(chatPatch).toContain('openUploadedAttachment')
-    expect(chatPatch).toContain('readFileHostPath({ name: path })')
+    expect(chatPatch).toMatch(jsFragment('readFileHostPath({ name: path })'))
     expect(chatPatch).toContain('openResolvedHostFile(ctx, sessionId, cwd, byName.value.path)')
     expect(chatPatch).not.toContain('openResolvedHostFile(ctx, sessionId, cwd, byName.value.path, options)')
     expect(chatPatch).toContain('openResolvedHostFile')
@@ -164,7 +163,7 @@ describe('uploaded file preview', () => {
       'utf8'
     )
 
-    expect(preview).toContain('renderSlot("sidebar.right.tab.document.unpreviewable", fileOwner)')
+    expect(preview).toMatch(jsFragment('renderSlot("sidebar.right.tab.document.unpreviewable", fileOwner)'))
     expect(desktop).toContain("ctx.slots.inject('sidebar.right.tab.document.unpreviewable'")
     expect(desktop).toContain("'data-textpreview-open-local': true")
     expect(desktop).toContain("ctx.remote.session.openWorkspacePath({ path })")
