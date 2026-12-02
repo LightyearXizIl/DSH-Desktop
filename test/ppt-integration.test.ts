@@ -61,11 +61,11 @@ describe('DSH PPT built-in plugin', () => {
   })
 
   it('ships Harness 0.2.2-compatible peer ranges in both generated packages', async () => {
-    const expected = '^0.1.5-rc.1 || ^0.1.6-alpha.2 || ^0.1.7-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-rc.1'
+    const expected = '^0.1.5-rc.1 || ^0.1.6-alpha.2 || ^0.1.7-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.2 || ^0.2.2-rc.1 || ^0.2.2-rc.4'
     const core = JSON.parse((await artifact('core')).get('package/package.json')!.toString('utf8'))
     const adapter = JSON.parse((await artifact('adapter')).get('package/package.json')!.toString('utf8'))
-    expect(core.peerDependencies['@deepseek-ai/cordis']).toBe('~4.0.4 || ~4.1.0')
-    expect(adapter.peerDependencies['@deepseek-ai/cordis']).toBe('~4.0.4 || ~4.1.0')
+    expect(core.peerDependencies['@deepseek-ai/cordis']).toBe('~4.0.4 || ^4.0.6-alpha.1 || ^4.1.0')
+    expect(adapter.peerDependencies['@deepseek-ai/cordis']).toBe('~4.0.4 || ^4.0.6-alpha.1 || ^4.1.0')
 
     for (const [name, range] of Object.entries(core.peerDependencies as Record<string, string>)) {
       if (name.startsWith('@deepseek-ai/dsh-')) expect(range).toBe(expected)
@@ -197,8 +197,9 @@ describe('DSH PPT built-in plugin', () => {
     const patch = await readFile(patchPath('@deepseek-ai/dsh-client-ui-conversation'), 'utf8')
     expect(client).not.toContain('conversation.hero.modeActions')
     expect(client).not.toContain('heroModeCluster')
-    expect(patch).not.toContain('conversation.hero.modeActions')
-    expect(patch).not.toContain('heroModeCluster')
+    const additions = patch.split('\n').filter(line => line.startsWith('+')).join('\n')
+    expect(additions).not.toContain('conversation.hero.modeActions')
+    expect(additions).not.toContain('heroModeCluster')
     expect(client.split('renderSlot("conversation.hero.options", {})')).toHaveLength(2)
     expect(client).toContain('sessionId === void 0 ? null : (0, react_jsx_runtime.jsx)("div", {')
     expect(client).toContain('input !== void 0 && sessionId !== void 0 ? renderSlot("conversation.composer.dock", extensionZone ?? {}) : null')

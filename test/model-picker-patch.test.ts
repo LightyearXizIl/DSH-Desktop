@@ -24,19 +24,17 @@ describe('DSH Desktop available-model picker', () => {
 
     expect(client).toContain('const allVisibleCandidatesPicked =')
     expect(client).toMatch(jsFragment('visibleCandidates.every((candidate) => isPicked(candidate.id))'))
-    expect(client).toContain(
-      'children:t(allVisibleCandidatesPicked?`fetchDeselectAll`:`fetchSelectAll`)'
-    )
-    expect(client).toContain('const toggleVisibleCandidates=')
+    expect(client).toMatch(jsFragment('children: t(allVisibleCandidatesPicked ? "fetchDeselectAll" : "fetchSelectAll")'))
+    expect(client).toMatch(jsFragment('const toggleVisibleCandidates ='))
   })
 
   it('includes English and Chinese copy for both toggle states', async () => {
     const client = await readFile(settingsModelsClient, 'utf8')
 
-    expect(client).toContain('fetchSelectAll:`Select all`')
-    expect(client).toContain('fetchDeselectAll:`Deselect all`')
-    expect(client).toContain('fetchSelectAll:`全选`')
-    expect(client).toContain('fetchDeselectAll:`取消全选`')
+    expect(client).toMatch(jsFragment('fetchSelectAll: "Select all"'))
+    expect(client).toMatch(jsFragment('fetchDeselectAll: "Deselect all"'))
+    expect(client).toMatch(jsFragment('fetchSelectAll: "全选"'))
+    expect(client).toMatch(jsFragment('fetchDeselectAll: "取消全选"'))
   })
 
   it('leaves the toggle to Harness rather than re-patching it', async () => {

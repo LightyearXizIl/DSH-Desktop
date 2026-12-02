@@ -363,4 +363,3 @@ describe('diagnostic event integration', () => {
     expect(request).not.toHaveBeenCalled()
   })
 })
-

@@ -84,8 +84,8 @@ describe('workspace session unread markers', () => {
 
     // The menu content is registered with the browser store that holds the markers.
     expect(workspace).toMatch(/name: "contextMenu\.content",\s+key: "session",\s+store: viewStore,/)
-    // Tree and flat rows both still mark an unread title.
-    expect(workspace.match(/unread: unreadSessionIds\.includes\(node\.id\)/g)).toHaveLength(2)
+    // Workspace tree rows, ungrouped rows and flat rows all mark an unread title.
+    expect(workspace.match(/unread: unreadSessionIds\.includes\(node\.id\)/g)).toHaveLength(3)
     expect(desktop).toContain("id: 'desktop-unread-session'")
     expect(desktop).toContain("'标为未读'")
     expect(desktop).toContain("'标为已读'")

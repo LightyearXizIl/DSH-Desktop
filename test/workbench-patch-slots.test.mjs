@@ -88,17 +88,16 @@ describe('0.2.2 workbench patch slots', () => {
     const rendered = []
     const shortcutKeys = ['Ctrl', 'Alt', 'N']
     const markup = renderToStaticMarkup(React.createElement(shell.Component, {
-      collapsed: false, width: 250, startSession, toggleSidebar: () => {}, selectPanel: () => {},
-      setPinned: () => {}, trackEntryClick: () => {},
-      usePanels: () => [{ id: 'plugins', label: '插件' }], useEntryPins: () => [], useEntryActions: () => false,
-      useShortcuts: () => ({ id: 'session.new', keys: shortcutKeys, aria: 'Control+Alt+N' }),
-      usePanelInfo: () => ({}), t: key => key,
-      // Harness 0.2.2 gates the New Session control on the Host granting session/create.
+      collapsed, width: 250, startSession, toggleSidebar: () => {}, selectPanel, setPinned, trackEntryClick,
+      usePanels: () => panels, useEntryPins: () => unpinned, useEntryActions: () => hasActions,
       useRemoteAccess: () => true,
-      renderFactorySlot: () => null,
+      useShortcuts: () => ({ id: 'session.new', keys: shortcutKeys, aria: 'Control+Alt+N' }), usePanelInfo: selector => selector({ activePanelId: 'schedules' }), t: key => key,
       renderSlot: (name, owner, options) => {
         rendered.push({ name, owner })
-        return name === 'sidebar.quickSwitcher' ? React.createElement('span', null, 'Workbench switcher') : options?.children ?? null
+        if (name === 'sidebar.quickSwitcher') return React.createElement('span', null, 'Workbench switcher')
+        if (name === 'sidebar.settings') return React.createElement('button', null, 'Settings contribution')
+        if (name === 'sidebar.settings.action') return React.createElement('button', null, 'Recovery contribution')
+        return options?.fallback ?? null
       }
     }))
     expect(markup.match(/data-dsh-sidebar-new-session=""/g)).toHaveLength(1)

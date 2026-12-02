@@ -8,7 +8,7 @@ This guide covers local development, validation, patch maintenance, and target-n
 - npm
 - Windows x64 (published target); macOS on Apple Silicon or Intel can still run the source build scripts
 
-This baseline pins `@deepseek-ai/dsh@0.2.2-rc.5`. Windows packages run Harness in Electron Node mode, while macOS uses an Electron UtilityProcess. Both are independent of the Node.js version used to run development commands.
+This fork integrates [Desktop v0.14.1](https://github.com/dataelement/dsh-desktop/releases/tag/v0.14.1) and pins `@deepseek-ai/dsh@0.2.2-rc.5`. The shell starts the bundled Host in Electron Node mode. Windows uses Electron and macOS uses its Helper executable.
 
 ## Local setup
 
@@ -25,13 +25,7 @@ npm run dev
 
 Development builds use the separate application name `DSH Desktop Dev` and the separate user-data directory `dsh-desktop-dev`, so they do not reuse production DSH Desktop data. Multiple development worktrees still share that development profile by default; avoid running them at the same time when testing profile, plugin, migration, or recovery changes.
 
-To run another worktree concurrently, set a distinct `DSH_DEV_PROFILE` directory name and unused loopback ports using `DSH_DEV_HARNESS_PORT` and `DSH_DEV_MOBILE_PORT`. For example, on macOS:
-
-```bash
-DSH_DEV_PROFILE=dsh-desktop-dev-workbench DSH_DEV_HARNESS_PORT=43132 DSH_DEV_MOBILE_PORT=43133 npm run dev
-```
-
-On PowerShell, set the same names through `$env:DSH_DEV_PROFILE`, `$env:DSH_DEV_HARNESS_PORT` and `$env:DSH_DEV_MOBILE_PORT` before `npm run dev`. The profile must be a directory name, separate from `dsh-desktop`; ports must be distinct integers from 1024 to 65535. These overrides are ignored by production builds. Defaults remain `dsh-desktop-dev`, Harness port 43130 and mobile port 43128.
+Set a unique `DSH_DEV_PROFILE` before running another development checkout. For example, set `$env:DSH_DEV_PROFILE = 'dsh-desktop-dev-workbench'` in PowerShell. The Host binds an available loopback port and the desktop window opens `dsh-app://app/`.
 
 ## Workbench package lifecycle
 

@@ -1,3 +1,4 @@
+import { jsFragment } from './bundle-source'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -63,8 +64,8 @@ describe('permanent session deletion dependency patches', () => {
     ])
 
     for (const marker of markers) {
-      expect(patch).toContain(marker)
-      expect(installed).toContain(marker)
+      expect(patch).toMatch(jsFragment(marker))
+      expect(installed).toMatch(jsFragment(marker))
     }
   })
 
@@ -85,7 +86,7 @@ describe('permanent session deletion dependency patches', () => {
       path.join(projectRoot, 'node_modules', '@deepseek-ai', 'dsh-client-ui-workspace', 'lib', 'client.js'),
       'utf8'
     )
-    expect(ui).toContain('renderSlot("sidebar.workspaces.session.menu.item", target.value, { hookContext })')
+    expect(ui).toMatch(jsFragment('renderSlot("sidebar.workspaces.session.menu.item", { ...target.value, unread, onUnreadChange:'))
     expect(ui).toContain('groupBy === "flat"')
   })
 

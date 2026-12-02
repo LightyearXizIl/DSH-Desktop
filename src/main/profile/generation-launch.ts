@@ -57,9 +57,7 @@ export async function prepareGenerationsForLaunch(dshHome: string, note: Note, p
     }
   }
   try {
-    // After the sweep, so a generation disabled here survives this launch and
-    // only goes on the next cold start, like any other uninstall.
-    const externallyRemoved = await disableExternallyUninstalledGenerations(dshHome)
+    const externallyRemoved = await disableExternallyUninstalledGenerations(dshHome, profile)
     if (externallyRemoved.length > 0) {
       note(
         `[desktop] disabled generation(s) uninstalled outside Desktop: ${externallyRemoved.join(', ')}; ` +
@@ -73,6 +71,8 @@ export async function prepareGenerationsForLaunch(dshHome: string, note: Note, p
           `${projection.unlinked.length} unlinked`
       )
     }
+    // Keep the previous generation available for recovery until the next launch.
+    if (externallyRemoved.length > 0) return
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
     note(`[desktop] generation projection failed: ${detail}`)

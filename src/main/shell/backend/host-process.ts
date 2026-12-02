@@ -91,6 +91,7 @@ export interface DesktopHostProcessOptions {
   entry: string
   runtimeDir: string
   projectDir: string
+  launchRoot?: string
   dshHome: string
   profile?: string
   inspectPort?: number
@@ -178,7 +179,7 @@ export class DesktopHostProcess {
       ...this.options,
       primaryRuntime
     }, environment), {
-      cwd: this.options.projectDir,
+      cwd: this.options.launchRoot ?? this.options.projectDir,
       env: desktopNodeEnvironment(this.options.node, undefined, environment, this.options.dshHome),
       stdio: ['ignore', 'pipe', 'pipe', 'ipc']
     })

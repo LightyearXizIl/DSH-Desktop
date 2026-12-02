@@ -197,7 +197,7 @@ describe('settings model reasoning effort field', () => {
     expect(client).toMatch(
       /props\.onChange\(nextReasoningEfforts\(props\.model, parseEffortList\(event\.target\.value\)\)\);/
     )
-    expect(client).toMatch(jsFragment('patch(index, { reasoningEfforts: next, reasoning: void 0 });'))
+    expect(client).toMatch(jsFragment('onChange(models.map((row, at) => at === index ? next : row));'))
     expect(customProviderCard).toMatch(jsFragment('models: models.map((model) => ({ ...model }))'))
   })
 

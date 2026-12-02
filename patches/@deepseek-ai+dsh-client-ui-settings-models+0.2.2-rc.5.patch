@@ -20,7 +20,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
 +      const tag = document.createElement("style");
 +      tag.dataset.plugin = "@deepseek-ai/dsh-client-ui-settings-models";
 +      tag.dataset.pluginCss = modelModalityTagId;
-+      tag.textContent = ".dshModelModalityToggle{grid-column:1/-1;align-items:flex-start;gap:9px;min-height:36px;padding:4px;display:flex;cursor:pointer}.dshModelModalityToggle[aria-disabled=true]{cursor:default;opacity:.6}.dshModelModalityToggle input{accent-color:var(--dsw-alias-brand-primary);flex:none;width:16px;height:16px;margin:2px 0 0}.dshModelModalityCopy{flex-direction:column;gap:1px;display:flex}.dshModelModalityTitle{color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;line-height:18px}.dshModelModalityHint{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}.dshModelModalityToggleCompact{grid-column:auto;align-items:center;gap:5px;min-height:28px;white-space:nowrap;border-radius:6px;padding:0 4px;position:relative}.dshModelModalityToggleCompact:hover{background:var(--dsw-alias-interactive-bg-hover)}.dshModelModalityToggleCompact input{width:14px;height:14px;margin:0}.dshModelModalityToggleCompact .dshModelModalityCopy{display:block}.dshModelModalityToggleCompact .dshModelModalityTitle{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}.dshModelModalityToggleCompact:after{content:attr(data-tooltip);z-index:12;pointer-events:none;box-sizing:border-box;width:max-content;max-width:260px;color:var(--dsw-alias-label-primary-foreground);background:var(--dsw-alias-label-primary);border-radius:6px;padding:6px 8px;font-size:11px;font-weight:400;line-height:16px;white-space:normal;visibility:hidden;opacity:0;position:absolute;top:calc(100% + 5px);right:0}.dshModelModalityToggleCompact:hover:after,.dshModelModalityToggleCompact:focus-within:after{visibility:visible;opacity:1}.qy-_KG_modelRow{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto auto}";
++      tag.textContent = ".dshModelModalityToggle{grid-column:1/-1;align-items:flex-start;gap:9px;min-height:36px;padding:4px;display:flex;cursor:pointer}.dshModelModalityToggle[aria-disabled=true]{cursor:default;opacity:.6}.dshModelModalityToggle input{accent-color:var(--dsw-alias-brand-primary);flex:none;width:16px;height:16px;margin:2px 0 0}.dshModelModalityCopy{flex-direction:column;gap:1px;display:flex}.dshModelModalityTitle{color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;line-height:18px}.dshModelModalityHint{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}.dshModelModalityToggleCompact{grid-column:auto;align-items:center;gap:5px;min-height:28px;white-space:nowrap;border-radius:6px;padding:0 4px;position:relative}.dshModelModalityToggleCompact:hover{background:var(--dsw-alias-interactive-bg-hover)}.dshModelModalityToggleCompact input{width:14px;height:14px;margin:0}.dshModelModalityToggleCompact .dshModelModalityCopy{display:block}.dshModelModalityToggleCompact .dshModelModalityTitle{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}.dshModelModalityToggleCompact:after{content:attr(data-tooltip);z-index:12;pointer-events:none;box-sizing:border-box;width:max-content;max-width:260px;color:var(--dsw-alias-label-primary-foreground);background:var(--dsw-alias-label-primary);border-radius:6px;padding:6px 8px;font-size:11px;font-weight:400;line-height:16px;white-space:normal;visibility:hidden;opacity:0;position:absolute;top:calc(100% + 5px);right:0}.dshModelModalityToggleCompact:hover:after,.dshModelModalityToggleCompact:focus-within:after{visibility:visible;opacity:1}.qy-_KG_modelRow{grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) auto auto auto}";
 +      document.head.appendChild(tag);
 +    }
 +    const modelCatalogUxTagId = "@deepseek-ai/dsh-client-ui-settings-models/ModelCatalogUx";
@@ -28,7 +28,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
 +      const tag = document.createElement("style");
 +      tag.dataset.plugin = "@deepseek-ai/dsh-client-ui-settings-models";
 +      tag.dataset.pluginCss = modelCatalogUxTagId;
-+      tag.textContent = ".dshModelCatalogSearch{box-sizing:border-box;position:relative;align-items:center;display:flex}.dshModelCatalogSearchIcon{position:absolute;left:10px;color:var(--dsw-alias-label-tertiary);pointer-events:none}.dshModelCatalogSearch input{box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);width:100%;height:34px;font:inherit;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border-radius:8px;padding:0 11px 0 34px;font-size:13px;line-height:20px}.dshModelCatalogSearch input:focus{border-color:var(--dsw-alias-brand-primary);outline:none}.dshModelCatalogSearch input::placeholder{color:var(--dsw-alias-label-dimmed)}.dshProviderEditorExpanded .qy-_KG_customizedBody{padding-bottom:72px}.dshProviderEditorStickyFooter{z-index:4;position:sticky;bottom:-24px;background:var(--dsw-alias-bg-module-platform);border-top:1px solid var(--dsw-alias-border-l2);box-shadow:0 -10px 18px -18px #0009;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px -14px;padding:12px 16px 14px;display:flex}.dshProviderEditorStickyFooter .qy-_KG_editorActions{margin-left:auto}@media (width<=620px){.dshProviderEditorStickyFooter{align-items:stretch;flex-wrap:wrap}.dshProviderEditorStickyFooter .qy-_KG_editorActions{margin-left:auto}}";
++      tag.textContent = ".dshModelCatalogSearch{box-sizing:border-box;position:relative;align-items:center;display:flex}.dshModelCatalogSearchIcon{position:absolute;left:10px;color:var(--dsw-alias-label-tertiary);pointer-events:none}.dshModelCatalogSearch input{box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);width:100%;height:34px;font:inherit;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border-radius:8px;padding:0 11px 0 34px;font-size:13px;line-height:20px}.dshModelCatalogSearch input:focus{border-color:var(--dsw-alias-brand-primary);outline:none}.dshModelCatalogSearch input::placeholder{color:var(--dsw-alias-label-dimmed)}.dshProviderEditorExpanded{padding-bottom:72px}.dshProviderEditorStickyFooter{z-index:4;position:sticky;bottom:-24px;display:flex;align-items:center;gap:8px;box-sizing:border-box;margin-bottom:-72px;padding:8px 0;background:transparent}.dshProviderEditorStickyFooter>button,.dshProviderEditorStickyFooter>div>button:first-child{align-self:center;box-sizing:border-box;height:36px;padding:0 14px;border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);font-size:14px;line-height:22px}.dshProviderEditorStickyFooter>div{display:flex;align-items:center;gap:8px}.dshProviderEditorStickyFooter .qy-_KG_editorActions{margin-left:auto}@media (width<=620px){.dshProviderEditorStickyFooter{align-items:stretch;flex-wrap:wrap}.dshProviderEditorStickyFooter .qy-_KG_editorActions{margin-left:auto}}";
 +      document.head.appendChild(tag);
 +    }
 +    const modelReasoningTagId = "@deepseek-ai/dsh-client-ui-settings-models/ModelReasoningEffortsField";
@@ -40,9 +40,9 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        document.head.appendChild(tag);
      }
      var ModelsSection_module_css_default = {
-@@ -443,6 +475,66 @@
-         })]
-       });
+@@ -447,6 +479,112 @@
+       const rect = event.currentTarget.getBoundingClientRect();
+       return event.clientY < rect.top + rect.height / 2 ? "before" : "after";
      }
 +    function imageInputEnabled(model, field) {
 +      const modalities = model[field];
@@ -77,7 +77,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
 +      });
 +    }
 +    function searchableModelEntries(models, query) {
-+      const needle = query.trim().toLowerCase();
++      const needle = String(query ?? "").trim().toLowerCase();
 +      return models.map((model, index) => ({
 +        model,
 +        index
@@ -92,25 +92,15 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
 +          className: "dshModelCatalogSearchIcon"
 +        }), (0, react_jsx_runtime.jsx)("input", {
 +          type: "search",
-+          role: "searchbox",
 +          value: props.value,
 +          placeholder: props.t("modelSearch"),
 +          "aria-label": props.t("modelSearch"),
-+          autoComplete: "off",
-+          spellCheck: false,
 +          onChange: event => {
 +            props.onChange(event.target.value);
 +          }
 +        })]
 +      });
 +    }
-     function rowHalf(event) {
-       const rect = event.currentTarget.getBoundingClientRect();
-       return event.clientY < rect.top + rect.height / 2 ? "before" : "after";
-@@ -590,6 +682,58 @@
-         })
-       });
-     }
 +    function configuredReasoningEfforts(model) {
 +      const configured = model.reasoningEfforts;
 +      return configured !== null && typeof configured === "object" && !Array.isArray(configured) ? configured : {};
@@ -156,36 +146,72 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
 +            onBlur: () => {
 +              setDraft(null);
 +            }
-+          }), (0, react_jsx_runtime.jsx)("span", {
-+            className: "dshModelReasoningHint",
-+            children: props.t("modelReasoningLevelsHint")
 +          })]
 +        })]
 +      });
 +    }
-     function createRow(key) {
-       return {
-         key,
-@@ -682,6 +826,9 @@
-         }
-       };
-     }
-+    const DESKTOP_MODEL_ROW_STYLE = {
-+      gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr) auto auto auto"
-+    };
-     const CAPACITY_PATTERN = /^(\d+(?:\.\d+)?)([km])?$/i;
-     const CAPACITY_SCALE = {
-       k: 1e3,
-@@ -743,6 +890,8 @@
+     function ModelRow(props) {
+       const {
+         model,
+@@ -528,7 +666,15 @@
+                 size: 14
+               })
+             })
+-          }), modelField("id"), (0, react_jsx_runtime.jsx)("button", {
++          }), modelField("id"), (0, react_jsx_runtime.jsx)(ModelImageInputToggle, {
++            model,
++            field: props.inputField,
++            index: position - 1,
++            t,
++            disabled,
++            compact: true,
++            onChange: enabled => props.onFieldChange(props.inputField, imageInputModalities(enabled))
++          }), (0, react_jsx_runtime.jsx)("button", {
+             type: "button",
+             className: ModelsSection_module_css_default["iconButton"],
+             "aria-label": `${t("modelAdvanced")} ${String(position)}`,
+@@ -569,22 +715,19 @@
+                 },
+                 onBlur: props[field].onBlur
+               })]
+-            }, field)), (0, react_jsx_runtime.jsx)(ModelInputTypes, {
++            }, field)), props.inputField === "input" ? (0, react_jsx_runtime.jsx)(ModelReasoningEffortsField, {
+               model,
+-              field: props.inputField,
+-              position,
+-              fallback: props.inputFallback,
+-              disabled: disabled || props.inputLoading === true,
+-              t,
+-              onChange: props.onChange
+-            }), props.reasoningLevels !== void 0 && props.reasoningLevels.length > 0 ? (0, react_jsx_runtime.jsx)(ModelReasoningEfforts, {
+-              model,
+-              levels: props.reasoningLevels,
+-              levelsOnly: props.reasoningLevelsOnly === true,
+-              position,
++              index: position - 1,
+               disabled,
+               t,
+-              onChange: props.onChange
++              onChange: reasoningEfforts => {
++                const next = {
++                  ...model
++                };
++                delete next.reasoning;
++                if (reasoningEfforts === void 0) delete next.reasoningEfforts;else next.reasoningEfforts = reasoningEfforts;
++                props.onChange(next);
++              }
+             }) : null]
+           }) : null]
+         })
+@@ -743,6 +886,7 @@
      }
      function DeepSeekModelsEditor(props) {
        const rowState = useModelRows(props.models, props.onChange, props.disabled);
-+      const isExpanded = index => rowState.rows[index]?.expanded === true;
-+      const visibleModels = (0, react.useMemo)(() => searchableModelEntries(props.models, props.modelQuery), [props.models, props.modelQuery]);
++      const visibleModels = (0, react.useMemo)(() => searchableModelEntries(props.models, props.modelQuery ?? ""), [props.models, props.modelQuery]);
        const update = (index, key, value) => {
          const next = props.models.map((model, at) => {
            const copy = {
-@@ -750,6 +899,10 @@
+@@ -750,6 +894,10 @@
            };
            if (at !== index) return copy;
            if (value === void 0) Reflect.deleteProperty(copy, key);else copy[key] = value;
@@ -196,59 +222,27 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
            return copy;
          });
          props.onChange(next);
-@@ -788,6 +941,26 @@
-           settleCapacity(index, field);
-         }
-       });
-+      const capacityField = (model, index, field, fallback) => {
-+        const input = capacityInput(model, index, field, fallback);
-+        return (0, react_jsx_runtime.jsxs)("label", {
-+          className: ModelsSection_module_css_default["modelField"],
-+          children: [(0, react_jsx_runtime.jsx)("span", {
-+            className: ModelsSection_module_css_default["modelFieldLabel"],
-+            children: props.t(field)
-+          }), (0, react_jsx_runtime.jsx)("input", {
-+            className: ModelsSection_module_css_default["input"],
-+            type: "text",
-+            inputMode: "numeric",
-+            value: input.value,
-+            placeholder: input.placeholder,
-+            "aria-label": `${props.t(field)} ${String(index + 1)}`,
-+            disabled: props.disabled,
-+            onChange: event => input.onChange(event.target.value),
-+            onBlur: input.onBlur
-+          })]
-+        }, field);
-+      };
-       return (0, react_jsx_runtime.jsxs)("section", {
-         className: ModelsSection_module_css_default["modelCatalog"],
-         "aria-label": props.t("models"),
-@@ -809,61 +982,88 @@
+@@ -809,47 +957,58 @@
              onClick: reset,
              children: props.t("resetModels")
            }) : null]
--        }), (0, react_jsx_runtime.jsxs)(_deepseek_ai_dsh_client_ui_primitives.AnimatedRows, {
 +        }), (0, react_jsx_runtime.jsx)(ModelCatalogSearch, {
-+          value: props.modelQuery,
++          value: props.modelQuery ?? "",
 +          onChange: props.onModelQueryChange,
 +          t: props.t
-+        }), props.models.length === 0 ? (0, react_jsx_runtime.jsx)("p", {
-+          className: ModelsSection_module_css_default["modelEmpty"],
-+          children: props.t("modelsEmpty")
-+        }) : visibleModels.length === 0 ? (0, react_jsx_runtime.jsx)("p", {
-+          className: ModelsSection_module_css_default["modelEmpty"],
-+          children: props.t("modelSearchEmpty")
-+        }) : (0, react_jsx_runtime.jsx)("div", {
+         }), (0, react_jsx_runtime.jsxs)(_deepseek_ai_dsh_client_ui_primitives.AnimatedRows, {
            className: ModelsSection_module_css_default["modelList"],
 -          rowKeys: rowState.rows.map(row => String(row.key)),
--          ready: true,
--          resetKey: "",
--          children: [props.models.length === 0 ? (0, react_jsx_runtime.jsx)("p", {
--            className: ModelsSection_module_css_default["modelEmpty"],
--            children: props.t("modelsEmpty")
++          rowKeys: visibleModels.map(({
++            index
++          }) => String(rowState.rows[index].key)),
+           ready: true,
+           resetKey: "",
+           children: [props.models.length === 0 ? (0, react_jsx_runtime.jsx)("p", {
+             className: ModelsSection_module_css_default["modelEmpty"],
+             children: props.t("modelsEmpty")
 -          }) : null, rowState.rows.map(({
-+          children: visibleModels.map(({
-             model,
+-            model,
 -            key,
 -            expanded,
 -            order
@@ -280,116 +274,91 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
 -              remove(index);
 -            }
 -          }, key))]
--        }), (0, react_jsx_runtime.jsxs)("button", {
--          type: "button",
--          className: ModelsSection_module_css_default["addModelButton"],
--          disabled: props.disabled,
--          onClick: () => {
--            props.onChange([...props.models.map(model => ({
--              ...model
--            })), {
--              id: ""
--            }]);
--          },
--          children: [(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconPlusOutlineRegular, {
--            size: 14
--          }), props.t("addModel")]
++          }) : null, visibleModels.map(({
 +            index
-+          }) => (0, react_jsx_runtime.jsxs)("div", {
-+            className: ModelsSection_module_css_default["modelEntry"],
-+            children: [(0, react_jsx_runtime.jsxs)("div", {
-+              className: ModelsSection_module_css_default["modelRow"],
-+              style: DESKTOP_MODEL_ROW_STYLE,
-+              children: [(0, react_jsx_runtime.jsx)("input", {
-+                className: ModelsSection_module_css_default["input"],
-+                type: "text",
-+                value: typeof model["id"] === "string" ? model["id"] : "",
-+                placeholder: props.t("modelId"),
-+                "aria-label": `${props.t("modelId")} ${String(index + 1)}`,
-+                disabled: props.disabled,
-+                onChange: event => {
-+                  update(index, "id", event.target.value);
-+                },
-+                onBlur: event => {
-+                  const trimmed = event.target.value.trim();
-+                  if (trimmed !== event.target.value) update(index, "id", trimmed);
-+                }
-+              }), (0, react_jsx_runtime.jsx)("input", {
-+                className: ModelsSection_module_css_default["input"],
-+                type: "text",
-+                value: typeof model["name"] === "string" ? model["name"] : "",
-+                placeholder: props.t("modelName"),
-+                "aria-label": `${props.t("modelName")} ${String(index + 1)}`,
-+                disabled: props.disabled,
-+                onChange: event => {
-+                  update(index, "name", event.target.value === "" ? void 0 : event.target.value);
-+                }
-+              }), (0, react_jsx_runtime.jsx)(ModelImageInputToggle, {
-+                model,
-+                field: "inputModalities",
-+                index,
-+                t: props.t,
-+                disabled: props.disabled,
-+                compact: true,
-+                onChange: enabled => {
-+                  update(index, "inputModalities", imageInputModalities(enabled));
-+                }
-+              }), (0, react_jsx_runtime.jsx)("button", {
-+                type: "button",
-+                className: ModelsSection_module_css_default["iconButton"],
-+                "aria-label": `${props.t("modelAdvanced")} ${String(index + 1)}`,
-+                "aria-expanded": isExpanded(index),
-+                title: props.t("modelAdvanced"),
-+                onClick: () => {
-+                  rowState.toggle(index);
-+                },
-+                children: isExpanded(index) ? (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconChevronDownOutlineRegular, {}) : (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconChevronRightOutlineRegular, {})
-+              }), (0, react_jsx_runtime.jsx)("button", {
-+                type: "button",
-+                className: `${ModelsSection_module_css_default["iconButton"]} ${ModelsSection_module_css_default["iconButtonDanger"]}`,
-+                "aria-label": `${props.t("removeModel")} ${String(index + 1)}`,
-+                title: props.t("removeModel"),
-+                disabled: props.disabled,
-+                onClick: () => {
-+                  remove(index);
-+                },
-+                children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconTrashOutlineRegular, {
-+                  size: 14
-+                })
-+              })]
-+            }), isExpanded(index) ? (0, react_jsx_runtime.jsxs)("div", {
-+              className: ModelsSection_module_css_default["modelAdvanced"],
-+              children: [capacityField(model, index, "contextWindow", props.defaultContextWindow), capacityField(model, index, "maxTokens", props.defaultMaxTokens)]
-+            }) : null]
-+          }, index))
-         })]
-       });
++          }) => {
++            const {
++              model,
++              key,
++              expanded,
++              order
++            } = rowState.rows[index];
++            return (0, react_jsx_runtime.jsx)(ModelRow, {
++              rowKey: key,
++              order,
++              model,
++              position: index + 1,
++              inputField: "inputModalities",
++              expanded,
++              disabled: props.disabled,
++              t: props.t,
++              contextWindow: capacityInput(model, index, "contextWindow", props.defaultContextWindow),
++              maxTokens: capacityInput(model, index, "maxTokens", props.defaultMaxTokens),
++              onFieldChange: (field, value) => {
++                update(index, field, value);
++              },
++              onIdBlur: value => {
++                const trimmed = value.trim();
++                if (trimmed !== value) update(index, "id", trimmed);
++              },
++              onChange: next => {
++                props.onChange(props.models.map((row, at) => at === index ? next : row));
++              },
++              onToggle: () => {
++                rowState.toggle(index);
++              },
++              onRemove: () => {
++                remove(index);
++              }
++            }, key);
++          })]
+         }), (0, react_jsx_runtime.jsxs)("button", {
+           type: "button",
+           className: ModelsSection_module_css_default["addModelButton"],
+@@ -896,6 +1055,16 @@
+         }),
+         ...(candidate.inputModalities === void 0 ? {} : {
+           input: [...candidate.inputModalities]
++        }),
++        ...(candidate.reasoningEfforts === void 0 ? {} : {
++          reasoningEfforts: candidate.reasoningEfforts === false ? false : {
++            ...candidate.reasoningEfforts
++          }
++        }),
++        ...(candidate.reasoningCompat === void 0 ? {} : {
++          compat: {
++            ...candidate.reasoningCompat
++          }
+         })
+       };
      }
-@@ -941,6 +1141,8 @@
+@@ -941,6 +1110,7 @@
        const [flipped, setFlipped] = (0, react.useState)(new Set());
        const [candidateQuery, setCandidateQuery] = (0, react.useState)("");
        const rowState = useModelRows(models, onChange, disabled);
-+      const isExpanded = index => rowState.rows[index]?.expanded === true;
-+      const visibleModels = (0, react.useMemo)(() => searchableModelEntries(models, props.modelQuery), [models, props.modelQuery]);
++      const visibleModels = (0, react.useMemo)(() => searchableModelEntries(models, props.modelQuery ?? ""), [models, props.modelQuery]);
        const editCapacity = (index, field, text) => {
          rowState.edit(index, field, text);
          patch(index, {
-@@ -1072,75 +1274,132 @@
+@@ -1072,62 +1242,73 @@
              },
              children: busy ? t("fetching") : t("fetchModels")
            })]
 +        }), (0, react_jsx_runtime.jsx)(ModelCatalogSearch, {
-+          value: props.modelQuery,
++          value: props.modelQuery ?? "",
 +          onChange: props.onModelQueryChange,
 +          t
          }), models.length === 0 ? (0, react_jsx_runtime.jsx)("p", {
            className: ModelsSection_module_css_default["modelEmpty"],
            children: t("modelsEmpty")
--        }) : null, (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.AnimatedRows, {
--          className: ModelsSection_module_css_default["modelList"],
+         }) : null, (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.AnimatedRows, {
+           className: ModelsSection_module_css_default["modelList"],
 -          rowKeys: rowState.rows.map(row => String(row.key)),
--          ready: true,
--          resetKey: "",
++          rowKeys: visibleModels.map(({
++            index
++          }) => String(rowState.rows[index].key)),
+           ready: true,
+           resetKey: "",
 -          children: rowState.rows.map(({
 -            model,
 -            key,
@@ -413,28 +382,56 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
 -              placeholder: CAPACITY_HINT.contextWindow,
 -              onChange: text => {
 -                editCapacity(index, "contextWindow", text);
-+        }) : visibleModels.length === 0 ? (0, react_jsx_runtime.jsx)("p", {
-+          className: ModelsSection_module_css_default["modelEmpty"],
-+          children: t("modelSearchEmpty")
-+        }) : null, visibleModels.map(({
-+          model,
-+          index
-+        }) => (0, react_jsx_runtime.jsxs)("div", {
-+          className: ModelsSection_module_css_default["modelEntry"],
-+          children: [(0, react_jsx_runtime.jsxs)("div", {
-+            className: ModelsSection_module_css_default["modelRow"],
-+            style: DESKTOP_MODEL_ROW_STYLE,
-+            children: [(0, react_jsx_runtime.jsx)("input", {
-+              className: ModelsSection_module_css_default["input"],
-+              type: "text",
-+              value: textOf$1(model, "id"),
-+              placeholder: t("modelId"),
-+              "aria-label": `${t("modelId")} ${index + 1}`,
++          children: visibleModels.map(({
++            index
++          }) => {
++            const {
++              model,
++              key,
++              expanded,
++              order
++            } = rowState.rows[index];
++            return (0, react_jsx_runtime.jsx)(ModelRow, {
++              rowKey: key,
++              order,
++              model,
++              position: index + 1,
++              inputField: "input",
++              inputFallback: inputDefaults.get(textOf$1(model, "id")) ?? props.defaultInput,
++              inputLoading: catalogProvider !== void 0 && catalog === void 0,
++              reasoningLevels: props.reasoningLevels,
++              reasoningLevelsOnly: props.reasoningLevelsOnly,
++              expanded,
 +              disabled,
-+              onChange: event => {
++              t,
++              contextWindow: {
++                value: capacityText(model, index, "contextWindow"),
++                placeholder: CAPACITY_HINT.contextWindow,
++                onChange: text => {
++                  editCapacity(index, "contextWindow", text);
++                }
++              },
++              maxTokens: {
++                value: capacityText(model, index, "maxTokens"),
++                placeholder: CAPACITY_HINT.maxTokens,
++                onChange: text => {
++                  editCapacity(index, "maxTokens", text);
++                }
++              },
++              onFieldChange: (field, value) => {
 +                patch(index, {
-+                  id: event.target.value
++                  [field]: value
 +                });
++              },
++              onChange: next => {
++                onChange(models.map((row, at) => at === index ? next : row));
++              },
++              onToggle: () => {
++                rowState.toggle(index);
++              },
++              onRemove: () => {
++                onChange(models.filter((_model, at) => at !== index));
++                rowState.forget(new Set([index]));
                }
 -            },
 -            maxTokens: {
@@ -442,18 +439,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
 -              placeholder: CAPACITY_HINT.maxTokens,
 -              onChange: text => {
 -                editCapacity(index, "maxTokens", text);
-+            }), (0, react_jsx_runtime.jsx)("input", {
-+              className: ModelsSection_module_css_default["input"],
-+              type: "text",
-+              value: textOf$1(model, "name"),
-+              placeholder: t("modelName"),
-+              "aria-label": `${t("modelName")} ${index + 1}`,
-+              disabled,
-+              onChange: event => {
-+                patch(index, {
-+                  name: event.target.value === "" ? void 0 : event.target.value
-+                });
-               }
+-              }
 -            },
 -            onFieldChange: (field, value) => {
 -              patch(index, {
@@ -471,107 +457,12 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
 -              rowState.forget(new Set([index]));
 -            }
 -          }, key))
--        }), (0, react_jsx_runtime.jsxs)("button", {
--          type: "button",
--          className: ModelsSection_module_css_default["addModelButton"],
--          disabled,
--          onClick: () => {
--            onChange([...models, {
--              id: ""
--            }]);
--          },
--          children: [(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconPlusOutlineRegular, {
--            size: 14
--          }), t("addModel")]
--        }), failure !== void 0 ? (0, react_jsx_runtime.jsx)("p", {
-+            }), (0, react_jsx_runtime.jsx)(ModelImageInputToggle, {
-+              model,
-+              field: "input",
-+              index,
-+              t,
-+              disabled,
-+              compact: true,
-+              onChange: enabled => {
-+                patch(index, {
-+                  input: imageInputModalities(enabled)
-+                });
-+              }
-+            }), (0, react_jsx_runtime.jsx)("button", {
-+              type: "button",
-+              className: ModelsSection_module_css_default["iconButton"],
-+              "aria-label": `${t("modelAdvanced")} ${index + 1}`,
-+              "aria-expanded": isExpanded(index),
-+              title: t("modelAdvanced"),
-+              onClick: () => {
-+                rowState.toggle(index);
-+              },
-+              children: (0, react_jsx_runtime.jsx)(isExpanded(index) ? _deepseek_ai_dsh_client_ui_primitives.IconChevronDownOutlineRegular : _deepseek_ai_dsh_client_ui_primitives.IconChevronRightOutlineRegular, {})
-+            }), (0, react_jsx_runtime.jsx)("button", {
-+              type: "button",
-+              className: `${ModelsSection_module_css_default["iconButton"]} ${ModelsSection_module_css_default["iconButtonDanger"]}`,
-+              "aria-label": `${t("removeModel")} ${index + 1}`,
-+              title: t("removeModel"),
-+              disabled,
-+              onClick: () => {
-+                onChange(models.filter((_model, at) => at !== index));
-+                rowState.forget(new Set([index]));
-+              },
-+              children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconTrashOutlineRegular, {})
-+            })]
-+          }), isExpanded(index) ? (0, react_jsx_runtime.jsxs)("div", {
-+            className: ModelsSection_module_css_default["modelAdvanced"],
-+            children: [(0, react_jsx_runtime.jsxs)("label", {
-+              className: ModelsSection_module_css_default["modelField"],
-+              children: [(0, react_jsx_runtime.jsx)("span", {
-+                className: ModelsSection_module_css_default["modelFieldLabel"],
-+                children: t("contextWindow")
-+              }), (0, react_jsx_runtime.jsx)("input", {
-+                className: ModelsSection_module_css_default["input"],
-+                type: "text",
-+                inputMode: "numeric",
-+                value: capacityText(model, index, "contextWindow"),
-+                placeholder: CAPACITY_HINT.contextWindow,
-+                "aria-label": `${t("contextWindow")} ${index + 1}`,
-+                disabled,
-+                onChange: event => {
-+                  editCapacity(index, "contextWindow", event.target.value);
-+                }
-+              })]
-+            }), (0, react_jsx_runtime.jsxs)("label", {
-+              className: ModelsSection_module_css_default["modelField"],
-+              children: [(0, react_jsx_runtime.jsx)("span", {
-+                className: ModelsSection_module_css_default["modelFieldLabel"],
-+                children: t("maxTokens")
-+              }), (0, react_jsx_runtime.jsx)("input", {
-+                className: ModelsSection_module_css_default["input"],
-+                type: "text",
-+                inputMode: "numeric",
-+                value: capacityText(model, index, "maxTokens"),
-+                placeholder: CAPACITY_HINT.maxTokens,
-+                "aria-label": `${t("maxTokens")} ${index + 1}`,
-+                disabled,
-+                onChange: event => {
-+                  editCapacity(index, "maxTokens", event.target.value);
-+                }
-+              })]
-+            }), (0, react_jsx_runtime.jsx)(ModelReasoningEffortsField, {
-+              model,
-+              index,
-+              t,
-+              disabled,
-+              onChange: next => {
-+                patch(index, {
-+                  reasoningEfforts: next,
-+                  reasoning: void 0
-+                });
-+              }
-+            })]
-+          }) : null]
-+        }, index)), failure !== void 0 ? (0, react_jsx_runtime.jsx)("p", {
-           className: ModelsSection_module_css_default["error"],
-           children: failure
-         }) : null, (0, react_jsx_runtime.jsxs)(_deepseek_ai_dsh_client_ui_primitives.Modal, {
-@@ -1464,10 +1723,10 @@
++            }, key);
++          })
+         }), (0, react_jsx_runtime.jsxs)("button", {
+           type: "button",
+           className: ModelsSection_module_css_default["addModelButton"],
+@@ -1464,10 +1645,10 @@
        "anthropic-messages": "customAnthropicBaseUrlPlaceholder",
        "google-generative-ai": "customGeminiBaseUrlPlaceholder"
      };
@@ -585,7 +476,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        } catch {
          return false;
        }
-@@ -1488,6 +1747,7 @@
+@@ -1488,6 +1669,7 @@
        const [protocol, setProtocol] = (0, react.useState)(protocols[0] ?? "");
        const [keyDraft, setKeyDraft] = (0, react.useState)("");
        const [models, setModels] = (0, react.useState)([]);
@@ -593,7 +484,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        const [busy, setBusy] = (0, react.useState)(false);
        const [listBusy, setListBusy] = (0, react.useState)(false);
        (0, react.useEffect)(() => {
-@@ -1551,6 +1811,14 @@
+@@ -1551,6 +1733,14 @@
          } finally {
            setBusy(false);
          }
@@ -608,7 +499,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        };
        return (0, react_jsx_runtime.jsxs)("div", {
          className: ModelsSection_module_css_default["editor"],
-@@ -1654,6 +1922,8 @@
+@@ -1654,6 +1844,8 @@
            onChange: setModels,
            reasoningLevels: reasoning.levels,
            reasoningLevelsOnly: reasoning.levelsOnly,
@@ -617,7 +508,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
            probe: {
              settingsNs: NS$1,
              baseURL: normalizedBaseURL,
-@@ -1673,18 +1943,27 @@
+@@ -1673,18 +1865,27 @@
          }) : null, hint === void 0 ? null : (0, react_jsx_runtime.jsx)("p", {
            className: ModelsSection_module_css_default["advancedHint"],
            children: hint
@@ -657,7 +548,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
          })]
        });
      }
-@@ -2071,6 +2350,7 @@
+@@ -2071,6 +2272,7 @@
          onBusyChange?.(busy || listBusy);
        }, [busy, listBusy, onBusyChange]);
        const [failure, setFailure] = (0, react.useState)(void 0);
@@ -665,7 +556,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        const [customizedOpen, setCustomizedOpen] = (0, react.useState)(false);
        const [committedOriginal, setCommittedOriginal] = (0, react.useState)(() => schema.getPath(namespace.user, settingsPath));
        const [expectedRevision, setExpectedRevision] = (0, react.useState)(() => namespace.revision);
-@@ -2105,6 +2385,7 @@
+@@ -2105,6 +2307,7 @@
        const protocolKeyMissing = protocolNeedsKeyHere && keyValue.length === 0;
        const shownKeyFailure = (props.credentialRequired === true && keyText.length > 0 && keyValue.length === 0 || protocolKeyMissing ? "keyRequired" : void 0) ?? keyFailure;
        const probeBaseURL = stringAt(draft, "baseURL") ?? stringAt(fallback, "baseURL");
@@ -673,7 +564,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        const probe = {
          settingsNs: namespace.ns,
          provider: props.provider,
-@@ -2119,6 +2400,7 @@
+@@ -2119,6 +2322,7 @@
          })
        };
        const applyOnce = async () => {
@@ -681,7 +572,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
          const ns = namespace.ns;
          const profileDraft = clearsDerivedRef ? schema.deletePath(draft, ["apiKeyEnv"]) : draft;
          const next = layout === "pi-ai" && stringAt(profileDraft, "apiKeyEnv") === void 0 && stringAt(schema.getPath(namespace.base, settingsPath), "apiKeyEnv") === void 0 && keyValue.length > 0 ? schema.setPath(profileDraft, ["apiKeyEnv"], keyRef) : profileDraft;
-@@ -2177,6 +2459,18 @@
+@@ -2177,6 +2381,18 @@
        });
        const inheritedModels = () => {
          return schema.getPath(namespace.base, [...settingsPath, "models"]) ?? schema.nodeAtPath(root, [...settingsPath, "models"])?.meta.default;
@@ -700,7 +591,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        };
        const curatedFields = family => {
          const ownsIdentity = family === "pi-ai" && props.declared === true;
-@@ -2221,6 +2515,8 @@
+@@ -2221,6 +2437,8 @@
          const catalogProps = {
            models,
            overridden: modelsOverridden,
@@ -709,7 +600,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
            t,
            disabled,
            onChange: next => {
-@@ -2275,6 +2571,7 @@
+@@ -2275,6 +2493,7 @@
              })]
            }), props.credentialOnly === true ? null : (0, react_jsx_runtime.jsxs)("details", {
              className: ModelsSection_module_css_default["customized"],
@@ -717,7 +608,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
              onToggle: event => {
                setCustomizedOpen(event.currentTarget.open);
              },
-@@ -2313,7 +2610,7 @@
+@@ -2313,7 +2532,7 @@
                    "aria-label": t("baseUrl"),
                    disabled,
                    onChange: event => {
@@ -726,7 +617,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
                    }
                  }), endpointHint === void 0 ? null : (0, react_jsx_runtime.jsx)("span", {
                    id: `${props.provider}-endpoint-hint`,
-@@ -2371,8 +2668,23 @@
+@@ -2371,8 +2590,23 @@
            })]
          });
        };
@@ -751,7 +642,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
          children: [props.hideTitle === true ? null : (0, react_jsx_runtime.jsxs)("div", {
            className: ModelsSection_module_css_default["editorHeader"],
            children: [(0, react_jsx_runtime.jsx)("span", {
-@@ -2388,6 +2700,9 @@
+@@ -2388,6 +2622,9 @@
          }) : curatedFields(layout), failure !== void 0 ? (0, react_jsx_runtime.jsx)("p", {
            className: ModelsSection_module_css_default["error"],
            children: failure
@@ -761,7 +652,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
          }) : null, props.credentialOnly === true || modelFailure === void 0 ? null : (0, react_jsx_runtime.jsx)("p", {
            className: ModelsSection_module_css_default["advancedHint"],
            children: `${t("model")} ${String(modelFailure.index + 1)}: ${t(modelFailure.key)}`
-@@ -2395,20 +2710,21 @@
+@@ -2395,20 +2632,21 @@
            id: `${props.provider}-retry-failure`,
            className: ModelsSection_module_css_default["error"],
            children: retryFailure.message
@@ -797,7 +688,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
          })]
        });
      }
-@@ -2493,6 +2809,8 @@
+@@ -2493,6 +2731,8 @@
      function providerCopy(template, target) {
        return template.replace("{provider}", () => providerTargetLabel(target));
      }
@@ -806,7 +697,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
      function ModelsSection(props) {
        const {
          controller,
-@@ -2630,6 +2948,10 @@
+@@ -2630,6 +2870,10 @@
            row,
            namespace
          }];
@@ -817,7 +708,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        });
        const piAi = state.namespaces.get("llm-pi-ai");
        const protocols = protocolChoices(piAi, schema);
-@@ -3030,6 +3352,55 @@
+@@ -3030,6 +3274,55 @@
      function assertNever$1(_value) {
        throw new Error("unexpected DeepSeek onboarding state");
      }
@@ -873,7 +764,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
      function DeepSeekOnboardingDialog(props) {
        const {
          complete,
-@@ -3045,6 +3416,16 @@
+@@ -3045,6 +3338,16 @@
        const [apiKey, setApiKey] = (0, react.useState)(explicit);
        const state = useModels(snapshot => snapshot);
        const readiness = onboardingReadiness(state);
@@ -890,7 +781,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        (0, react.useEffect)(() => {
          if ((automatic || explicit) && state.status === "idle") controller.load();
        }, [controller, state.status, automatic, explicit]);
-@@ -3336,6 +3717,8 @@
+@@ -3336,6 +3639,8 @@
        addCatalogExhausted: "Every catalog provider is already configured.",
        addCustomUnavailable: "No API protocol is available to declare.",
        provider: "Provider",
@@ -899,7 +790,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        close: "Close",
        cancel: "Cancel",
        apply: "Apply",
-@@ -3428,6 +3811,14 @@
+@@ -3428,6 +3733,14 @@
        modelReasoningAdd: "Add level",
        modelReasoningRemove: "Delete level",
        modelReasoningOffValuePlaceholder: "Turns reasoning off",
@@ -914,7 +805,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        addModel: "Add model",
        removeModel: "Delete model",
        reorderModel: "Reorder model",
-@@ -3481,10 +3872,14 @@
+@@ -3481,10 +3794,14 @@
        welcomeBody: "DeepSeek Harness 0.2 is still in preview, and many areas need continued improvement and refinement. We welcome feedback and suggestions from all developers and users. The new desktop app now targets a broad range of users, while developer-related advanced features can be enabled in the settings. DeepSeek Harness’s product features and plugin APIs are expected to continue rapid iteration and evolution, and will gradually stabilize over time.\n\nWe look forward to exploring the limits of intelligence together with users and developers around the world, building on open-source, reusable, and composable infrastructure. We welcome everyone to bring their ideas to life with DeepSeek Harness and participate in the community to enrich the plugin ecosystem.",
        welcomeContinue: "Continue",
        welcomeError: "The acknowledgement could not be saved. Please try again.",
@@ -932,7 +823,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        onboardingSaving: "Saving…",
        keyRequired: "Enter an API key to continue."
      };
-@@ -3603,6 +3998,14 @@
+@@ -3603,6 +3920,14 @@
        modelReasoningAdd: "添加档位",
        modelReasoningRemove: "删除档位",
        modelReasoningOffValuePlaceholder: "关闭思考",
@@ -947,7 +838,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        addModel: "添加模型",
        removeModel: "删除模型",
        reorderModel: "调整模型顺序",
-@@ -3656,10 +4059,14 @@
+@@ -3656,10 +3981,14 @@
        welcomeBody: "DeepSeek Harness 目前的 0.2 版本仍处于预览阶段，还有许多地方需要持续改进和打磨，希望听取广大开发者和用户的反馈建议。现在，新的桌面端面向广泛用户，开发者相关的进阶功能可在配置中开启使用。预计 DeepSeek Harness 的产品功能以及插件 API 都会继续快速迭代、持续演化，并逐渐趋于稳定。\n\n我们期待与全球用户和开发者一起，在开源、可复用、可组合的基础设施之上，共同探索智能上限。欢迎大家用 DeepSeek Harness 将想法变成现实，与社区一起丰富插件生态。",
        welcomeContinue: "继续",
        welcomeError: "暂时无法保存确认状态，请重试。",
@@ -965,7 +856,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/client.
        onboardingSaving: "保存中…",
        keyRequired: "请输入 API 密钥后继续。"
      };
-@@ -5704,24 +6111,6 @@
+@@ -5704,24 +6033,6 @@
            }
          }
        }, ModelsSection));

@@ -193,22 +193,27 @@ function render(): void {
   const description = element('p', 'description')
   const failureText = presentedUpdateMessage(status.message, locale)
   description.textContent =
-    status.phase === 'error' && status.message ? status.message : status.phase === 'up-to-date' ? (locale === 'zh' ? '当前已是最新版本' : 'You’re on the latest version') : !centered && status.phase === 'available' ? (releaseNotesSummary(status.releaseNotes) || headline.description) : headline.description
+    status.phase === 'error' && failureText ? failureText : status.phase === 'up-to-date' ? (t('latest')) : !centered && status.phase === 'available' ? (releaseNotesSummary(releaseNotes) || headline.description) : headline.description
   if (description.textContent) body.appendChild(description)
 
   if (centered && status.phase === 'available') {
     const label = element('p', 'notes-label')
-    label.textContent = locale === 'zh' ? '更新日志' : 'What’s new'
-    body.appendChild(label)
-    // The title line repeats the version the dialog already names; its theme
-    // reads as the notes' lead, and the sections follow as laid-out text.
-    const { theme, body: notesBody } = splitReleaseHeading(status.releaseNotes)
+    label.textContent = t('notes')
+    const isVersionHeading = /^#\s+DSH Desktop v\d/i.test(releaseNotes ?? '')
+    const { theme, body: markdown } = isVersionHeading
+      ? splitReleaseHeading(releaseNotes)
+      : { theme: '', body: releaseNotes ?? '' }
+    const notes = isVersionHeading ? releaseNotesElement(markdown) : element('div', 'release-notes')
+    notes.tabIndex = 0
+    notes.setAttribute('role', 'region')
+    notes.setAttribute('aria-label', label.textContent)
+    if (!isVersionHeading) renderUpdateNotes(notes, markdown || t('noNotes'))
     if (theme) {
       const lead = element('p', 'notes-theme')
       lead.textContent = theme
       body.appendChild(lead)
     }
-    body.appendChild(releaseNotesElement(notesBody))
+    body.append(label, notes)
   }
   if (!centered && status.phase === 'available') {
     const details = button(t('details'), 'details')
@@ -751,18 +756,6 @@ const styles = `
   .notification .spinner { right:-5px; bottom:-5px; width:18px; height:18px; }
   .notification .spinner::after { inset:3px; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  @media (prefers-color-scheme:dark) {
-    .card,.about-card,.version-picker-container { color:var(--dsw-alias-label-primary,#f3f4f6); }
-    .description,.about-line,.release-notes,.notes-label,.current-version,.secondary,.version-switch,.version-group-title,.version-status-text { color:var(--dsw-alias-label-secondary,#a9adb5); }
-    .tooltip { background:var(--dsw-alias-bg-layer-2,#34363b); color:var(--dsw-alias-label-primary,#f3f4f6); }
-    .notes-theme,.release-notes .notes-section,.release-notes strong { color:var(--dsw-alias-label-primary,#f3f4f6); }
-    .release-notes code { background:var(--dsw-alias-bg-layer-2,#34363b); }
-    .primary { background:var(--dsw-alias-button-primary-fill,#f9fafb); color:var(--dsw-alias-label-primary-inverted,#191b1f); }
-    .primary:hover:not(:disabled) { background:var(--dsw-alias-button-primary-hover,#e6e8eb); }
-    button:focus-visible { outline-color:var(--dsw-alias-label-primary,#f3f4f6); }
-    .details { color:var(--dsw-alias-label-primary,#f3f4f6); }
-    :host { --dsh-update-progress-fill: var(--dsw-alias-button-primary-fill, #f9fafb); }
-  }
   @media (prefers-reduced-motion:reduce) { .spinner::after { animation:none; } .progressValue { transition:none; } }
   :host([data-dsh-theme="dark"]) :is(.card,.about-card,.version-picker-container) { background:var(--dsw-alias-bg-layer-1,#1f2023); color:var(--dsw-alias-label-primary,#f3f4f6); border-color:var(--dsw-alias-border-l2,#41434a); }
   :host([data-dsh-theme="dark"]) :is(.description,.about-line,.release-notes,.notes-label,.current-version,.secondary,.version-switch,.version-group-title,.version-status-text) { color:var(--dsw-alias-label-secondary,#a9adb5); }

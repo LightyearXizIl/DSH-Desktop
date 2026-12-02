@@ -109,26 +109,18 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        return conversation.activeTargets.size > 0 || !session.blank && !session.awaitingFirstTurn || session.running ? "active" : session.promptAttempted ? "engaging" : "blank";
      }
      const css$4 = ".wSkVaW_root{background:var(--dsw-alias-bg-base);flex-direction:column;min-width:0;height:100%;display:flex;position:relative}.wSkVaW_root[data-phase=hero]{isolation:isolate}.wSkVaW_header{box-sizing:border-box;border-bottom:.5px solid var(--dsw-alias-border-l3);flex:none;grid-template-columns:auto minmax(0,1fr);min-height:76px;padding:10px 28px 0 20px;display:grid}.wSkVaW_header:where(:not(:has(.wSkVaW_tabs))){min-height:0;padding-bottom:10px}.wSkVaW_headerBlank{border-bottom:none;min-height:0;padding-bottom:0}.wSkVaW_headerBlank .wSkVaW_headerCorner{margin-left:auto}[data-platform=darwin] .wSkVaW_headerLeading,[data-platform=darwin] .wSkVaW_headerActions,[data-platform=darwin] .wSkVaW_headerUtilities,[data-platform=darwin] .wSkVaW_headerCorner{-webkit-app-region:no-drag}.wSkVaW_titleRow{min-height:30px;grid-column:2;align-items:center;gap:0;padding-inline-start:max(0px, calc(var(--dsh-frame-leading-clearance,0px) - 20px));display:flex;container-type:inline-size}.wSkVaW_titleCluster{--title-cluster-fade:20px;min-width:0;margin:-4px calc(-1 * var(--title-cluster-fade)) -4px -4px;padding:4px var(--title-cluster-fade) 4px 4px;mask-image:linear-gradient(to left, transparent calc(.3 * var(--title-cluster-fade)), #000 var(--title-cluster-fade));flex:1;align-items:center;gap:10px;display:flex;overflow:clip}.wSkVaW_titleCluster:has(+.wSkVaW_headerUtilities:empty){--title-cluster-fade:8px}.wSkVaW_headerLeading{flex:none;grid-area:1/1;align-items:center;gap:8px;display:flex}.wSkVaW_crumbs{white-space:nowrap;align-items:center;gap:4px;min-width:0;display:flex;overflow:hidden}.wSkVaW_crumbSeg{align-items:center;gap:4px;min-width:0;display:inline-flex}.wSkVaW_crumbSep{color:var(--dsw-alias-label-caption);font-size:14px;line-height:20px}.wSkVaW_crumb{border-radius:var(--dsw-radius-md);max-width:220px;color:var(--dsw-alias-label-tertiary);text-overflow:ellipsis;white-space:nowrap;cursor:pointer;background:0 0;border:none;padding:4px 8px;font-size:14px;line-height:20px;display:inline-block;overflow:hidden}@media (hover:hover){button.wSkVaW_crumb:hover{background:var(--dsw-alias-interactive-bg-hover)}}.wSkVaW_crumbCurrent{color:var(--dsw-alias-label-primary);cursor:default;font-weight:500}.wSkVaW_headerActions{flex:none;align-items:center;gap:10px;display:flex}@container (width<=460px){.wSkVaW_headerActions{gap:8px}}.wSkVaW_headerUtilities{flex:none;align-items:center;gap:8px;margin-left:20px;display:flex}.wSkVaW_headerUtilities:empty{display:none}.wSkVaW_headerMenuButton{width:28px;color:var(--dsw-alias-label-secondary);flex:none;padding:0}.wSkVaW_headerMenuButton svg{width:15px;height:15px}.wSkVaW_headerCorner{flex:none;align-items:center;margin-left:8px;margin-right:-16px;display:flex}.wSkVaW_headerCorner:empty{display:none}.wSkVaW_tabs{z-index:1;box-sizing:border-box;flex-wrap:wrap;grid-column:1/-1;align-items:flex-start;gap:16px 20px;width:100%;min-width:0;margin-top:10px;padding-left:8px;display:flex;position:relative}@media (width<=767px){html:not([data-platform]) .wSkVaW_tabs{padding-left:0}}.wSkVaW_viewTabs{flex-wrap:wrap;gap:32px;min-width:0;min-height:25px;display:flex}.wSkVaW_tab{--dsh-tab-hit-inline:10px;box-sizing:border-box;min-height:35px;margin:-10px calc(-1 * var(--dsh-tab-hit-inline)) 0;padding:10px var(--dsh-tab-hit-inline) 9px;color:var(--dsw-alias-label-tertiary);cursor:pointer;background:0 0;border:none;font-size:13px;font-weight:500;line-height:16px;position:relative}.wSkVaW_tab:after{content:\"\";right:var(--dsh-tab-hit-inline);bottom:-1px;left:var(--dsh-tab-hit-inline);background:0 0;border-radius:2px;height:2px;position:absolute}.wSkVaW_tabActive{color:var(--dsw-alias-state-business-primary)}.wSkVaW_tabActive:after{background:var(--dsw-alias-state-business-primary)}.wSkVaW_viewsMoreAnchor{flex:none}.wSkVaW_viewsMore{width:22px;height:22px;color:var(--dsw-alias-label-secondary);margin-top:-3px;padding:0}.wSkVaW_viewsMoreActive{color:var(--dsw-alias-state-business-primary)}.wSkVaW_tabLabel{text-overflow:ellipsis;white-space:nowrap;max-width:88px;display:block;overflow:hidden}.wSkVaW_viewsMore[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover)}.wSkVaW_viewsMoreMenu{width:288px;max-width:calc(100vw - 24px)}.wSkVaW_viewArea{flex-direction:column;flex:1;min-height:0;display:flex}.wSkVaW_widthHandle{z-index:0;width:min(10px, calc((100% - var(--dsh-chat-content-width)) / 2 - 24px - 24px));cursor:col-resize;position:absolute;top:0;bottom:0}.wSkVaW_widthHandle[data-side=left]{right:calc(50% + var(--dsh-chat-content-width) / 2 + 24px)}.wSkVaW_widthHandle[data-side=right]{left:calc(50% + var(--dsh-chat-content-width) / 2 + 24px)}.wSkVaW_widthHandle:after{content:\"\";background:linear-gradient(to bottom, transparent calc(var(--dsh-width-handle-pointer-y,50%) - 36px), var(--dsw-alias-scrollbar-bg-l1) calc(var(--dsh-width-handle-pointer-y,50%) - 8px), var(--dsw-alias-scrollbar-bg-l1) calc(var(--dsh-width-handle-pointer-y,50%) + 8px), transparent calc(var(--dsh-width-handle-pointer-y,50%) + 36px));opacity:0;pointer-events:none;border-radius:2px;width:2px;position:absolute;top:0;bottom:0}.wSkVaW_widthHandle[data-side=left]:after{right:4px}.wSkVaW_widthHandle[data-side=right]:after{left:4px}.wSkVaW_widthHandle[data-dragging]:after{opacity:1}@media (hover:hover){.wSkVaW_widthHandle:hover:after{opacity:1}}.wSkVaW_root:has([data-conversation-composer-overlay]) .wSkVaW_widthHandle{display:none}.wSkVaW_composerStack{--dsh-composer-stack-gap:6px;gap:var(--dsh-composer-stack-gap);flex-direction:column;display:flex}.wSkVaW_composerSeat{--dsh-composer-text-max-height:336px;flex-direction:column;flex:none;display:flex}.wSkVaW_root[data-phase=active]{overflow:hidden}.wSkVaW_root[data-phase=active] .wSkVaW_header{flex:none}.wSkVaW_body{--dsh-chat-content-width:var(--dsh-chat-user-width,clamp(680px, calc(var(--dsh-conversation-column-width,0px) * .64), 920px));--dsh-composer-card-max-width:calc(var(--dsh-chat-content-width) + 32px);--dsh-composer-side-clearance:16px;--dsh-composer-dock-inset:8px;flex-direction:column;flex:1;min-height:0;display:flex;position:relative}.wSkVaW_embeddedBody{--dsh-chat-content-width:min(calc(100% - 32px), 920px);--dsh-composer-card-max-width:min(calc(100% - 16px), 952px);--dsh-composer-side-clearance:8px;--dsh-composer-dock-inset:8px;overflow:hidden}.wSkVaW_scrollBody{scrollbar-gutter:stable;flex-direction:column;flex:1;min-height:0;margin-right:2px;display:flex;overflow-y:auto}.wSkVaW_scrollBody::-webkit-scrollbar-track{margin:2px}.wSkVaW_root[data-phase=active] .wSkVaW_viewArea,.wSkVaW_embeddedBody[data-content-phase=active] .wSkVaW_viewArea{flex:1 0 auto;min-height:auto}.wSkVaW_root[data-phase=active] .wSkVaW_composerSeat,.wSkVaW_embeddedBody[data-content-phase=active] .wSkVaW_composerSeat{z-index:9;will-change:transform;overflow-anchor:none;background:linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 0%, transparent) 0px, var(--dsw-alias-bg-base) 36px);margin-top:auto;position:sticky;bottom:0}.wSkVaW_scrollBody:has([data-conversation-composer-overlay]){scrollbar-gutter:auto;position:relative;overflow:hidden auto}.wSkVaW_scrollBody:has([data-conversation-composer-overlay])>[data-slot=conversation\\.session]>.wSkVaW_viewArea{flex:1 1 0;min-height:0;overflow:hidden}.wSkVaW_scrollBody:has([data-conversation-composer-overlay])>.wSkVaW_composerSeat{right:var(--dsh-scrollbar-width);position:absolute;bottom:0;left:0}.wSkVaW_composerHero{width:min(calc(var(--dsh-composer-card-max-width) + 2 * var(--dsh-composer-side-clearance)), 100%);z-index:1;align-self:center;gap:8px;padding-bottom:32px}.wSkVaW_heroWorkspaceRow{align-items:center;gap:2px;min-width:0;margin-top:4px;padding:0 16px 0 20px;display:flex}.wSkVaW_heroOptions{flex:none;align-items:center;gap:2px;min-width:0;margin-left:auto;display:flex}.wSkVaW_heroOptions:empty{display:none}.wSkVaW_root[data-phase=hero] .wSkVaW_scrollBody,.wSkVaW_embeddedBody[data-content-phase=hero] .wSkVaW_scrollBody{justify-content:center;overflow-y:auto}.wSkVaW_root[data-phase=settling] .wSkVaW_composerSeat,.wSkVaW_embeddedBody[data-content-phase=settling] .wSkVaW_composerSeat{visibility:hidden}";
-+    const heroModeClusterCss = ".wSkVaW_heroWorkspaceRow [data-slot=conversation\\.hero\\.agentPreset]>span{width:max-content!important;min-width:0!important;max-width:240px;flex:none}.wSkVaW_heroModeCluster{width:max-content;max-width:100%;flex:none;align-items:center;gap:2px;display:flex}.wSkVaW_heroModeCluster button{box-sizing:border-box;height:28px;padding:0 8px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--dsw-alias-label-primary)!important;font:inherit;font-size:13px;font-weight:500;line-height:20px;gap:6px;cursor:pointer;transition:background-color .12s ease,color .12s ease,transform .12s ease}.wSkVaW_heroModeCluster button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)!important;color:var(--dsw-alias-label-primary)!important}.wSkVaW_heroModeCluster button[data-selected=true]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 10%,transparent)!important;color:var(--dsw-alias-state-business-primary)!important}.wSkVaW_heroModeCluster button:active:not(:disabled){transform:scale(.98)}.wSkVaW_heroModeCluster button:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}.wSkVaW_heroWorkspaceRow{padding-right:20px;box-sizing:border-box}";
++    const heroWorkspaceCss = ".wSkVaW_heroWorkspaceRow [data-slot=conversation\\.hero\\.agentPreset]>span{width:max-content!important;min-width:0!important;max-width:240px;flex:none}";
      const tagId$4 = "@deepseek-ai/dsh-client-ui-conversation/ConversationRoot.module.css";
      if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$4) + "]") === null) {
        const tag = document.createElement("style");
        tag.dataset.plugin = "@deepseek-ai/dsh-client-ui-conversation";
        tag.dataset.pluginCss = tagId$4;
 -      tag.textContent = css$4;
-+      tag.textContent = css$4 + heroModeClusterCss;
++      tag.textContent = css$4 + heroWorkspaceCss;
        document.head.appendChild(tag);
      }
      var ConversationRoot_module_css_default = {
-@@ -21115,6 +21153,7 @@
-       "headerMenuButton": "wSkVaW_headerMenuButton",
-       "headerUtilities": "wSkVaW_headerUtilities",
-       "heroOptions": "wSkVaW_heroOptions",
-+      "heroModeCluster": "wSkVaW_heroModeCluster",
-       "heroWorkspaceRow": "wSkVaW_heroWorkspaceRow",
-       "root": "wSkVaW_root",
-       "scrollBody": "wSkVaW_scrollBody",
-@@ -21250,13 +21289,30 @@
+@@ -21250,13 +21288,30 @@
        }, []);
        (0, react.useLayoutEffect)(() => {
          if (container === null) return;
@@ -160,7 +152,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
          };
        }, [container, publishWidths]);
        const onStart = (0, react.useCallback)(() => {
-@@ -21356,6 +21412,7 @@
+@@ -21356,6 +21411,7 @@
        const base = workspaceTitleOf(cwd);
        return base !== "" ? base : cwd;
      }
@@ -168,7 +160,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
      function WorkspaceChip({
        buttonRef,
        label,
-@@ -21444,7 +21501,9 @@
+@@ -21444,7 +21500,9 @@
              }), (0, react_jsx_runtime.jsxs)("span", {
                className: HeroShell_module_css_default.titleGroup,
                children: [(0, react_jsx_runtime.jsx)("span", {
@@ -179,7 +171,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
                }), (0, react_jsx_runtime.jsx)("span", {
                  className: HeroShell_module_css_default.previewBadge,
                  children: t("hero.preview")
-@@ -21478,6 +21537,8 @@
+@@ -21478,6 +21536,8 @@
          renderSlot,
          renderSlotChain,
          selectWorkspace,
@@ -188,7 +180,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
          t,
          useFactorySlot
        } = props;
-@@ -21517,7 +21578,8 @@
+@@ -21517,7 +21577,8 @@
          input: inputState
        };
        const storedChipTitle = pendingWorkspace?.title ?? (sessionId === void 0 ? void 0 : sessionWorkspace?.title ?? (workspaces.phase === "ready" || cwd === void 0 || cwd === "" ? void 0 : workspaceLabel(cwd)));
@@ -198,7 +190,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        const heroWorkspaceRow = (0, react_jsx_runtime.jsxs)("div", {
          className: ConversationRoot_module_css_default.heroWorkspaceRow,
          children: [(0, react_jsx_runtime.jsx)(WorkspaceChip, {
-@@ -21531,9 +21593,13 @@
+@@ -21531,9 +21592,13 @@
          }), renderSlot("conversation.hero.workspace", {
            open: pickerOpen,
            anchorRef: pickerAnchor,
@@ -213,7 +205,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
              setPendingWorkspaceId(workspaceId);
              selectWorkspace(workspaceId).catch(() => {
                setPendingWorkspaceId(current => current === workspaceId ? void 0 : current);
-@@ -21547,11 +21613,13 @@
+@@ -21547,11 +21612,13 @@
            children: renderSlot("conversation.hero.options", {})
          })]
        });
@@ -228,7 +220,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
          ...(inert ? {
            disabled: true,
            placeholder: t("placeholder.workspace"),
-@@ -21571,7 +21639,7 @@
+@@ -21571,7 +21638,7 @@
          children: [hero && (0, react_jsx_runtime.jsx)(HeroShell, {
            t,
            renderSlot
@@ -237,7 +229,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        });
        const composer = renderSlotChain("conversation.composer", {
          sessionId,
-@@ -21613,7 +21681,12 @@
+@@ -21613,7 +21680,12 @@
      function ConversationPanel({
        renderSlot
      }) {
@@ -251,7 +243,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
      }
      function ConversationHeader({
        sessionId,
-@@ -22026,7 +22099,11 @@
+@@ -22026,7 +22098,11 @@
        workspacePickerOpen,
        onWorkspaceKeyDown,
        hint,
@@ -264,7 +256,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
      }) {
        return (0, react_jsx_runtime.jsx)("div", {
          ref: scrollRef,
-@@ -22034,7 +22111,22 @@
+@@ -22034,7 +22110,22 @@
          "data-input-scroll": true,
          children: (0, react_jsx_runtime.jsxs)(_deepseek_ai_dsh_client_ui_primitives.HoverCardGroup, {
            className: css.grow,
@@ -288,7 +280,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
              editor: workspaceTrigger ? null : editor,
              editable,
              className: clsx(css.input, editorDisabled && css.inputDisabled),
-@@ -22618,13 +22710,15 @@
+@@ -22618,13 +22709,15 @@
          fonts.removeEventListener("loadingdone", measure);
        };
      }
@@ -306,7 +298,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        document.head.appendChild(tag);
      }
      var InputBar_module_css_default = {
-@@ -22647,7 +22741,10 @@
+@@ -22647,7 +22740,10 @@
        "overlayAnchor": "uV2eYG_overlayAnchor",
        "pending": "uV2eYG_pending",
        "placeholder": "uV2eYG_placeholder",
@@ -317,7 +309,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        "retry": "uV2eYG_retry",
        "root": "uV2eYG_root",
        "row": "uV2eYG_row",
-@@ -22689,8 +22786,11 @@
+@@ -22689,8 +22785,11 @@
        blocked,
        workspacePickerOpen = false,
        onRequestWorkspace,
@@ -330,7 +322,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
      }) {
        const input = useInput(s => s);
        const notice = useNotices(s => s);
-@@ -22702,6 +22802,9 @@
+@@ -22702,6 +22801,9 @@
        const stopAction = cancelDenied ? void 0 : stop;
        const commandMenuOpen = useMenuLauncher(source => source === "command");
        const [activity, setActivity] = (0, react.useState)(false);
@@ -340,7 +332,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        (0, react.useEffect)(() => {
          setActivity(false);
        }, [sessionId]);
-@@ -22715,8 +22818,9 @@
+@@ -22715,8 +22817,9 @@
        const removed = useSession(s => s.removed) ?? false;
        const planActive = useProjection("plan", plan => plan !== void 0 && (plan.pending ? !plan.active : plan.active));
        const hasGoal = useProjection("goal", goal => goal != null);
@@ -351,7 +343,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        const editor = keyboard?.editor ?? null;
        const attachments = (0, react.useMemo)(() => input === void 0 || resolveDraftAttachments === void 0 ? [] : resolveDraftAttachments(input.attachmentIds), [resolveDraftAttachments, input?.attachmentIds]);
        const empty = draft.trim() === "" && attachments.length === 0;
-@@ -22760,14 +22864,14 @@
+@@ -22760,14 +22863,14 @@
        const cardRef = (0, react.useRef)(null);
        const scrollRef = (0, react.useRef)(null);
        const continuable = subagent?.address.mode === "continuable";
@@ -369,7 +361,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        const steeringAvailable = subagent === null || subagent.address.mode === "continuable";
        const canSteerQueue = !locked && !machineBusy && !commandMenuOpen && empty && running && steeringAvailable && input.queue.length > 0;
        (0, react.useEffect)(() => {
-@@ -22802,6 +22906,18 @@
+@@ -22802,6 +22905,18 @@
          if (locked || draft === "") return;
          revealSelection();
        }, [draft !== ""]);
@@ -388,7 +380,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        (0, react.useEffect)(() => {
          return installDraftWheel(scrollRef);
        }, []);
-@@ -22906,6 +23022,21 @@
+@@ -22906,6 +23021,21 @@
            onRequestWorkspace();
          }
        };
@@ -410,7 +402,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        const primaryStops = running && subagent === null && !sending && (empty || blocked !== void 0);
        const primaryRetries = !running && subagent === null && empty && retryableFailure !== void 0 && !pendingHumanInput && historyOpen && !submissionPending && !disabled && input.queue.length === 0 && input.phase === "plain" && retry !== void 0;
        const primaryDisabled = primaryStops ? stopAction === void 0 : !primaryRetries && empty || disabled || machineBusy || uploadsPending;
-@@ -22914,6 +23045,10 @@
+@@ -22914,6 +23044,10 @@
        const plainMessageDraft = !empty && input?.phase === "plain" && !draft.trimStart().startsWith("/");
        const primaryLabel = primaryStops ? t("input.stop") : sending ? t("input.sending") : primaryRetries ? t("input.continue") : running && steeringAvailable && !disabled && !uploadsPending && plainMessageDraft ? t(primarySubmitMode === "steer" ? "input.send.steer" : "input.send.queue") : t("input.send");
        const onPrimary = () => {
@@ -421,7 +413,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
          if (primaryStops) {
            stopAction?.();
            return;
-@@ -22934,7 +23069,7 @@
+@@ -22934,7 +23068,7 @@
          const translated = t(hintKey);
          return translated !== hintKey ? translated : rawHint;
        })();
@@ -430,7 +422,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        return (0, react_jsx_runtime.jsxs)("div", {
          className: clsx(InputBar_module_css_default.root, variant === "hero" && InputBar_module_css_default.hero),
          children: [toast !== null && (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Toast, {
-@@ -22956,13 +23091,11 @@
+@@ -22956,13 +23090,11 @@
              e.stopPropagation();
            } : void 0,
            onMouseDown: onCardMouseDown,
@@ -445,7 +437,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
            }), renderSlot("conversation.input.attachments", {
              attachments,
              canAcceptDrop,
-@@ -22974,25 +23107,38 @@
+@@ -22974,25 +23106,38 @@
              onRetryFile: id => {
                retryFileUpload?.(id);
              },
@@ -498,7 +490,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
            }), (0, react_jsx_runtime.jsxs)("div", {
              ref: rowRef,
              className: InputBar_module_css_default.row,
-@@ -23145,7 +23291,7 @@
+@@ -23145,7 +23290,7 @@
          }), (0, react_jsx_runtime.jsxs)("div", {
            className: InputBar_module_css_default.dock,
            "data-composer-dock": true,
@@ -507,7 +499,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
              useProjection,
              t
            })]
-@@ -23676,6 +23822,26 @@
+@@ -23676,6 +23821,26 @@
            };
          }
        });
@@ -534,7 +526,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
        const registerConversationRoot = () => slots.register({
          name: "main.conversation",
          children: {
-@@ -23710,6 +23876,10 @@
+@@ -23710,6 +23875,10 @@
              kind: "hoc",
              scope: "root"
            },
@@ -545,7 +537,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
            "conversation.hero.brand.mark": {
              kind: "single",
              scope: "root"
-@@ -23725,6 +23895,10 @@
+@@ -23725,6 +23894,10 @@
            "conversation.hero.options": {
              kind: "list",
              scope: "session"
@@ -556,7 +548,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
            }
          },
          slots: {
-@@ -23739,26 +23913,9 @@
+@@ -23739,26 +23912,9 @@
            hooks: {
              composerBlock: sessionId === void 0 ? ABSENT_BLOCK : composerBlocks.storeFor(sessionId)
            },
@@ -586,7 +578,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
          })
        }, ConversationContent);
        const registerConversationSession = () => slots.register({
-@@ -23869,6 +24026,10 @@
+@@ -23869,6 +24025,10 @@
              kind: "list",
              scope: "session"
            },
@@ -597,7 +589,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
            "conversation.input.permission": {
              kind: "single",
              scope: "session"
-@@ -23906,6 +24067,7 @@
+@@ -23906,6 +24066,7 @@
              removeAttachment: void 0,
              resolveDraftAttachments: void 0,
              retryFileUpload: void 0,
@@ -605,7 +597,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
              toggleCommandMenu: void 0,
              stop: void 0,
              retry: void 0,
-@@ -23978,6 +24140,11 @@
+@@ -23978,6 +24139,11 @@
              retryFileUpload: id => {
                if (sessions.binding(sessionId) !== void 0) conversation.retryFileUpload(sessionId, id);
              },
@@ -617,7 +609,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js 
              toggleCommandMenu: inputTriggers === void 0 ? void 0 : selection => {
                shell.dismissPopup();
                const snapshot = shell.snapshot;
-@@ -24017,6 +24184,10 @@
+@@ -24017,6 +24183,10 @@
              "main.conversation": {
                kind: "single",
                scope: "session-maybe"
@@ -653,7 +645,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/types/clie
          /** Conversation shell beneath its root-scoped main-panel entry. */
          'main.conversation': {
              kind: 'single';
-@@ -332,11 +340,29 @@
+@@ -332,11 +340,23 @@
              scope: 'session-maybe';
              owner: HeroAgentPresetOwnerProps;
          };
@@ -668,12 +660,6 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/types/clie
              kind: 'list';
              scope: 'session';
          };
-+        /** Product-mode controls beside the blank-session agent preset. */
-+        'conversation.hero.modeActions': {
-+            kind: 'list';
-+            scope: 'session-maybe';
-+            owner: InputZone;
-+        };
 +        /** Entries below the new-conversation input before a session exists. */
 +        'conversation.hero.dock': {
 +            kind: 'list';
@@ -683,7 +669,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/types/clie
          /**
           * Full-width entries above the composer card; fixed overlays must portal to the document body
           * because the docked composer contains them.
-@@ -354,6 +380,12 @@
+@@ -354,6 +374,12 @@
              kind: 'list';
              scope: 'session';
          };
@@ -696,7 +682,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/types/clie
          /**
           * Ambient entries below the composer card; fixed overlays must portal to the document body
           * because the docked composer contains them.
-@@ -361,6 +393,7 @@
+@@ -361,6 +387,7 @@
          'conversation.composer.dock': {
              kind: 'list';
              scope: 'session';
@@ -704,7 +690,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/types/clie
          };
          /**
           * Compact controls at the left of the composer tool row; fixed overlays must portal to the
-@@ -564,6 +597,8 @@
+@@ -564,6 +591,8 @@
  export interface ConversationInjected {
      /** Connect and open a blank Session in the selected Workspace. */
      selectWorkspace: (workspaceId: WorkspaceId) => Promise<void>;
@@ -713,7 +699,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/types/clie
      /** Session-addressed composer block source, or the stable absent source. */
      hooks: {
          composerBlock: ObservableSnapshot<ComposerBlock | undefined>;
-@@ -648,9 +683,13 @@
+@@ -648,9 +677,13 @@
      workspacePickerOpen?: boolean;
      /** Open the Workspace picker from the inert composer surface. */
      onRequestWorkspace?: () => void;
@@ -728,7 +714,7 @@ diff --git a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/types/clie
  }
  /** One composer's entry in the document-level paste route. */
  export interface ComposerFileIntakeTarget {
-@@ -723,7 +762,7 @@
+@@ -723,7 +756,7 @@
      onActiveChange: (active: boolean) => void;
  }
  /** Full props of the resident composer bar. */

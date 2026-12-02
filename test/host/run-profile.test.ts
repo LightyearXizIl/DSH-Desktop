@@ -37,10 +37,16 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:deliverable-file-references',
   'include:directory-picker',
   'include:dsh-desktop-client-ui',
+  'include:dsh-desktop-log-bridge',
   'include:dsh-desktop-market-installer',
   'include:dsh-desktop-office',
+  'include:dsh-desktop-onboarding',
+  'include:dsh-desktop-preset-transfer',
+  'include:dsh-desktop-theme',
   'include:dsh-desktop-workbenches',
+  'include:dsh-image-generation',
   'include:dsh-ppt-composer',
+  'include:dsh-startup-screen',
   'include:entry-customization',
   'include:file-reference-local',
   'include:file-upload',
@@ -101,7 +107,6 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:shell-env',
   'include:shortcuts',
   'include:skill',
-  'include:skill-office',
   'include:spill-local',
   'include:spill-policy',
   'include:storage',
@@ -124,6 +129,7 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:typert',
   'include:typert-gateway',
   'include:typert-loader',
+  'include:ui-account-notifications',
   'include:ui-agent-preset',
   'include:ui-agent-team',
   'include:ui-approval',
@@ -152,6 +158,7 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:ui-secret-mask',
   'include:ui-session',
   'include:ui-settings',
+  'include:ui-settings-account',
   'include:ui-settings-agent-loop',
   'include:ui-settings-general',
   'include:ui-settings-models',
@@ -188,8 +195,7 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:workspace',
   'include:workspace-changes',
   'include:workspace-controller',
-  'include:workspace-dependencies',
-  'include:workspace-files',
+  'include:workspace-files'
 ]
 
 const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
@@ -220,6 +226,7 @@ const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
   'include:deliverable-file-references',
   'include:directory-picker',
   'include:dsh-desktop-client-ui',
+  'include:dsh-desktop-theme',
   'include:entry-customization',
   'include:file-reference-local',
   'include:file-upload',
@@ -280,7 +287,6 @@ const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
   'include:shell-env',
   'include:shortcuts',
   'include:skill',
-  'include:skill-office',
   'include:spill-local',
   'include:spill-policy',
   'include:storage',
@@ -366,12 +372,10 @@ const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
   'include:workspace',
   'include:workspace-changes',
   'include:workspace-controller',
-  'include:workspace-files',
+  'include:workspace-files'
 ]
 
 const DISABLED_PRODUCT_IDS = [
-  'include:ui-account-notifications',
-  'include:ui-settings-account',
   'include:product-analytics',
   'include:desktop-product-telemetry',
   'include:ui-brand-official'
@@ -388,8 +392,9 @@ function expectEnabledBoundaries(ids: readonly string[] | undefined, mode: 'desk
   expect(ids, 'Host did not report enabled plugins').toBeDefined()
   if (ids === undefined) return
   for (const id of DISABLED_PRODUCT_IDS) expect(ids, id).not.toContain(id)
-  expect(ids.filter(id => id === 'include:skill-office')).toHaveLength(1)
-  expect(ids.filter(id => id === 'include:workspace-dependencies')).toHaveLength(mode === 'desktop' ? 1 : 0)
+  expect(ids).not.toContain('include:skill-office')
+  expect(ids).not.toContain('include:workspace-dependencies')
+  for (const id of ['include:ui-settings-account', 'include:ui-account-notifications']) expect(ids.includes(id)).toBe(mode === 'desktop')
   expect(ids.filter(id => id.includes('cua') || id.includes('chat-import'))).toEqual([])
   for (const id of ['include:dsh-desktop-office', 'include:dsh-ppt-composer', 'include:dsh-desktop-workbenches', 'include:dsh-desktop-market-installer']) {
     expect(ids.includes(id)).toBe(mode === 'desktop')

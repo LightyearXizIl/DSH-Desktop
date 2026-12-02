@@ -50,8 +50,9 @@ it('uses Harness locale for every desktop client action and keeps registrations 
       register: (config, component) => { registrations.push({ config, component }); return () => {} }
     }
   })
-  for (const messages of dictionaries.values()) {
-    expect(Object.keys(messages).sort()).toEqual(['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh'])
+  for (const [namespace, messages] of dictionaries) {
+    const languages = namespace === 'settings.desktopAbout' ? ['en', 'zh'] : ['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh']
+    expect(Object.keys(messages).sort()).toEqual(languages)
     for (const entries of Object.values(messages)) {
       expect(Object.keys(entries).sort()).toEqual(Object.keys(messages.en ?? {}).sort())
       for (const [key, value] of Object.entries(entries)) {

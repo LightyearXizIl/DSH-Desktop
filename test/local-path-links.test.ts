@@ -86,9 +86,9 @@ describe('assistant local path links', () => {
     expect(chat).toContain('options?.revealInFileManager === true')
     // Harness 0.2.2 resolves a relative mention against the Session's current
     // working directory before opening it; the folder and file openers follow.
-    expect(chat).toContain('const resolved = resolveWorkspacePath(session.projections.faceOf("workingDirectory").getSnapshot() ?? void 0, path);')
-    expect(chat).toMatch(jsFragment('openWorkspacePath({ path: hostPathForOpen(cwd, resolved) })'))
-    expect(chat).toContain('openResolvedHostFile(ctx, sessionId, cwd, hostPathForOpen(cwd, resolved), options)')
+    expect(chat).toContain('const workingPath = resolveWorkspacePath(session.projections.faceOf("workingDirectory").getSnapshot() ?? void 0, path);')
+    expect(chat).toMatch(jsFragment('openWorkspacePath({ path: hostPathForOpen(cwd, workingPath) })'))
+    expect(chat).toContain('openResolvedHostFile(ctx, sessionId, cwd, hostPathForOpen(cwd, workingPath), options)')
     expect(chat).toContain('if (!opened.ok) throw opened.error')
     expect(chat).toContain('requestOpenFile(fileOpenError.path, fileOpenError.options)')
     expect(chat).toContain('readonly revealInFileManager?: boolean')

@@ -26,9 +26,9 @@ describe('rc.4 product boundaries', () => {
 
   it('keeps application updates on the product feed and out of the official update modules', async () => {
     const packageJson = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as {
-      build: { publish: { url: string }[]; asarUnpack: string[]; mac: { extendInfo: Record<string, string> } }
+      build: { publish: { provider: string; owner: string; repo: string }[]; asarUnpack: string[]; mac: { extendInfo: Record<string, string> } }
     }
-    expect(packageJson.build.publish.map(item => item.url)).toEqual(['https://dshdesktop.com/updates/latest/'])
+    expect(packageJson.build.publish).toEqual([{ provider: 'github', owner: 'LightyearXizIl', repo: 'DSH-Desktop' }])
     expect(packageJson.build.asarUnpack).toContain('node_modules/@deepseek-ai/dsh-experimental-cua-macos/native/**/*')
     expect(packageJson.build.mac.extendInfo.NSScreenCaptureUsageDescription).toMatch(/Computer Use/)
     const sources = await Promise.all([

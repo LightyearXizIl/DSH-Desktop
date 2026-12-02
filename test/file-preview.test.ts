@@ -30,10 +30,10 @@ describe('uploaded file preview', () => {
   it('opens relative links in the live working directory and keeps attachment-name precedence', async () => {
     const source = await packageClient('dsh-client-ui-chat')
     const helpersStart = source.indexOf('const FILE_ADDRESS_PREFIX =')
-    const helpersEnd = source.indexOf('\n\t\t//#endregion', helpersStart)
+    const helpersEnd = source.indexOf('const EMPTY_LIST$1', helpersStart)
     const callbackStart = source.indexOf('openFile: async (path, options) => {') + 'openFile: '.length
     // rc.1 inserts resolveFilePath between openFile and openExternalLink.
-    const callbackEnd = source.lastIndexOf(',', source.indexOf('resolveFilePath:', callbackStart))
+    const callbackEnd = source.lastIndexOf(',', source.indexOf('openUploadedFile:', callbackStart))
     expect(callbackEnd).toBeGreaterThan(callbackStart)
     let workingDirectory = '/workspace/nested'
     let attached = false
@@ -221,10 +221,11 @@ describe('uploaded file preview', () => {
     )
 
     expect(preview).toMatch(jsFragment('renderSlot("sidebar.right.tab.document.unpreviewable", fileOwner)'))
-    expect(desktop).toContain("ctx.slots.inject('sidebar.right.tab.document.unpreviewable'")
-    expect(desktop).toContain("'data-textpreview-open-local': true")
-    expect(desktop).toContain("ctx.remote.session.openWorkspacePath({ path })")
-    expect(desktop).toContain('Open with local app')
-    expect(desktop).toContain('用本地应用打开')
+    expect(openInApp).toContain('sidebar.right.tab.document.unpreviewable')
+    expect(openInApp).toContain('OpenPathEmptyAction')
+    expect(openInApp).toContain('open-in-app.toast')
+    expect(desktop).not.toContain("ctx.slots.inject('sidebar.right.tab.document.unpreviewable'")
+    expect(desktop).not.toContain('desktop-open-local')
+    expect(desktop).not.toContain('OpenUnpreviewableFile')
   })
 })

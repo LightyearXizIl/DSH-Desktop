@@ -1,3 +1,4 @@
+import { jsFragment } from './bundle-source'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
@@ -204,10 +205,10 @@ describe('sidebar browser popup docking', () => {
       path.join(projectRoot, 'node_modules', '@deepseek-ai', 'dsh-client-ui-sidebar-browser', 'lib', 'client.js'),
       'utf8'
     )
-    expect(source).toContain('openTab:url=>{props.openDocked(url)}')
-    expect(source).toContain('controller.openDocked=url=>ctx.sidebarRight.openTabIn(sessionId,`browser`,{params:{url},revealIfOpened:false})')
+    expect(source).toMatch(/openTab:\s*url\s*=>\s*\{\s*props\.openDocked\(url\);?\s*\}/)
+    expect(source).toMatch(jsFragment('controller.openDocked=url=>ctx.sidebarRight.openTabIn(sessionId,"browser",{params:{url},revealIfOpened:false})'))
     expect(source).not.toContain('sidebarRight.openTab(`browser`')
     expect(source).not.toContain('tab.actions.openTab(`browser`')
-    expect(source).toContain('window.open(externalUrl,`_blank`,`noopener,noreferrer`)')
+    expect(source).toMatch(jsFragment('window.open(externalUrl, "_blank", "noopener,noreferrer")'))
   })
 })

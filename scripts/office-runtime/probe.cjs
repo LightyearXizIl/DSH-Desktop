@@ -61,7 +61,7 @@ async function probe(appRoot, resources, fixtures) {
     console.log('Packaged personal DOCX and XLSX import, preview and native working copy passed')
     const client = await require('node:fs/promises').readFile(host.resolve('dsh-desktop-office/client'), 'utf8')
     assert(client.includes('window.__ModuleLoader__.load'))
-    assert(client.includes('conversation.hero.modeActions'))
+    assert(client.includes('conversation.hero.options'))
     for (const name of ['office', 'office-docx', 'office-pptx', 'office-xlsx']) {
       assert(skills.some(skill => skill.name === name), `Missing packaged Office skill ${name}`)
       const skill = await ctx.skills.get(name)

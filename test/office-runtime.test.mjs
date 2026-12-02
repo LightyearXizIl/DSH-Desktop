@@ -1,3 +1,7 @@
+import { DesktopHostProcess } from '../src/main/shell/backend/host-process'
+import { writeDesktopProductPatch } from '../src/main/shell/product-patch'
+import { SAFE_MODE_PROFILE, ensureSafeModeProfile } from '../src/main/recovery/safe-mode-profile'
+import { ensureHostBundle, hostBundle } from './host/host-bundle-helper'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { createHash } from 'node:crypto'
@@ -170,6 +174,26 @@ with zipfile.ZipFile(p / 'sample.docx') as source, zipfile.ZipFile(p / 'broken.d
   })
 })
 
+async function officeHost(home, patch, resources, { safe = false, launchRoot = home, onOutput } = {}) {
+  await ensureHostBundle()
+  const profile = safe ? SAFE_MODE_PROFILE : 'desktop'
+  const projectDir = safe ? await ensureSafeModeProfile(home, 'desktop') : join(home, 'profiles', profile)
+  if (!safe) {
+    await mkdir(projectDir, { recursive: true })
+    await writeFile(join(projectDir, 'package.json'), JSON.stringify({
+      name: 'dsh-profile-desktop', private: true, dependencies: {},
+      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] } }
+    }))
+    await writeFile(join(projectDir, 'cordis.yml'), '[]\n')
+    await writeFile(join(projectDir, 'cordis.patch.yml'), '[]\n')
+  }
+  return new DesktopHostProcess({
+    node: electronExecutable(root), entry: hostBundle, runtimeDir: root, projectDir, launchRoot,
+    dshHome: home, profile, primaryRuntime: join(resources, 'primary-runtime'), onOutput,
+    environment: { DSH_DESKTOP_PATCH_FILE: patch, DSH_DESKTOP_OFFICE_RESOURCES: resources, DSH_DESKTOP_OFFICE_CLI: join(root, 'build/office-cli.mjs') }
+  })
+}
+
 it('mounts Office skills and queries the immutable runtime in a real Harness subprocess from a neutral cwd', async () => {
   const home = await temporary()
   const neutral = await temporary()
@@ -212,34 +236,23 @@ export async function apply(ctx) {
   throw new Error('Office skills and dependency tool were not activated')
 }
 `)
-  const normal = await prepareHostPluginSourcesPatch(home, join(root, 'build/dsh-desktop.patch.yml'), join(root, 'node_modules/@deepseek-ai/dsh/lib/bin.js'))
+  const normal = await writeDesktopProductPatch(home)
   const patch = join(home, 'probe.patch.yml')
   await writeFile(patch, `${await readFile(normal, 'utf8')}\n- insert:\n    - id: office-probe\n      name: ${JSON.stringify(pathToFileURL(diagnostic).href)}\n`)
-  const runtime = new HarnessRuntime({
-    dshEntryPath: join(root, 'node_modules/@deepseek-ai/dsh/lib/bin.js'),
-    nodeEntryPath: join(root, 'build/harness-node-entry.mjs'),
-    nodeExecutablePath: electronExecutable(root),
-    dshPatchPath: patch,
-    dshSafePatchPath: patch,
-    dshHome: home,
-    logPath: join(home, 'harness.log'),
-    startupTimeoutMs: 30_000,
-    // Node mode here uses the same real Electron runtime as the packaged CLI.
-    launchProcess: (executable, args, options) => spawn(executable, args, { ...options, env: { ...options.env, ELECTRON_RUN_AS_NODE: '1' } }),
-    onChanged() {}
+  let output = ''
+  const runtime = await officeHost(home, patch, join(root, '.build/office-runtime'), {
+    launchRoot: neutral, onOutput(_stream, chunk) { output += chunk }
   })
   try {
-    await runtime.start(neutral)
-    const snapshot = runtime.snapshot()
-    expect(snapshot.phase, snapshot.logs.join('\n')).toBe('ready')
-    const marker = snapshot.logs.find(line => line.includes('OFFICE_PROBE:'))
-    expect(marker, snapshot.logs.join('\n')).toBeDefined()
+    const snapshot = await runtime.start()
+    const marker = output.split(/\r?\n/).find(line => line.includes('OFFICE_PROBE:'))
+    expect(marker, output).toBeDefined()
     const probe = JSON.parse(marker.slice(marker.indexOf('OFFICE_PROBE:') + 'OFFICE_PROBE:'.length))
     expect(probe.names).toEqual(expect.arrayContaining(['office-docx', 'office-pptx', 'office-xlsx']))
     expect(probe.deps.python).toContain(join(root, '.build/office-runtime'))
     expect(probe.content).toContain('Compress-Archive')
     expect(probe.content).toContain('office_render')
-    const login = await fetch(`${snapshot.url}/?token=${encodeURIComponent(snapshot.authToken)}`, { redirect: 'manual' })
+    const login = await fetch(snapshot.url, { redirect: 'manual' })
     const cookie = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
     const rpc = async (method, request) => {
       const response = await fetch(new URL(`/api/${method}`, snapshot.url), {
@@ -317,39 +330,22 @@ export async function apply(ctx) {
 it('reports a missing Office payload during activation and keeps Safe Mode usable', async () => {
   const home = await temporary()
   const missing = join(home, 'missing-office-payload')
-  const source = await readFile(join(root, 'build/dsh-desktop.patch.yml'), 'utf8')
-  const patch = join(home, 'missing-office.patch.yml')
-  await writeFile(patch, source.replace('resources: !!js process.env.DSH_DESKTOP_OFFICE_RESOURCES', `resources: ${JSON.stringify(missing)}`))
-  const childClosures = []
-  const runtime = new HarnessRuntime({
-    dshEntryPath: join(root, 'node_modules/@deepseek-ai/dsh/lib/bin.js'),
-    nodeEntryPath: join(root, 'build/harness-node-entry.mjs'),
-    nodeExecutablePath: electronExecutable(root),
-    dshPatchPath: patch,
-    dshSafePatchPath: join(root, 'build/dsh-desktop-safe.patch.yml'),
-    dshHome: home,
-    logPath: join(home, 'harness.log'),
-    startupTimeoutMs: 30_000,
-    launchProcess: (executable, args, options) => {
-      const child = spawn(executable, args, { ...options, env: { ...options.env, ELECTRON_RUN_AS_NODE: '1' } })
-      // A rejected launch is detached before its asynchronous shutdown finishes.
-      childClosures.push(new Promise(resolve => child.once('close', resolve)))
-      return child
-    },
-    onChanged() {}
+  let output = ''
+  const runtime = await officeHost(home, await writeDesktopProductPatch(home), missing, {
+    onOutput(_stream, chunk) { output += chunk }
   })
   try {
-    await runtime.start(home)
-    expect(runtime.snapshot().phase).toBe('failed')
-    expect(runtime.snapshot().logs.join('\n')).toContain(missing)
-    expect(runtime.snapshot().logs.join('\n')).toContain('dsh-desktop-office')
-    await runtime.stop()
-    await Promise.all(childClosures)
-    await ensureSafeModeProfile(home)
-    await runtime.start(home, SAFE_MODE_PROFILE)
-    expect(runtime.snapshot().phase, runtime.snapshot().logs.join('\n')).toBe('ready')
+    const ready = await runtime.start()
+    expect(ready.enabledPlugins).toContain('include:dsh-desktop-office')
+    expect(output).toContain('desktop-office')
+    expect(output).toContain(missing)
   } finally {
     await runtime.stop()
-    await Promise.all(childClosures)
+  }
+  const safe = await officeHost(home, await writeDesktopProductPatch(home, 'safe'), missing, { safe: true })
+  try {
+    expect((await safe.start()).enabledPlugins).not.toContain('include:dsh-desktop-office')
+  } finally {
+    await safe.stop()
   }
 }, 60_000)

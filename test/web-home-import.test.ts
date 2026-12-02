@@ -168,8 +168,8 @@ describe('web home import', () => {
 
     await importWebHome({ source, dest })
 
-    expect(await readFile(join(dest, 'profiles', 'web', 'pnpm-workspace.yaml'), 'utf8'))
-      .toBe('packages:\n  - .\n\nnodeLinker: hoisted\nautoInstallPeers: false\n')
+    // An absent source profile is initialized by the shell at first launch.
+    expect(existsSync(join(dest, 'profiles', 'web', 'pnpm-workspace.yaml'))).toBe(false)
     const payload = layout === 'sessions-only' ? join('sessions', 'one', 'session.json') : 'settings.yaml'
     expect(await readFile(join(dest, payload))).toEqual(await readFile(join(source, payload)))
     expect(existsSync(join(source, 'profiles', 'web', 'pnpm-workspace.yaml'))).toBe(false)

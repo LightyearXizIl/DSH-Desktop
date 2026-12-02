@@ -253,7 +253,7 @@ describe('PPT hero and session dock routing', () => {
     const zone = { marker: 'owner' }
     const calls = []
     const renderSlot = (name, owner) => { calls.push({ name, owner }); return name }
-    const heroExpression = /sessionId===void 0\?renderSlot\("conversation\.hero\.dock", zone \?\? \{\}\):null/.exec(runtime)?.[0]
+    const heroExpression = /sessionId\s*===\s*void 0\s*\?\s*renderSlot\("conversation\.hero\.dock", zone \?\? \{\}\)\s*:\s*null/.exec(runtime)?.[0]
     expect(heroExpression).toBeDefined()
     const hero = new Function('sessionId', 'zone', 'renderSlot', `return ${heroExpression}`)
     expect(hero(undefined, zone, renderSlot)).toBe('conversation.hero.dock')

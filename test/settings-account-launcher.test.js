@@ -29,7 +29,7 @@ describe('Desktop account UI composition', () => {
     }
   )
 
-  it('shell desktop patch disables account UI and desktop platform sign-in', async () => {
+  it('keeps browser account settings in normal mode and disables them in Safe Mode', async () => {
     const home = await mkdtemp(join(tmpdir(), 'dsh-product-patch-'))
     try {
       const patch = await writeDesktopProductPatch(home)
@@ -37,9 +37,9 @@ describe('Desktop account UI composition', () => {
       const web = loadOverlayPatches('test', join(root, 'node_modules/@deepseek-ai/dsh-web-app/cordis.patch.yml'))
       const shell = loadOverlayPatches('test', patch)
       const entries = composeEntries([base, web, shell])
-      expect(entries.find((entry) => entry.id === 'ui-settings-account')?.disabled).toBe(true)
-      expect(entries.find((entry) => entry.id === 'ui-account-notifications')?.disabled).toBe(true)
-      expect(entries.find((entry) => entry.id === 'deepseek-account')?.config).toMatchObject({ desktopPlatform: null })
+      expect(entries.find((entry) => entry.id === 'ui-settings-account')?.config).toMatchObject({ step: 'done' })
+      expect(entries.find((entry) => entry.id === 'ui-account-notifications')?.disabled).not.toBe(true)
+      expect(shell.some(entry => entry.id === 'deepseek-account' && entry.config?.desktopPlatform === null)).toBe(false)
       expect(entries.find((entry) => entry.id === 'desktop-product-telemetry')?.disabled).toBe(true)
       expect(entries.find((entry) => entry.id === 'product-analytics')?.disabled).toBe(true)
       expect(entries.find((entry) => entry.id === 'ui-brand-official')?.disabled).toBe(true)

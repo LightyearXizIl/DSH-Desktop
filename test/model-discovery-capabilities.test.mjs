@@ -86,8 +86,8 @@ it('sends exact provider payloads for off, max and xhigh through installed pi-ai
 })
 
 it('executes the picker adoption action without overwriting existing user configuration', () => {
-  const start = client.indexOf('const configuredIds=new Set(')
-  const end = client.indexOf('const toggle=id=>{', start)
+  const start = client.search(/const configuredIds\s*=\s*new Set\(/)
+  const end = client.indexOf('const toggle = id => {', start)
   const action = `${client.slice(start, end)}\nreturn adoptPicked`
   const existing = { id: 'model', input: ['text'], reasoningEfforts: false, compat: { thinkingFormat: 'manual' } }
   const candidate = openrouter({ mandatory: false, supported_efforts: ['high'] })

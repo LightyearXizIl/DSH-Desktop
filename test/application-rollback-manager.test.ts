@@ -78,7 +78,7 @@ it.each(['darwin', 'win32'] as const)('downloads only the actual pre-upgrade ver
   expect(new Set(requests).size).toBe(1)
   expect(mocks.catalog).toHaveBeenCalledWith('0.13.0', requests[0])
   await expectDesktopSessionRequest(requests[0])
-  expect(mocks.updater.setFeedURL).toHaveBeenCalledWith({ provider: 'generic', url: 'https://dshdesktop.com/updates/archive/0.11.2/' })
+  expect(mocks.updater.setFeedURL).toHaveBeenCalledWith({ provider: 'generic', url: 'https://github.com/LightyearXizIl/DSH-Desktop/releases/download/v0.11.2/' })
   expect(mocks.updater.quitAndInstall).toHaveBeenCalledWith(false, true)
   expect(await manager.getApplicationRollbackStatus()).toMatchObject({ available: false, reason: 'rollback-installing' })
 })

@@ -9,7 +9,8 @@ flowchart TD
   MAIN["Electron Main"] --> RUNTIME["Isolated Node-capable Harness process"]
   RUNTIME --> WEB["Harness Web UI on 127.0.0.1 random port"]
   MAIN --> WINDOW["Sandboxed BrowserWindow"]
-  WINDOW --> WEB
+  WINDOW --> APP["dsh-app://app/"]
+  APP -->|"authenticated backend requests"| WEB
   PRELOAD["Preload IPC seams"] --> MAIN
   WINDOW --> PRELOAD
   MAIN --> PROFILE["Electron userData / harness"]

@@ -63,6 +63,7 @@ import { officeLaunchPaths, resolvePrimaryRuntime } from './office-launch'
 import { isSplashPageUrl } from './splash-page'
 import { HarnessRestartSessions, resumeHarnessRestart, runHarnessRestart, type HarnessRestartSteps } from './harness-restart'
 import { isWebImportPageUrl, offerWebHomeImport, readWebImportAction, type WebImportChoice } from './web-import-offer'
+import { ensureLaunchRoot } from '../profile/launch-root'
 import { resolveDesktopPaths } from './paths'
 import { writeDesktopProductPatch } from './product-patch'
 import {
@@ -759,6 +760,7 @@ async function main(): Promise<void> {
     skipBlockingHmr: skipBlockingWindowsDevHmr(app.isPackaged, process.platform)
   })
   const paths = resolveDesktopPaths(dshHome)
+  const launchRoot = await ensureLaunchRoot(app.getPath('userData'))
   const projectDir = safeMode ? await ensureSafeModeProfile(dshHome, 'desktop') : paths.profile
   const desktopStorage = new DesktopStorageManager(projectDir, {
     onError: (error, context) => { console.error(`[desktop-storage] ${context}:`, error) }
@@ -962,6 +964,7 @@ async function main(): Promise<void> {
       entry: hostEntry,
       runtimeDir,
       projectDir,
+      launchRoot,
       dshHome,
       profile: safeMode ? SAFE_MODE_PROFILE : 'desktop',
       environment: {

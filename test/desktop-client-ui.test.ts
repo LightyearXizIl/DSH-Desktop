@@ -132,7 +132,7 @@ describe('DSH Desktop client slot occupants', () => {
       }
     })
 
-    expect(plugin.inject).toEqual(['slots', 'locale', 'remote.session', 'sessions', 'uiWorkspace'])
+    expect(plugin.inject).toEqual(['remote.session', 'locale', 'slots', 'sessions', 'uiWorkspace', 'configForms', 'sidebarRight', 'sidebarRightTabs'])
     expect(localeRegister).toHaveBeenCalledWith('settings.desktopAbout', expect.any(Object))
     expect(registrations.map(({ config }) => config.name)).toEqual([
       'conversation.input.dock',
