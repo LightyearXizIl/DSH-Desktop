@@ -24,7 +24,8 @@ function flatten(entries) {
 
 it.each([
   ['Electron Node', prepareProbeProfile],
-  ['packaged Harness', prepareHarnessProbeProfile]
+  ['packaged Safe Mode', prepareHarnessProbeProfile],
+  ['packaged normal startup', home => prepareHarnessProbeProfile(home, 'desktop')]
 ])('%s probe disables the actual bundled telemetry rows through a product overlay', async (_label, prepare) => {
   const home = await mkdtemp(join(tmpdir(), 'dsh-probe-profile-test-'))
   temporary.push(home)
@@ -62,3 +63,11 @@ it.each(['probe-electron-node-runtime.mjs', 'verify-packaged-harness.cjs'])(
     expect(source).toMatch(/env: \{ \.\.\.process\.env,[\s\S]*?DSH_DESKTOP_PATCH_FILE: patchFile/u)
   }
 )
+
+it('uses the packaged Host for normal startup and waits for its IPC ready message', async () => {
+  const source = await readFile(resolve('scripts/verify/verify-packaged-harness.cjs'), 'utf8')
+  expect(source).toContain("path.join(appRoot, 'out', 'main', 'host.js')")
+  expect(source).toContain('profile, patchFile, cwd: launchRoot')
+  expect(source).toContain("message?.type === 'ready'")
+  expect(source).not.toContain('harness-node-entry.mjs')
+})

@@ -101,8 +101,8 @@ async function verifyTerminal(appRoot) {
   })
 }
 
-async function prepareHarnessProbeProfile(home) {
-  const profile = path.join(home, 'harness', 'profiles', 'desktop-safe-mode')
+async function prepareHarnessProbeProfile(home, name = 'desktop-safe-mode') {
+  const profile = path.join(home, 'harness', 'profiles', name)
   await fsp.mkdir(profile, { recursive: true })
   await fsp.writeFile(path.join(profile, 'package.json'), JSON.stringify({ name: 'packaged-recovery-probe', private: true,
     dependencies: {}, dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] } } }))
@@ -114,16 +114,20 @@ async function prepareHarnessProbeProfile(home) {
   return { profile, patchFile }
 }
 
+function spawnPackagedHost({ appRoot, resources, executable, profile, patchFile, cwd }) {
+  return spawn(executable, ['--expose-internals', path.join(appRoot, 'out', 'main', 'host.js'), appRoot, profile,
+    path.join(resources, 'office-runtime', 'primary-runtime')], {
+    cwd, windowsHide: true,
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', DSH_HOME: path.dirname(path.dirname(profile)),
+      DSH_DESKTOP_PROFILE: path.basename(profile), DSH_DESKTOP_PATCH_FILE: patchFile, DEEPSEEK_BASE_URL: 'https://api.deepseek.com/anthropic' },
+    stdio: ['ignore', 'pipe', 'pipe', 'ipc']
+  })
+}
+
 async function verifyHarness(appRoot, resources, executable) {
   const home = await fsp.realpath(await fsp.mkdtemp(path.join(os.tmpdir(), 'dsh-packaged-harness-')))
   const { profile, patchFile } = await prepareHarnessProbeProfile(home)
-  const hostEntry = path.join(appRoot, 'out', 'main', 'host.js')
-  const child = spawn(executable, ['--expose-internals', hostEntry, appRoot, profile, path.join(resources, 'office-runtime', 'primary-runtime')], {
-    cwd: profile, windowsHide: true,
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', DSH_HOME: path.join(home, 'harness'),
-      DSH_DESKTOP_PROFILE: 'desktop-safe-mode', DSH_DESKTOP_PATCH_FILE: patchFile, DEEPSEEK_BASE_URL: 'https://api.deepseek.com/anthropic' },
-    stdio: ['ignore', 'pipe', 'pipe', 'ipc']
-  })
+  const child = spawnPackagedHost({ appRoot, resources, executable, profile, patchFile, cwd: profile })
   let output = ''
   let failure
   let url
@@ -180,25 +184,18 @@ async function verifyHarness(appRoot, resources, executable) {
   }
 }
 
-/** Launch the packaged Harness with the normal web profile and the startup-screen probe patch. */
+/** Launch the packaged Harness with the normal desktop profile and the startup-screen probe patch. */
 async function verifyStartupScreen(appRoot, resources, executable) {
   const home = await fsp.realpath(await fsp.mkdtemp(path.join(os.tmpdir(), 'dsh-packaged-startup-')))
   const launchRoot = path.join(home, 'launch-root')
   await fsp.mkdir(launchRoot, { recursive: true })
-  const profile = path.join(home, 'harness', 'profiles', 'web')
-  await fsp.mkdir(profile, { recursive: true })
-  await fsp.writeFile(path.join(profile, 'package.json'), JSON.stringify({ name: 'packaged-startup-probe', private: true,
-    dependencies: {}, dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] } } }))
-  const patch = path.join(home, 'startup-screen.patch.yml')
+  const { profile, patchFile } = await prepareHarnessProbeProfile(home, 'desktop')
   const startupEntry = pathToFileURL(path.join(appRoot, 'node_modules', 'dsh-startup-screen', 'index.js')).href
-  await fsp.writeFile(patch, `- insert:\n    - id: dsh-startup-screen\n      name: "${startupEntry}"\n`)
-  const entry = path.join(appRoot, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
-  const child = spawn(executable, ['--expose-internals', path.join(resources, 'harness-node-entry.mjs'), entry,
-    '--profile', 'web', '--patch', patch, '--no-open', '--host', '127.0.0.1', '--port', '0'], {
-    cwd: launchRoot, windowsHide: true,
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', DSH_HOME: path.join(home, 'harness'),
-      DSH_DESKTOP_HOST_RESOLVED: '1', DEEPSEEK_BASE_URL: 'https://api.deepseek.com/anthropic' },
-    stdio: ['ignore', 'pipe', 'pipe']
+  await fsp.appendFile(patchFile, `- insert:\n    - id: dsh-startup-screen\n      name: "${startupEntry}"\n`)
+  const child = spawnPackagedHost({ appRoot, resources, executable, profile, patchFile, cwd: launchRoot })
+  let url
+  child.on('message', message => {
+    if (message?.type === 'ready' && typeof message.url === 'string') url = message.url
   })
   let output = ''
   let failure
@@ -209,9 +206,7 @@ async function verifyStartupScreen(appRoot, resources, executable) {
   const closed = new Promise(resolve => child.once('close', resolve))
   try {
     const deadline = Date.now() + 90_000
-    let url
     while (Date.now() < deadline && child.exitCode === null && !failure) {
-      url = /dsh web: (http:\/\/127\.0\.0\.1:\d+\/\?token=[^\s]+)/u.exec(output)?.[1]
       if (url) break
       await new Promise(resolve => setTimeout(resolve, 100))
     }
