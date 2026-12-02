@@ -9,7 +9,7 @@
 | 定位 | 面向 Windows 的 DeepSeek Harness 社区桌面客户端；Electron 外壳，复用 Harness 的 Agent 运行时与 Web UI，不另建运行时或业务前端 |
 | 作者 | NullPointer（GitHub [@LightyearXizIl](https://github.com/LightyearXizIl)） |
 | 仓库 | [LightyearXizIl/DSH-Desktop](https://github.com/LightyearXizIl/DSH-Desktop) |
-| 当前版本 | Desktop `0.0.8`（2026-11-16 发布）；已发布安装包使用 Harness `0.2.2-rc.1`，当前源码使用 `@deepseek-ai/dsh@0.2.2-rc.5`；Electron `43.0.0` |
+| 当前版本 | Desktop `0.0.8`（2026-11-16 发布）；已发布安装包使用 Harness `0.2.2-rc.1`，当前源码已合入[上游 Desktop v0.14.1](https://github.com/dataelement/dsh-desktop/releases/tag/v0.14.1)，使用 Harness `0.2.2-rc.5` 和 Electron `44.7.0` |
 | 发布平台 | Windows x64，未签名 NSIS 安装包，发布在 GitHub Releases |
 | 许可证 | MIT（见根目录 `LICENSE`） |
 
@@ -57,7 +57,7 @@ docs/
 
 | 文档 | 内容 |
 | --- | --- |
-| [补丁清单](harness/patch-inventory.md) | 35 个补丁的职责、回归入口、移除条件 |
+| [补丁清单](harness/patch-inventory.md) | Harness 与第三方补丁的职责和回归入口 |
 | [Harness 升级记录](harness/upgrade-history.md) | 升级固定流程、各版本破坏性变化、稳定性修复 F01–F08 |
 
 ### 功能 `features/`
@@ -87,15 +87,15 @@ docs/
 ## 3. 架构速览
 
 ```text
-Electron Main ──启动──> Harness 子进程（Electron Node 模式）──> Web UI @ 127.0.0.1:随机端口
-     │                                                              ▲
-     ├─ 主窗口（沙箱、Context Isolation）── preload 窄 IPC ──────────┘
+Electron Main ──启动──> Host（Electron Node 模式）──> Harness @ 127.0.0.1:随机端口
+     ├─ 主窗口（沙箱、Context Isolation）── dsh-app://app/
+     │   └─ 静态资源来自随包前端，后端请求经主进程认证转发
      ├─ userData/harness = DSH_HOME（Profile、会话、设置、插件）
      ├─ 手机配对 Bridge（局域网 / Cloudflare / Pinggy 隧道）
      └─ 更新管理（GitHub Releases）、崩溃上报、本地模型启动器
 ```
 
-- 启动：单实例锁 → 中立的 `launch-root` → 启动页 → Profile 一致性检查与修复 → 启动 Harness → 健康检查通过后载入主窗口 → 手机 Bridge 与更新管理。
+- 启动：单实例锁 → 中立的 `launch-root` → 启动页 → Profile 一致性检查与修复 → 启动 Harness → 主窗口载入应用页面并等待 Host 就绪后完成引导 → 手机 Bridge 与更新管理。
 - 插件加载分五个阶段验收：Profile 组合 → 后端加载 → 客户端发现 → HTML 引导 → 客户端激活，前一阶段成功不能代替后一阶段。
 - Safe Mode 使用只含官方核心 bundle 的隔离 Profile，用户数据保持可用。
 - 详细内容见 [运行架构](architecture.md)。
@@ -104,14 +104,15 @@ Electron Main ──启动──> Harness 子进程（Electron Node 模式）─
 
 | 目录 | 职责 |
 | --- | --- |
-| `src/main/` | 主进程：生命周期、`runtime/`（Harness 进程与本地模型）、`state/`（Profile、迁移、恢复、Safe Mode）、`update/`、`mobile/`、`desktop-service/`（崩溃上报与更新检查） |
+| `src/main/` | Electron 外壳、主窗口、Host 进程管理、更新与手机配对 |
+| `src/host/` | 在独立进程中启动 Harness，处理 Profile、插件组合与恢复 |
 | `src/preload/` | 窄 IPC 桥、Windows 标题栏与菜单、更新与关于弹窗 |
 | `src/shared/` | 跨进程数据契约与纯逻辑 |
 | `packages/` | 12 个内置包与 1 个遗留目录（见下表） |
-| `patches/` | 35 个可重放补丁（见 [补丁清单](harness/patch-inventory.md)） |
+| `patches/` | 可重放的上游兼容补丁（见 [补丁清单](harness/patch-inventory.md)） |
 | `build/` | Profile 组合层 `*.patch.yml`、Harness 入口、恢复页 / 安全模式页 / 启动页 HTML、图标、NSIS 脚本 |
 | `scripts/` | 构建、打包门禁、PPT / Office / 主题生成器、验证脚本 |
-| `test/` | 约 230 个测试文件（行为、契约与真实子进程回归） |
+| `test/` | 行为、契约与真实子进程回归 |
 
 | 内置包 | 作用 |
 | --- | --- |
@@ -123,7 +124,7 @@ Electron Main ──启动──> Harness 子进程（Electron Node 模式）─
 | `dsh-desktop-office` | Word / Excel 案例与业务方法 |
 | `ppt-runtime`（`dsh-ppt`、`dsh-ppt-composer`） | PPT 制作、模板与个人模板 |
 | `dsh-image-generation` | 影像生成：生图，以及 GrsAI 生视频与文本生成（默认关闭） |
-| `dsh-desktop-market-installer` | dsh-market 插件市场安装入口 |
+| `dsh-desktop-market-installer` | 未安装时在设置首页提供安装入口，已加入 Profile 后可在插件设置中管理 |
 | `dsh-desktop-preset-transfer` | `.dshpreset` 导入导出路由 |
 | `dsh-desktop-log-bridge` | 把 Harness 运行时日志桥接到 `harness.log` |
 | `dsh-desktop-hmr-fallback` | 打包态缺少 Node 内部 loader 时的配置监听兜底 |
@@ -151,7 +152,6 @@ Electron Main ──启动──> Harness 子进程（Electron Node 模式）─
 | 恢复页、安全模式页的社区入口 | `build/plugin-recovery.html`、`build/safe-mode.html`、`build/community-wechat-qr.png`、`scripts/recovery-ui-smoke.ts` | 页面上显示前身的微信群二维码与 Discord |
 | 包元信息 | 根 `package.json` 的 `author`、`homepage`、`repository`、`bugs`；`packages/dsh-image-generation/package.json`、`packages/ppt-runtime/{core,adapter}/package.json` 的 `repository` | 元信息指向前身仓库 |
 | 继承的 CI 与签名工具 | `.github/workflows/`、`.github/scripts/`、`scripts/release/sign-windows-unpacked.mjs`、`scripts/release/jsign-windows-hook.mjs`、`scripts/release/electron-builder-windows.mjs` 中的 Jsign 分支 | 依赖本项目没有的签名硬件、镜像仓库与通知 Webhook，不在当前发布流程中使用 |
-| 测试断言绑定前身的官网 | `test/release.test.ts` 中 “routes stable downloads through the website” 要求 README 链接前身官网 | README 已去掉该链接，此用例会失败，需要同步修改测试 |
 | 版权声明 | 根 `LICENSE`、`packages/dsh-desktop-theme/LICENSE`、`packages/dsh-image-generation/LICENSE` | MIT 许可要求保留原版权声明，不能直接删除；根 `LICENSE` 已追加本项目的版权行 |
 | 0.0.3 原生启动页导航验收报 `UnknownVizError` | 开发环境 | 尚未解决，0.0.4 未重新验证 |
 
@@ -159,7 +159,6 @@ Electron Main ──启动──> Harness 子进程（Electron Node 模式）─
 
 | 问题 | 位置 | 影响 |
 | --- | --- | --- |
-| Liquid Glass 的“modal caption”用例失败 | `test/desktop-theme.test.ts` 中 “covers the caption under modals and glazes the surfaces the audit found bare” | 用例仍在找 0.0.4 样式审计前的右侧停靠区选择器 `[data-dsh-desktop-float] [data-sidebar-right-panel] [data-dockkit-host='dock']`；全量 `npm test` 因此固定有这一项失败，需要按现行样式更新断言 |
 | 从旧版本升级的电脑上插件市场没有入口 | `src/main/state/market-version.ts`、`dsh-desktop-market-installer` | 0.0.6 修复：基线原先钉在 dshmarket 1.65.1，这个版本被 Harness 0.2 拒装，而且唯一的入口被 Desktop 隐藏了；新装的电脑取最新版，所以本机复现不出来。基线已改为 1.71.1，设置分区只在侧栏入口打开时才隐藏，重启 Harness 后页面也会重新载入。那台电脑还没有实测 |
 | 打包审批集成测试在 Git Bash 中失败 | `test/generation-build-approval.integration.test.js` | Git Bash 自带的 GNU `tar` 把 `C:` 解析为远程主机；在 Git Bash 里跑全量 `npm test` 固定有这一项失败，在 PowerShell 中（使用 Windows 自带的 `tar`）通过，与产品代码无关 |
 | 全量回归中偶发失败的用例 | `test/lan-mobile-bridge.test.ts` 的 “rejects answers that were not offered by the pending question”、`test/verify-asar-unpack.test.ts` 的 “rejects a native binary packed inside app.asar” | 只在全量并发运行时偶发（前者返回 500，后者未抛错），单独重跑均通过；疑为并发下的时序或临时文件竞争，尚未定位 |
@@ -168,9 +167,9 @@ Electron Main ──启动──> Harness 子进程（Electron Node 模式）─
 | 影像生成的 GrsAI 未做真实付费请求 | `packages/dsh-image-generation/` | 接口按文档和本机模拟服务验证；对话内不预览视频，视频不支持参考图、首尾帧和参考音频 |
 | 删除会话时 Harness 日志出现一条 `agent/disposed` 告警 | 上游未打补丁的包（Harness 0.2.2-rc.1） | 告警内容为 `TypeError: Cannot read properties of undefined (reading 'catch')`；删除成功、会话文件已移除，界面无异常。根因未定位，见 [Harness 升级记录](harness/upgrade-history.md) |
 
-## 7. 当前进展（2026-11-16）
+## 7. 发行记录（截至 2026-11-16）
 
-接手开发前先看这一节，再看 [CHANGELOG.md](../CHANGELOG.md) 的最新条目。
+当前源码版本见本页项目概况。已发布版本的完整记录见 [CHANGELOG.md](../CHANGELOG.md)。
 
 - **分支**：0.0.4 到 0.0.7 的改动在 `feat/liquid-glass` 上开发，0.0.8 的 Harness 升级在 `chore/harness-0.2.2-rc.1` 上开发，都已快进合并到 `main`；新工作从 `main` 开分支。
 - **发布**：GitHub Release `v0.0.8` 已发布并标记为 Latest，注释标签指向提交 `75d2b07`（在 `main` 上）。资产为安装包、`.blockmap` 和 `latest.yml`，安装包 SHA-256 以 CHANGELOG 的 0.0.8 条目为准。

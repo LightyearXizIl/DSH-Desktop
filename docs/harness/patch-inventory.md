@@ -1,9 +1,9 @@
 # 补丁清单
 
-本文是 [文档总览](../README.md) 的 Harness 子文档，列出 `patches/` 目录下全部 35 个 `patch-package` 补丁的职责、回归入口和移除条件。补丁的选型与维护规则见 [Patch 与 Plugin 规范](../engineering/patch-plugin-contract.md) 和 `patches/AGENTS.md`；升级历史见 [Harness 升级记录](upgrade-history.md)。
+本文是 [文档总览](../README.md) 的 Harness 子文档，列出 `patches/` 目录下的 `patch-package` 补丁与回归入口。补丁的选型与维护规则见 [Patch 与 Plugin 规范](../engineering/patch-plugin-contract.md) 和 `patches/AGENTS.md`；升级历史见 [Harness 升级记录](upgrade-history.md)。
 
-- 基线：`@deepseek-ai/dsh@0.2.2-rc.5`（221 个直接 Harness 依赖、锁文件中 336 个 `@deepseek-ai/dsh*` 包版本一致），cordis `4.1.0`，Electron `43.0.0`。
-- 组成：30 个 Harness 补丁 + 5 个非 Harness 补丁。
+- 基线：`@deepseek-ai/dsh@0.2.2-rc.5`（223 个直接 Harness 依赖、锁文件中 337 个 `@deepseek-ai/dsh*` 包版本一致），cordis `4.1.0`，Electron `44.7.0`。
+- 组成：44 个 Harness 补丁和 8 个第三方补丁。
 - 补丁随 `npm ci` 的 `postinstall`（`patch-package`）重放。每次升级 Harness 都必须对照“旧版原始包 / 旧版打补丁后 / 新版原始包”三份输入重新生成，不能只改文件名。
 - 一个补丁文件可以同时包含上游缺陷修复和 Desktop 扩展接缝；移除其中一个 hunk 不代表整个文件可以删除。
 - 测试通过 `test/patch-path.ts` 按包名定位补丁，要求每个包恰好一个补丁文件。
@@ -43,6 +43,19 @@
 | `dsh-skill` | `skills/invocation` waterfall：按会话控制模型可调用性，PPT 模式下关闭 `office-pptx` 的自动调用 | `ppt-activation` | 上游提供目录与正文加载共用的动态调用策略接缝 |
 | `dsh-workspace` | 删除会话后清理 workspace 索引与关联 | `session-delete-patch` | 上游公开同等管理接口 |
 
+### 从上游 Desktop v0.14.1 合入的其他 Harness 补丁
+
+| 包 | 保留的行为 |
+| --- | --- |
+| `dsh-agent-loop`、`dsh-system-prompt` | 先完成与本轮上下文对应的准备工作，再获取工具并组装提示词。见 `test/system-prompt-prepare.test.mjs`。 |
+| `dsh-client-ui-input-trigger`、`dsh-client-ui-skill` | 区分键盘与指针高亮来源；技能搜索纳入显示名称。 |
+| `dsh-client-ui-settings`、`dsh-client-ui-sidebar-browser` | 声明设置侧栏扩展位置；从会话打开停靠浏览器时将地址传到对应面板。 |
+| `dsh-credentials-local`、`dsh-host-open-in-app` | 校验本地凭据条目；启动外部 GUI 应用时移除继承的 Electron Node 模式变量。 |
+| `dsh-http-proxy`、`dsh-llm` | 对齐代理使用的 Undici 与 Fetch API；保留模型声明的输入类型、推理等级及兼容配置。 |
+| `dsh-mcp-client` | 管理 MCP 连接及操作超时，见 `test/mcp-startup-deadline.test.ts`。 |
+| `dsh-office-kit`、`dsh-subprocess-local` | 兼容 Electron ASAR 中的 Office 路径查找；Windows 子进程传递隐藏控制台所需的启动参数。 |
+| `dsh-web-frontend` | 在 Web 引导失败时区分必需模块和 manifest 中声明的插件。见 `test/harness-boot-failures.test.ts`。 |
+
 ## 非 Harness 补丁
 
 | 包 | 职责 | 主要回归入口 | 移除条件 |
@@ -52,6 +65,9 @@
 | `@earendil-works/pi-ai@1.3.0` | 去掉各 provider 对每段工具参数 delta 的重复 JSON 解析，保留结束时的完整解析（版本由 npm override 固定） | `pi-ai-streaming-arguments` | 固定的上游版本包含等价实现 |
 | `node-pty@1.2.0-beta.15` | 支持显式/同级 spawn-helper；ConPTY kill 后立即 dispose 输出 worker | `node-pty-asar-layout`、`node-pty-cleanup` | 上游版本包含修复，且 ASAR 与 Windows 原生退出验证通过 |
 | `undici@8.11.2` | wrapper 把对象形式的 HTTP/2 响应头与 trailers 转为旧 Fetch 需要的扁平数组 | `undici-legacy-headers` | 上游兼容对象形式的原始 headers/trailers |
+| `@deepseek-ai/node-addon-system@0.1.2` | Linux 原生启动器从 ASAR 的解包目录运行 | `landlock-asar-layout` | 上游支持打包目录布局 |
+| `pnpm@10.34.5` | Windows shell 命令保留含空格的可执行路径引号 | `pnpm-runner` | 上游在相同路径下通过命令执行回归 |
+| `sherpa-onnx-node@1.13.8` | 加载原生库失败时保留 ABI 或动态库加载错误 | `sherpa-native-loader` | 上游保留原始加载失败原因 |
 
 ## 维护提示
 
